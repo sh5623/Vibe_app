@@ -1,7 +1,7 @@
 # 요약 루틴 (summary)
 
 - 이름: Morning Signal 요약
-- 스케줄: 08:30 (매일, KST)
+- 스케줄: 06:50 (매일, KST)
 - 모델: `claude-sonnet-5-5`
 - Slack: 커넥터(사용자 계정으로 전송) 대신 Slack 앱(Morning Assistant) 봇 토큰으로 `chat.postMessage`를 호출한다. 토큰은 클라우드 환경의 네트워크 시크릿(호스트 `slack.com`, 경로 접두사 `/api/chat.postMessage`, Bearer)에 넣는다. 커넥터는 모두 꺼도 된다.
 - 복사 원본: `second-brain/.wiki-automation/routines/notify.md (2026-10-23)` 중 절대 규칙 1과 2단계 headline·highlight 규칙만 가져왔다. Slack 발송, 개발 줄, 집계 스크립트는 뺐다. 집계(건수·FE 수치·tops)는 서버가 계산한다.

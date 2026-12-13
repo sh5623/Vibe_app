@@ -49,12 +49,12 @@ Morning Signal 웹 버전에 매일 아침 뉴스를 넣는 클라우드 루틴(
 
 | 이름 | 파일 | 시각(매일 KST) | 모델 | 커넥터 |
 |---|---|---|---|---|
-| AI 뉴스 브리핑 | [news-ai.md](./news-ai.md) | 07:50 | `claude-sonnet-5-5` | 끔 |
-| 시사·경제·상식 브리핑 | [news-world.md](./news-world.md) | 07:55 | `claude-sonnet-5-5` | 끔 |
-| GitHub 트렌딩 브리핑 | [news-gh.md](./news-gh.md) | 08:00 | `claude-sonnet-5-5` | 끔 |
-| Morning Signal 요약 | [summary.md](./summary.md) | 08:30 | `claude-sonnet-5-5` | 끔 |
+| AI 뉴스 브리핑 | [news-ai.md](./news-ai.md) | 06:20 | `claude-sonnet-5-5` | 끔 |
+| 시사·경제·상식 브리핑 | [news-world.md](./news-world.md) | 06:25 | `claude-sonnet-5-5` | 끔 |
+| GitHub 트렌딩 브리핑 | [news-gh.md](./news-gh.md) | 06:30 | `claude-sonnet-5-5` | 끔 |
+| Morning Signal 요약 | [summary.md](./summary.md) | 06:50 | `claude-sonnet-5-5` | 끔 |
 
-요약 루틴은 뉴스 세 개가 끝난 뒤에 돌아야 하므로 08:30에 둔다.
+요약 루틴은 뉴스 세 개가 끝난 뒤에 돌아야 하므로 06:50에 둔다(Slack 알림이 07:00 무렵 도착하도록 맞춘 시각).
 
 ## 4. 시험 운행
 
