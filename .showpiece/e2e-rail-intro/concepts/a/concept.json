@@ -1,0 +1,33 @@
+{
+  "id": "a",
+  "name": "환승 지도",
+  "oneLiner": "바꾼 파일에서 출발한 열차가 영향을 받는 테스트 역에 도착합니다.",
+  "axes": {
+    "layout": "좌측 안내와 우측 노선도",
+    "typeVoice": "두꺼운 한글 간판",
+    "colorAnchor": "버터색과 청색",
+    "wowType": "product-demo",
+    "density": "여유롭게",
+    "motionLevel": "M2"
+  },
+  "wow": "파일 선택 메뉴에서 cart.ts를 골라 보세요. 두 갈래였던 열차가 여섯 종착역으로 향합니다.",
+  "references": [
+    "Dev",
+    "EntCS"
+  ],
+  "borrowed": "Dev — 변경 항목을 색으로 강조한다. EntCS — 구체적인 입력으로 규칙을 익힌다.",
+  "invented": "변경 파일이 출발역이고 각 종착역은 하나의 Playwright spec입니다.",
+  "fonts": {
+    "display": "Black Han Sans",
+    "body": "Wanted Sans",
+    "label": "JetBrains Mono"
+  },
+  "colors": {
+    "base": "oklch(97.4% .032 92)",
+    "support": "oklch(20% .04 262)",
+    "accent": "oklch(51% .225 262)"
+  },
+  "commonPatterns": [
+    "cream-terracotta"
+  ]
+}

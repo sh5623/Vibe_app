@@ -1,0 +1,31 @@
+{
+  "id": "b",
+  "name": "선택 전광판",
+  "oneLiner": "파일을 누르면 전광판의 숫자와 켜진 테스트 줄이 함께 바뀝니다.",
+  "axes": {
+    "layout": "가로 전광판과 입력 건반",
+    "typeVoice": "각진 고정폭 숫자",
+    "colorAnchor": "흑연색과 연두",
+    "wowType": "type-led",
+    "density": "정보 밀도 높음",
+    "motionLevel": "M1"
+  },
+  "wow": "아래 파일 건반을 누르면 점으로 만든 숫자가 02에서 01, 00, 06으로 바뀌고 해당 테스트 줄에 불이 켜집니다.",
+  "references": [
+    "Visual Math",
+    "Astro"
+  ],
+  "borrowed": "Visual Math — 개별 테스트를 셀 수 있게 한다. Astro — 설치 버튼 옆에 명령을 둔다.",
+  "invented": "테스트마다 한 줄의 신호가 있고 그 합계가 대형 숫자판을 구성합니다.",
+  "fonts": {
+    "display": "Orbit",
+    "body": "Pretendard",
+    "label": "Martian Mono"
+  },
+  "colors": {
+    "base": "oklch(18% .008 160)",
+    "support": "oklch(96% .008 135)",
+    "accent": "oklch(91% .2 121)"
+  },
+  "commonPatterns": []
+}

@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>e2e-rail · 환승 지도</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body),sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+h1,h2,p,figure{margin:0}a{color:inherit;text-decoration:none}button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0;letter-spacing:inherit}button:hover,a:hover,summary:hover{opacity:.78}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.skip{position:absolute;top:-90px;padding:10px;background:var(--paper);z-index:9}.skip:focus{top:0}
+nav,.brand,.start,.tools,.choice,.switch,.heading,.flow{display:flex;align-items:center}
+nav{width:90%;max-width:1540px;margin:auto;height:88px;justify-content:space-between;font-weight:650;font-size:15px}
+.brand{font-size:24px;letter-spacing:-.055em;gap:9px}.brand svg{width:32px}.tools{gap:32px}.start{justify-content:center;gap:18px;padding:12px 24px;background:var(--ink);color:var(--paper);border-radius:100px;font-weight:700}.start span{font:18px Arial}
+main{position:relative}small,code,.mono{font:13px/1.5 var(--mono),monospace;letter-spacing:0}
+.choice{position:relative;display:inline-flex;gap:14px;max-width:100%;padding:12px 18px;font:600 15px/1.4 var(--mono),monospace;letter-spacing:-.04em;cursor:pointer}
+.choice select{position:absolute;inset:0;width:100%;opacity:0}.choice:focus-within{outline:3px solid var(--accent);outline-offset:4px}.choice option{background:white;color:black}
+.explain{width:min(1100px,89%);margin:auto;padding:85px 0 36px}
+.explain section{padding:62px 0;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.explain h2{font:700 clamp(28px,3vw,50px)/1.25 var(--body);letter-spacing:-.055em;margin-bottom:24px}
+.explain p{max-width:690px;margin:12px 0;line-height:1.75}
+.explain small{display:block;margin:0 0 20px}.flow{gap:20px;flex-wrap:wrap;margin-top:26px}.switch{gap:22px;flex-wrap:wrap;margin:25px 0 14px}
+.switch button{border-bottom:2px solid transparent;padding:8px 0;font-size:16px}.switch [aria-pressed=true]{border-color:currentColor;font-weight:700}
+.snip{padding:22px;display:flex;gap:16px;align-items:start;justify-content:space-between;background:var(--ink);color:var(--paper);border-radius:8px}
+.snip code{white-space:pre-wrap;line-height:1.8;font-size:14px;min-width:0;overflow-wrap:anywhere;user-select:all}.snip button{flex:none;border:1px solid;padding:6px 12px;border-radius:5px;font-size:14px}
+details{padding:18px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}summary{cursor:pointer;font-weight:650}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 6% 42px;font-size:14px}
+@media(max-width:740px){nav{height:66px;font-size:13px}.tools{gap:18px}.tools .home{display:none}.brand{font-size:19px;gap:6px}.brand svg{width:25px}.start{padding:9px 15px;gap:8px}body{font-size:16px}.choice{font-size:13px;gap:8px;padding:11px}.explain{padding-top:42px}.explain section{padding:36px 0}.snip{flex-direction:column;padding:16px}.snip code{font-size:13px}.switch{gap:15px}.switch button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+:root{--paper:oklch(94% .037 234);--ink:oklch(23% .036 273);--accent:oklch(52% .20 283);--body:'Wanted Sans Variable';--mono:'JetBrains Mono'}
+body{background:linear-gradient(165deg,#edf4ff 0%,var(--paper) 30%,#eee8ff 62%,#fffaed)}
+.brand{font-size:28px;font-weight:900}.brand svg{color:var(--accent);width:40px}
+nav{border-bottom:2px solid;max-width:1440px}.start{background:var(--accent);color:white}.tools .start{background:var(--ink)}
+main{width:90%;max-width:1440px;margin:auto;display:grid;grid-template-columns:44% 56%;align-items:center;min-height:clamp(620px,51vw,830px);padding:42px 0}
+.copy{padding-left:2%}.kicker{display:flex;align-items:center;gap:12px;color:var(--accent);font:700 14px var(--mono)}
+.kicker::before{content:"";height:13px;width:38px;background:repeating-linear-gradient(115deg,transparent 0 4px,currentColor 4px 9px)}
+h1{font:400 clamp(53px,5.65vw,90px)/1.08 'Black Han Sans',sans-serif;letter-spacing:-.07em;margin:31px 0 20px}
+h1 b{color:var(--accent);font-weight:400}
+.copy p{font-size:clamp(17px,1.39vw,22px);font-weight:550;line-height:1.6}
+.input{margin-top:43px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.input>span{font-weight:750;font-size:15px}.choice{background:#fdfcff;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:12px;justify-content:space-between;min-width:270px}
+.reverse{font-size:14px;display:flex;gap:14px;align-items:center;margin-top:23px}.reverse button{border-bottom:1px solid;font-weight:650}
+figure{position:relative}.map{width:100%;display:block;overflow:visible}.map text{font-family:var(--mono);font-weight:700;letter-spacing:-.6px}
+.report{display:flex;align-items:center;gap:20px;border-top:2px solid;border-bottom:1px solid;width:90%;max-width:1440px;margin:auto;padding:22px 0}
+.report strong{font-size:22px;letter-spacing:-.05em}.report small{margin-left:auto}.report i{width:12px;height:12px;background:var(--accent);border-radius:50%}
+.dash{stroke-dasharray:6 8}.map .car{filter:drop-shadow(0 3px 0 #302a6630)}
+@media(max-width:1090px){main{grid-template-columns:46% 54%;min-height:570px}.input{gap:8px}.choice{min-width:0}.report small{display:none}.copy p br{display:block}.copy p{max-width:320px}.reverse{font-size:13px}}
+@media(max-width:910px){main{display:block;padding:48px 0 10px}.copy{text-align:center;padding:0}.copy p{margin:auto;max-width:440px}.input,.reverse,.kicker{justify-content:center}.map{max-width:640px;margin:auto}.input{margin-top:22px}h1{font-size:clamp(44px,8vw,66px);margin:20px 0 12px}.brand{font-size:21px}.report{gap:6px;align-items:start;flex-direction:column}.report i{display:none}.report strong{font-size:18px}}
+@media(max-width:540px){.brand svg{width:26px}.brand{font-size:19px}.kicker{font-size:11px}.copy p{font-size:15px}.input>span{font-size:13px}.reverse{margin:15px 0 0;font-size:12px}.report{padding:12px 0;font-size:14px}main{padding-top:30px}.choice{border-radius:8px}.map{width:107%;margin-left:-3.5%}}
+</style></head><body><a class="skip" href="#main">본문으로</a><nav><a class="brand" href="#main"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.5"><path d="M2 11H14Q18 11 21 15L27 22Q30 25 34 25M2 25H14Q18 25 21 21L27 14Q30 11 34 11"/></svg>e2e-rail</a><div class="tools"><a class="home" href="https://seungho-apps.vercel.app/dev">← Home</a><a href="https://github.com/sh5623/e2e-rail" target="_blank" rel="noopener">GitHub ↗</a><a class="start" href="#install">설치하기 <span>↓</span></a></div></nav><main id="main"><div class="copy"><div class="kicker">PLAYWRIGHT &nbsp; / &nbsp; E2E</div>
+<h1>바뀐 코드가<br>닿는 곳<b>까지.</b></h1>
+<p>코드를 고치면 어떤 테스트를 돌려야 할까요?<br>e2e-rail이 그 경로를 따라 찾아냅니다.</p>
+<div class="input"><span>변경 파일</span><label class="choice"><span id="filename"></span><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path stroke="currentColor" stroke-width="1.8" d="m3 6 5 5 5-5"/></svg><select aria-label="변경 파일 선택"></select></label></div>
+<div class="reverse"><span>다른 예시로 보기</span><button onclick="selectFile(3)">cart.ts</button><button onclick="selectFile(2)">README.md</button></div></div>
+<figure><svg class="map" viewBox="0 0 700 572" role="img" aria-label="선택한 파일부터 테스트까지의 노선도"></svg></figure></main>
+<div class="report" role="status"><i></i><strong></strong><span></span><small>예시 앱 &nbsp; / &nbsp; 06 TESTS</small></div><div class="explain">
+<section id="verify"><small>01 / SELECT → RUN → VERIFY</small><h2>지금 코드로 돌린 테스트일까요?</h2>
+<p id="context"></p><p>e2e-rail은 실행할 때마다 코드의 지문을 기록합니다. <code>verify</code>는 현재 지문과 기록을 대조해서, 이전 실행이 지금 코드에도 유효한지 확인합니다.</p><p>처음에는 선택한 목록을 전체 실행 결과와 비교합니다. 이 단계를 <b>shadow</b>라고 합니다. 사람이 승격한 뒤에도 합본 단계에서는 전체 테스트를 돌립니다.</p>
+<div class="flow"><a href="#install" class="start">설치 명령 보기 <span>↓</span></a><a href="https://github.com/sh5623/e2e-rail/blob/v0.4.4/README.ko.md" target="_blank" rel="noopener">판정 규칙 읽기 ↗</a></div></section>
+<section id="install"><small>02 / INSTALL · v0.4.4</small><h2>어디에서 쓰시나요?</h2><p>Node 20 이상 · Playwright Test 1.56 이상 · TypeScript 5 이상</p><div class="switch"><button>Claude Code</button><button>Codex</button><button>팀 · CI</button></div><div class="snip"><code id="cmd"></code><button id="copy">복사</button></div><p id="note" role="status"></p></section>
+<section><small>03 / FAQ</small><h2>자주 묻는 질문</h2>
+<details open><summary>선택한 테스트가 통과하면 전부 통과한 건가요?</summary><p>선택한 범위만 확인한 상태입니다. 전체 통과를 확인하려면 같은 코드에서 전체 실행을 마친 뒤 검증해야 합니다.</p></details>
+<details><summary>어떤 화면에 닿는지 모르는 변경은요?</summary><p>영향 범위를 판정할 수 없으면 해당 앱 전체로 넓힙니다. 소스 변경 시에는 경로를 매핑하지 못한 테스트와 항상 실행하도록 정한 테스트도 포함합니다.</p></details>
+<details><summary>플러그인 없이도 쓸 수 있나요?</summary><p>네. Node CLI를 설치하면 스크립트와 CI에서도 쓸 수 있습니다. Claude Code와 Codex에서는 스킬이 선택부터 검증까지 안내합니다.</p></details></section></div>
+<footer><a href="https://seungho-apps.vercel.app/dev">← Home</a><span>e2e-rail · MIT</span><a href="https://github.com/sh5623/e2e-rail">GitHub ↗</a></footer><script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const specs=['orders','order-detail','cart','login','profile','checkout'];
+const files=[
+ ['src/features/orders/OrderSearchFilter.tsx',2,'주문 목록과 상세 화면에서 이 필터를 씁니다.','route:orders','선택'],
+ ['e2e/orders.spec.ts',1,'테스트 파일 자체가 바뀌어 해당 테스트를 고릅니다.','spec-self:orders.spec.ts','선택'],
+ ['README.md',0,'예시 설정에서 문서 변경은 실행 대상에서 제외합니다.','ignore: **/*.md','제외'],
+ ['src/stores/cart.ts',6,'공용 스토어는 앱 전체에 영향을 줄 수 있습니다.','tier-full:src/stores/**','앱 전수'],
+ ['pnpm-lock.yaml',6,'모든 앱이 공유하는 의존성 파일입니다.','shared:pnpm-lock.yaml','모든 앱 전수'],
+ ['src/assets/logo.svg',6,'영향을 추적할 수 없어 앱 전체로 넓힙니다.','graph-unresolved:logo.svg','앱 전수']
+];
+const commands=[
+ ['/plugin marketplace add sh5623/guardrail\n/plugin install e2e-rail@guardrail\n/reload-plugins','혼자 쓸 때는 설치한 뒤 e2e-rail init --personal 로 시작하세요. 팀에서 쓰려면 팀 · CI의 명령으로 버전을 고정하세요.'],
+ ['pnpm add -D github:sh5623/e2e-rail#v0.4.4\ncodex plugin marketplace add https://github.com/sh5623/e2e-rail.git\ncodex plugin add e2e-rail@e2e-rail-codex','새 Codex 세션의 /hooks에서 SessionStart를 검토하고 신뢰하세요. CLI는 프로젝트에 따로 설치해야 합니다.'],
+ ['pnpm add -D github:sh5623/e2e-rail#v0.4.4','pnpm exec e2e-rail init 으로 설정을 만든 뒤 pnpm exec e2e-rail map --check 로 매핑을 점검하세요.']
+];
+function tab(i){$$('.switch button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('#cmd').textContent=commands[i][0];$('#note').textContent=commands[i][1];$('#copy').textContent='복사'}
+$$('.switch button').forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
+$('#copy').onclick=async()=>{let code=$('#cmd'),value=code.textContent;try{await navigator.clipboard.writeText(value);if(value===code.textContent)$('#copy').textContent='복사 완료'}catch{let r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);$('#note').textContent='명령을 선택했습니다. Ctrl+C 또는 ⌘C로 복사하세요.'}};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)'),short=s=>s.split('/').pop(),two=n=>String(n).padStart(2,'0');
+if($('select')){files.forEach(([file],i)=>$('select').add(new Option(short(file),i)));$('select').onchange=e=>selectFile(+e.target.value)}
+function selectFile(i){
+ const [file,n,reason,rule,scope]=files[i];
+ if($('select')){$('select').value=i;$('#filename').textContent=short(file)}
+ $('#context').textContent=file+' → '+scope+' · '+n+'개. '+reason+' 이 예시는 앱 1개와 경로가 모두 연결된 테스트 6개를 가정합니다.';
+ render(i,n,reason,rule,scope)
+}
+
+const paths=[
+'M55 282 H130 Q176 282 176 236 V113 Q176 60 229 60 H480',
+'M55 282 H214 Q259 282 259 237 V205 Q259 157 307 157 H480',
+'M55 282 H304 Q327 282 343 266 L350 259 Q365 244 386 244 H480',
+'M55 282 H304 Q327 282 344 299 L362 317 Q376 331 400 331 H480',
+'M55 282 H172 Q217 282 217 327 V378 Q217 425 264 425 H480',
+'M55 282 H89 Q126 282 126 319 V463 Q126 516 179 516 H480'
+];
+const ys=[60,157,244,331,425,516],inks=['#2458de','#f57347','#299b79','#aa80f0','#e7508c','#e8ad16'];
+function render(i,n,reason,rule,scope){
+ let svg=$('.map'),g='';
+ g+='<defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#b8c6e3"/></pattern></defs><rect x="8" y="4" width="676" height="564" rx="54" fill="url(#dots)"/>';
+ for(let k=5;k>=0;k--){
+ let y=ys[k],on=k<n,c=on?inks[k]:'#c4d0e8';
+ g+='<path id="r'+k+'" d="'+paths[k]+'" fill="none" stroke="'+c+'" stroke-width="22" stroke-linecap="round"/>';
+ if(on)g+='<path d="'+paths[k]+'" class="dash" stroke="#f7f5ff" stroke-width="2.5" fill="none"/>';
+ g+='<g transform="translate(480 '+y+')"><circle r="20" fill="var(--paper)" stroke="'+(on?'var(--ink)':'#8c96b7')+'" stroke-width="4"/><circle r="10" fill="'+c+'"/><text x="34" y="7" font-size="22" fill="'+(on?'var(--ink)':'#596482')+'">'+specs[k]+'</text></g>';
+ }
+ g+='<circle cx="55" cy="282" r="26" fill="var(--paper)" stroke="var(--ink)" stroke-width="5"/><circle cx="55" cy="282" r="14" fill="var(--ink)"/><text x="55" y="237" font-size="19" text-anchor="middle">START</text>';
+ g+='<g transform="translate(18 57) rotate(-8 53 53)"><circle r="56" cx="53" cy="53" fill="#c8c1fa" stroke="var(--ink)" stroke-width="3"/><text x="53" y="58" font-size="38" text-anchor="middle">'+two(n)+'</text><text x="53" y="80" font-size="14" text-anchor="middle">OF 06</text></g>';
+ for(let k=0;k<n;k++){
+ const y=ys[k],path=paths[k],car='<g class="car"><rect x="-42" y="-19" width="84" height="38" rx="17" fill="'+inks[k]+'" stroke="var(--ink)" stroke-width="3.5"/><rect x="-35" y="-13" width="70" height="20" rx="9" fill="#fbfaff"/><path d="M-22 -4h9m8 0h9m8 0h9" stroke="var(--ink)" stroke-linecap="round" stroke-width="7"/><circle cx="31" cy="10" r="3.4" fill="#fff"/></g>';
+ g+='<g transform="translate('+(411-(k%3)*36)+' '+y+')">'+car+'</g>';
+ }
+ svg.innerHTML=g;
+ if(!reduce.matches){let cars=$$('.map .car');cars.forEach((car,k)=>{let parent=car.parentNode,p=$('#r'+k),l=p.getTotalLength()-69-(k%3)*36,begin=performance.now()+k*105;
+ function step(now){let a=Math.min(1,Math.max(0,(now-begin)/1150)),d=(1-Math.pow(1-a,2))*l,r=p.getPointAtLength(d),r2=p.getPointAtLength(d+1);parent.setAttribute('transform','translate('+r.x+' '+r.y+') rotate('+Math.atan2(r2.y-r.y,r2.x-r.x)*180/Math.PI+')');parent.style.opacity=a===0?0:1;if(a<1&&parent.isConnected)requestAnimationFrame(step)} step(performance.now())})}
+ $('.report strong').textContent='예시 · '+scope+' '+n+'개';$('.report span').textContent=reason
+}
+
+selectFile(0)</script></body></html>

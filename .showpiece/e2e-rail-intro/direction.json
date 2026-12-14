@@ -1,0 +1,25 @@
+{
+  "accentColors": [
+    "oklch(52% .20 283)",
+    "#2458de",
+    "#f57347",
+    "#299b79",
+    "#aa80f0",
+    "#e7508c",
+    "#e8ad16"
+  ],
+  "headingRatioMin": 2.7,
+  "headingLineHeightMax": 1.08,
+  "motionMaxMs": 400,
+  "accentAreaWarn": 0.15,
+  "widths": [
+    1440,
+    768,
+    390
+  ],
+  "acceptedPatterns": [
+    "cream-terracotta"
+  ],
+  "fixedAxes": [],
+  "primaryScreen": "/e2e-rail"
+}

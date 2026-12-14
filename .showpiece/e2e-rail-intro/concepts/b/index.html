@@ -1,0 +1,105 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>e2e-rail · 선택 전광판</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbit&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body),sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+h1,h2,p,figure{margin:0}a{color:inherit;text-decoration:none}button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0;letter-spacing:inherit}button:hover,a:hover,summary:hover{opacity:.78}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.skip{position:absolute;top:-90px;padding:10px;background:var(--paper);z-index:9}.skip:focus{top:0}
+nav,.brand,.start,.tools,.choice,.switch,.heading,.flow{display:flex;align-items:center}
+nav{width:90%;max-width:1540px;margin:auto;height:88px;justify-content:space-between;font-weight:650;font-size:15px}
+.brand{font-size:24px;letter-spacing:-.055em;gap:9px}.brand svg{width:32px}.tools{gap:32px}.start{justify-content:center;gap:18px;padding:12px 24px;background:var(--ink);color:var(--paper);border-radius:100px;font-weight:700}.start span{font:18px Arial}
+main{position:relative}small,code,.mono{font:13px/1.5 var(--mono),monospace;letter-spacing:0}
+.choice{position:relative;display:inline-flex;gap:14px;max-width:100%;padding:12px 18px;font:600 15px/1.4 var(--mono),monospace;letter-spacing:-.04em;cursor:pointer}
+.choice select{position:absolute;inset:0;width:100%;opacity:0}.choice:focus-within{outline:3px solid var(--accent);outline-offset:4px}.choice option{background:white;color:black}
+.explain{width:min(1100px,89%);margin:auto;padding:85px 0 36px}
+.explain section{padding:62px 0;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.explain h2{font:700 clamp(28px,3vw,50px)/1.25 var(--body);letter-spacing:-.055em;margin-bottom:24px}
+.explain p{max-width:690px;margin:12px 0;line-height:1.75}
+.explain small{display:block;margin:0 0 20px}.flow{gap:20px;flex-wrap:wrap;margin-top:26px}.switch{gap:22px;flex-wrap:wrap;margin:25px 0 14px}
+.switch button{border-bottom:2px solid transparent;padding:8px 0;font-size:16px}.switch [aria-pressed=true]{border-color:currentColor;font-weight:700}
+.snip{padding:22px;display:flex;gap:16px;align-items:start;justify-content:space-between;background:var(--ink);color:var(--paper);border-radius:8px}
+.snip code{white-space:pre-wrap;line-height:1.8;font-size:14px;min-width:0;overflow-wrap:anywhere;user-select:all}.snip button{flex:none;border:1px solid;padding:6px 12px;border-radius:5px;font-size:14px}
+details{padding:18px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}summary{cursor:pointer;font-weight:650}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 6% 42px;font-size:14px}
+@media(max-width:740px){nav{height:66px;font-size:13px}.tools{gap:18px}.tools .home{display:none}.brand{font-size:19px;gap:6px}.brand svg{width:25px}.start{padding:9px 15px;gap:8px}body{font-size:16px}.choice{font-size:13px;gap:8px;padding:11px}.explain{padding-top:42px}.explain section{padding:36px 0}.snip{flex-direction:column;padding:16px}.snip code{font-size:13px}.switch{gap:15px}.switch button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+:root{--paper:oklch(18% .008 160);--ink:oklch(96% .008 135);--accent:oklch(91% .2 121);--body:'Pretendard Variable';--mono:'Martian Mono'}
+nav,main{width:91%;max-width:1440px;margin:auto}nav{height:76px;border-bottom:1px solid #61655f}.start{border-radius:3px;background:var(--accent);color:var(--paper);padding:10px 20px}
+.brand{font:670 22px var(--mono);letter-spacing:-.09em}.brand svg{background:var(--accent);color:var(--paper);padding:3px}
+.heading{margin:46px 0 35px;justify-content:space-between;gap:30px;align-items:end}
+h1{font:400 clamp(38px,4.25vw,69px)/1.18 Orbit,sans-serif;letter-spacing:-.085em}h1 span{color:var(--accent)}
+.heading p{color:#c1c6bc;font-size:17px;line-height:1.65}
+.screen{display:grid;grid-template-columns:56% 44%;border-inline:1px solid #494d45;background:#0c0e0c;box-shadow:0 0 0 5px #ffffff06}
+.tape{display:flex;align-items:center;justify-content:space-between;border:1px solid #494d45;color:#c9cec5;padding:12px 22px;font:500 12px var(--mono);letter-spacing:.02em}
+.tape b{color:var(--accent);font-weight:500}.tape b:before{content:"";width:9px;height:9px;display:inline-block;background:currentColor;margin-right:10px}
+.numbers{padding:28px 6%;display:flex;gap:6%;align-items:end;position:relative;justify-content:center;background:repeating-linear-gradient(0deg,#ffffff02 0 1px,transparent 1px 4px)}
+.numbers svg{width:74%;max-height:315px;overflow:visible}.pixel{fill:#202820;transition:fill .15s}.lit{fill:var(--accent);filter:drop-shadow(0 0 4px #b4ff223d)}.of{font:500 clamp(18px,2.65vw,44px) var(--mono);letter-spacing:-.1em;color:#929d90;padding-bottom:3%}
+.signals{border-left:1px solid #494d45;display:grid;grid-template-rows:repeat(6,1fr)}
+.signal{display:flex;align-items:center;gap:20px;padding:0 7%;color:#8a9387;min-height:47px;font:460 clamp(14px,1.4vw,23px) var(--mono);letter-spacing:-.05em}
+.signal+.signal{border-top:1px solid #33362f}.signal i{width:15%;height:15px;margin-left:auto;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px);opacity:.25}
+.signal.on{color:var(--accent);background:#b7ff230c}.signal.on i{opacity:1}.signal small{font-size:12px}
+.reason{display:flex;align-items:center;padding:17px 22px;background:#252b24;gap:22px;border:1px solid #494d45}.reason b{color:var(--accent);min-width:84px}.reason code{margin-left:auto;font-size:12px;color:#bbc2b7}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.keys button{text-align:left;padding:13px 14px 15px;background:#2d312e;color:#f2f4ef;border:1px solid #494f49;border-radius:5px;box-shadow:0 4px #070907;transition:transform .16s}
+.keys button[aria-pressed=true]{color:#111810;background:var(--accent);transform:translateY(3px);border-color:transparent;box-shadow:0 1px #0c0c0d}
+.keys strong{display:block;font-size:18px}.keys small{font-size:10px;letter-spacing:-.055em}.keys button:first-child small{font-size:clamp(9px,.79vw,12px)}
+.caption{display:flex;justify-content:space-between;margin:28px 0 13px;font-size:15px;color:#c6cbbf}.caption small{font-size:11px}
+.explain{width:91%;max-width:1440px}.explain h2{font-family:Orbit;font-weight:400}.explain small{color:var(--accent)}.snip{background:#242924;color:var(--accent)}
+@media(max-width:1140px){.keys{grid-template-columns:repeat(3,1fr)}.heading{align-items:start;flex-direction:column;gap:12px;margin:30px 0 24px}.heading p br{display:block}.keys button:first-child small{font-size:10px}.reason code{display:none}}
+@media(max-width:740px){.brand{font-size:16px}.start{padding:8px 12px}nav{height:64px}.heading{margin:23px 0 18px}.heading p{font-size:14px}h1{font-size:clamp(32px,7vw,43px)}.screen{grid-template-columns:49% 51%}.tape{padding:10px;font-size:9px}.signal{gap:8px;min-height:34px;padding:0 10px;font-size:12px}.signal small{font-size:9px}.signal i{width:12px;height:10px}.numbers{flex-direction:column;align-items:center;gap:12px;padding:0 8px}.numbers svg{width:95%}.of{font-size:15px}.reason{padding:12px;align-items:start;gap:10px;font-size:14px;min-height:68px}.reason b{min-width:fit-content}.keys{grid-template-columns:repeat(2,1fr);gap:7px}.keys button{padding:8px 9px;line-height:1.3}.keys strong{font-size:15px}.keys small,.keys button:first-child small{font-size:9px}.caption{margin-top:19px;font-size:13px}.caption small{font-size:9px}}
+</style></head><body><a class="skip" href="#main">본문으로</a><nav><a class="brand" href="#main"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.5"><path d="M2 11H14Q18 11 21 15L27 22Q30 25 34 25M2 25H14Q18 25 21 21L27 14Q30 11 34 11"/></svg>e2e-rail</a><div class="tools"><a class="home" href="https://seungho-apps.vercel.app/dev">← Home</a><a href="https://github.com/sh5623/e2e-rail" target="_blank" rel="noopener">GitHub ↗</a><a class="start" href="#install">설치하기 <span>↓</span></a></div></nav><main id="main"><div class="heading"><h1>어떤 테스트를 <span>돌릴까요?</span></h1><p>변경 파일을 골라 보세요. e2e-rail이<br> 영향받는 Playwright 테스트를 표시합니다.</p></div>
+<div class="tape"><b>SPEC SELECTOR</b><span>DEMO &nbsp; / &nbsp; 선택 예시</span></div>
+<div class="screen"><div class="numbers"><svg viewBox="0 0 375 230" aria-hidden="true"></svg><span class="of">/ 06</span></div><div class="signals"></div></div>
+<div class="reason" role="status"><b></b><span></span><code></code></div>
+<div class="caption"><span>↓ 변경 파일 선택</span><small>INPUT &nbsp; / &nbsp; 01—06</small></div><div class="keys"></div></main><div class="explain">
+<section id="verify"><small>01 / SELECT → RUN → VERIFY</small><h2>지금 코드로 돌린 테스트일까요?</h2>
+<p id="context"></p><p>e2e-rail은 실행할 때마다 코드의 지문을 기록합니다. <code>verify</code>는 현재 지문과 기록을 대조해서, 이전 실행이 지금 코드에도 유효한지 확인합니다.</p><p>처음에는 선택한 목록을 전체 실행 결과와 비교합니다. 이 단계를 <b>shadow</b>라고 합니다. 사람이 승격한 뒤에도 합본 단계에서는 전체 테스트를 돌립니다.</p>
+<div class="flow"><a href="#install" class="start">설치 명령 보기 <span>↓</span></a><a href="https://github.com/sh5623/e2e-rail/blob/v0.4.4/README.ko.md" target="_blank" rel="noopener">판정 규칙 읽기 ↗</a></div></section>
+<section id="install"><small>02 / INSTALL · v0.4.4</small><h2>어디에서 쓰시나요?</h2><p>Node 20 이상 · Playwright Test 1.56 이상 · TypeScript 5 이상</p><div class="switch"><button>Claude Code</button><button>Codex</button><button>팀 · CI</button></div><div class="snip"><code id="cmd"></code><button id="copy">복사</button></div><p id="note" role="status"></p></section>
+<section><small>03 / FAQ</small><h2>자주 묻는 질문</h2>
+<details open><summary>선택한 테스트가 통과하면 전부 통과한 건가요?</summary><p>선택한 범위만 확인한 상태입니다. 전체 통과를 확인하려면 같은 코드에서 전체 실행을 마친 뒤 검증해야 합니다.</p></details>
+<details><summary>어떤 화면에 닿는지 모르는 변경은요?</summary><p>영향 범위를 판정할 수 없으면 해당 앱 전체로 넓힙니다. 소스 변경 시에는 경로를 매핑하지 못한 테스트와 항상 실행하도록 정한 테스트도 포함합니다.</p></details>
+<details><summary>플러그인 없이도 쓸 수 있나요?</summary><p>네. Node CLI를 설치하면 스크립트와 CI에서도 쓸 수 있습니다. Claude Code와 Codex에서는 스킬이 선택부터 검증까지 안내합니다.</p></details></section></div>
+<footer><a href="https://seungho-apps.vercel.app/dev">← Home</a><span>e2e-rail · MIT</span><a href="https://github.com/sh5623/e2e-rail">GitHub ↗</a></footer><script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const specs=['orders','order-detail','cart','login','profile','checkout'];
+const files=[
+ ['src/features/orders/OrderSearchFilter.tsx',2,'주문 목록과 상세 화면에서 이 필터를 씁니다.','route:orders','선택'],
+ ['e2e/orders.spec.ts',1,'테스트 파일 자체가 바뀌어 해당 테스트를 고릅니다.','spec-self:orders.spec.ts','선택'],
+ ['README.md',0,'예시 설정에서 문서 변경은 실행 대상에서 제외합니다.','ignore: **/*.md','제외'],
+ ['src/stores/cart.ts',6,'공용 스토어는 앱 전체에 영향을 줄 수 있습니다.','tier-full:src/stores/**','앱 전수'],
+ ['pnpm-lock.yaml',6,'모든 앱이 공유하는 의존성 파일입니다.','shared:pnpm-lock.yaml','모든 앱 전수'],
+ ['src/assets/logo.svg',6,'영향을 추적할 수 없어 앱 전체로 넓힙니다.','graph-unresolved:logo.svg','앱 전수']
+];
+const commands=[
+ ['/plugin marketplace add sh5623/guardrail\n/plugin install e2e-rail@guardrail\n/reload-plugins','혼자 쓸 때는 설치한 뒤 e2e-rail init --personal 로 시작하세요. 팀에서 쓰려면 팀 · CI의 명령으로 버전을 고정하세요.'],
+ ['pnpm add -D github:sh5623/e2e-rail#v0.4.4\ncodex plugin marketplace add https://github.com/sh5623/e2e-rail.git\ncodex plugin add e2e-rail@e2e-rail-codex','새 Codex 세션의 /hooks에서 SessionStart를 검토하고 신뢰하세요. CLI는 프로젝트에 따로 설치해야 합니다.'],
+ ['pnpm add -D github:sh5623/e2e-rail#v0.4.4','pnpm exec e2e-rail init 으로 설정을 만든 뒤 pnpm exec e2e-rail map --check 로 매핑을 점검하세요.']
+];
+function tab(i){$$('.switch button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('#cmd').textContent=commands[i][0];$('#note').textContent=commands[i][1];$('#copy').textContent='복사'}
+$$('.switch button').forEach((b,i)=>b.onclick=()=>tab(i));tab(0);
+$('#copy').onclick=async()=>{let code=$('#cmd'),value=code.textContent;try{await navigator.clipboard.writeText(value);if(value===code.textContent)$('#copy').textContent='복사 완료'}catch{let r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);$('#note').textContent='명령을 선택했습니다. Ctrl+C 또는 ⌘C로 복사하세요.'}};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)'),short=s=>s.split('/').pop(),two=n=>String(n).padStart(2,'0');
+if($('select')){files.forEach(([file],i)=>$('select').add(new Option(short(file),i)));$('select').onchange=e=>selectFile(+e.target.value)}
+function selectFile(i){
+ const [file,n,reason,rule,scope]=files[i];
+ if($('select')){$('select').value=i;$('#filename').textContent=short(file)}
+ $('#context').textContent=file+' → '+scope+' · '+n+'개. '+reason+' 이 예시는 앱 1개와 경로가 모두 연결된 테스트 6개를 가정합니다.';
+ render(i,n,reason,rule,scope)
+}
+
+const digits={0:['0111110','1110111','1100011','1100011','1100011','1100011','1100011','1110111','0111110'],1:['0011100','0111100','1101100','0001100','0001100','0001100','0001100','0001100','1111111'],2:['0111110','1110111','1100011','0000011','0001110','0011100','0110000','1100000','1111111'],6:['0011110','0110000','1100000','1100000','1111110','1110011','1100011','1110011','0111110']};
+$('.keys').innerHTML=files.map(([file],k)=>'<button onclick="selectFile('+k+')"><strong>'+['주문 필터','테스트 파일','문서','공용 스토어','의존성','이미지'][k]+'</strong><small>'+short(file)+'</small></button>').join('');
+$('.signals').innerHTML=specs.map((s,k)=>'<div class="signal"><small>'+two(k+1)+'</small>'+s+'<i></i></div>').join('');
+let dots='';
+for(let a=0;a<2;a++)for(let y=0;y<9;y++)for(let x=0;x<7;x++)dots+='<circle class="pixel" cx="'+(12+25*x+200*a)+'" cy="'+(14+25*y)+'" r="10.4"/>';
+$('.numbers svg').innerHTML=dots;
+function render(i,n,reason,rule,scope){
+ $$('.pixel').forEach((el,k)=>{let a=k%63;el.style.transitionDelay=(a%7)*18+'ms';el.classList.toggle('lit',digits[k>=63?n:0][Math.floor(a/7)][a%7]==='1')})
+ $$('.signal').forEach((el,k)=>el.classList.toggle('on',k<n));$$('.keys button').forEach((el,k)=>el.setAttribute('aria-pressed',i===k));
+ $('.reason b').textContent=scope+' '+n+'개';$('.reason span').textContent=reason;$('.reason code').textContent=rule
+}
+
+selectFile(0)</script></body></html>
