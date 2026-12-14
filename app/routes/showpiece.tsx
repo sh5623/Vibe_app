@@ -313,18 +313,56 @@ function LiveFrame({
   src,
   title,
   show,
+  onLoad,
 }: {
   w: number
   h: number
   src: string
   title: string
   show: boolean
+  onLoad?: (frame: HTMLIFrameElement) => void
 }) {
   return (
     <div className="ifr" style={vars({ '--iw': w, '--ih': h })}>
-      {show && <iframe src={src} title={title} tabIndex={-1} aria-hidden="true" loading="lazy" />}
+      {show && (
+        <iframe
+          src={src}
+          title={title}
+          tabIndex={-1}
+          aria-hidden="true"
+          loading="lazy"
+          onLoad={onLoad && ((e) => onLoad(e.currentTarget))}
+        />
+      )}
     </div>
   )
+}
+
+/** 시안 c 의 밤(#night, 9장면)에서 콘 6 이 눕는 장면의 한가운데 */
+const NIGHT_STOP = 5.5 / 9
+
+/**
+ * 시안 c 는 스크롤로 밤을 진행시키는데 액자 안에서는 스크롤할 수 없다.
+ * 시안 b 처럼 열리면 한 번, 콘 6 이 눕는 장면까지 액자 안 문서를 스스로 스크롤한다.
+ * #night 가 없는 시안(a·b)이나 동작 줄이기 설정이면 아무것도 하지 않는다.
+ */
+function playNight(frame: HTMLIFrameElement) {
+  const doc = frame.contentDocument
+  const win = frame.contentWindow
+  const night = doc?.getElementById('night')
+  if (!doc || !win || !night) return
+  if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const ms = 6000
+  let start = 0
+  const step = (now: number) => {
+    if (frame.contentDocument !== doc) return
+    if (!start) start = now
+    const p = Math.min(1, (now - start) / ms)
+    const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2
+    win.scrollTo(0, (night.offsetHeight - win.innerHeight) * NIGHT_STOP * e)
+    if (p < 1) win.requestAnimationFrame(step)
+  }
+  doc.fonts.ready.then(() => win.setTimeout(() => win.requestAnimationFrame(step), 400))
 }
 
 function Clip({
@@ -783,6 +821,7 @@ function Final() {
                 src={DEMO[id]}
                 title={`Concept ${id}, ${info.name}, at ${w} pixels`}
                 show
+                onLoad={playNight}
               />
               <small>{w}</small>
             </div>

@@ -40,6 +40,7 @@
 - 고른 뒤 사용자가 바꾼 것(드리프트 아님): «You Pick 부분에서 시안 B로 선택하고 하단에 B시안이 나오게 하자 애니메이션 동작도 나오게 하단 screen out에도 a,b,c선택해서 볼 수 있게도 했으면 좋겠어» — 고르기 b·실행 중인 b·결과 a/b/c 전환. «/Users/seungho/Documents/showpiece/index.html» — 세 번째 샘플을 Codex 구현 페이지로.
 - 시안에서 넘어온 흠 2개(768 판정 스티커 잘림, 내비 «View on GitHub» 단어 간격)도 고침.
 - 검수 뒤 사용자가 바꾼 것: «you pick에서 마우스 커서랑 you 글자가 눈에 잘 안들어온다 thr proof deck codex의 마우스 커서 형태로 변경하자» — 고르기 커서를 라임 화살표 + «You» 꼬리표(Codex proof deck 의 커서 모양)로. «코덱스 버전도 …/concepts/a/index.html 여기 html파일이 있는데 이거 옮겨서 클로드처럼 단순하게 표출해주면 안돼?» — 세 번째 샘플을 GitHub Pages 대신 Codex 시안 a 사본으로(같은 사이트에서 열림).
+- 그 뒤 사용자가 더한 것: «screen out 영역 C long night에 스크롤시 온도 변하면서 뒷 배경 색 변하는것도 B안처럼 보여주게할 수 있어?» — 결과에서 c 를 고르면 액자 안 시안 c 문서를 6초 동안 스스로 스크롤해, 콘 6 이 눕는 장면(1,222°)까지 한 번 진행하고 멈춘다. 시안 b 의 «도착하면 콘 6 까지 한 번» 과 같은 몫. 동작 줄이기 설정이면 재생하지 않는다(시안 c 도 그때는 장면 목록으로 바뀜).
 
 ## Licenses
 <!-- Recorded during build: one line per font, icon set, component and library, with its license. The review step checks each line against what the code loads and completes it. -->
