@@ -36,6 +36,7 @@
 
 | 날짜 | 무엇에 물렸나 (≤120자 한 줄) | 안착 |
 | --- | --- | --- |
+| 2026-12-14 | SPA 라 라우트 `meta` 가 SNS 크롤러에 안 보임 — `/showpiece` 링크를 공유해도 미리보기 이미지·제목이 뜨지 않음 | `scripts/social-shells.mjs` + `package.json` `build`(도구) · `CLAUDE.md` §React Router 7 |
 | 2026-12-14 | Biome 이 showpiece 작업 폴더(`.showpiece/`)·정적 데모 HTML(`public/showpiece-assets/`)까지 검사해 시안 HTML 오류·JSON 재포맷으로 `pnpm check` 를 막음 | `biome.json` files.includes 제외(도구) |
 | 2026-11-05 | e2e가 레일 열림·전환 끝을 고정 시간(`waitForTimeout`)으로 기다린 뒤 한 번만 확인해 병렬 실행에서 5개가 번갈아 실패 | `package.json` `check:e2e-waits`(도구) |
 | 2026-11-05 | 라우팅 표가 경로 룰 위치로 `.claude/rules/`를 가리켰으나 `.claude/`가 gitignore라 커밋되지 않음 | 이 파일 §라우팅 |
@@ -48,6 +49,16 @@
 | 2026-08-11 | self-improvement 시스템 부트스트랩 — 문서 지형 탐지·라우팅 표 작성 | 이 파일 |
 
 ## §로그 (최신이 위 · 블록 1개 = 작업 단위 1개 · 본문 최대 15블록)
+
+### 2026-12-14 — showpiece 0.1.2 공개 준비 중 공유 미리보기(OG)를 셸 사본으로
+
+- **계기**: showpiece 저장소를 알리려고 랜딩 링크의 공유 미리보기를 준비하다가, `/showpiece` 라우트에도 `root.tsx` 에도 `og:` 태그가 없고, 넣더라도 크롤러에 닿지 않는다는 것을 확인했다. `ssr: false` 라 빌드는 `root.tsx` 셸(`build/client/index.html`)만 프리렌더하고, 라우트 모듈의 `meta()` 는 브라우저에서 JS 가 돈 뒤에야 `<head>` 에 들어간다.
+- **증거**: `grep -n -i -E "og:|twitter:" app/root.tsx app/routes/showpiece.tsx` → 0건. 빌드된 `build/client/index.html` 의 `<head>` 에는 charset·viewport·modulepreload·stylesheet 뿐(`<title>` 도 없음). `vercel.json` 은 `/((?!api/).*)` 를 전부 `/index.html` 로 rewrite. 재발 지점: 공유 미리보기를 원하는 다른 라우트 전부(`/dev`·`/fe-rail`·`/e2e-rail`·`/self-improvement`·`/parallel-worktree`).
+- **변경 1(도구 신설)**: `scripts/social-shells.mjs` — `PAGES` 에 적힌 라우트마다 셸을 `build/client/<route>/index.html` 로 복사하고 `</head>` 앞에 `<title>`·description·`og:*`·`twitter:*` 를 넣는다. `package.json` `build` 가 `react-router build` 뒤에 실행한다. 프리렌더(`prerender: ['/showpiece']`)는 쓰지 않았다 — 라우트 컴포넌트가 첫 렌더에 `window` 를 읽어도 된다는 기존 규약과 부딪힌다.
+- **변경 2(문서)**: `CLAUDE.md` §React Router 7 에 «미리보기가 필요한 라우트는 `PAGES` 에 추가» 한 줄, §Commands·§Directory Structure·`README.md` 에 스크립트와 `og.png` 반영. `app/routes/showpiece.tsx` `meta()` 위에 짝을 알리는 주석.
+- **검증**: `pnpm typecheck`·`pnpm check`·`pnpm test`(212)·`pnpm build` exit 0. 빌드 결과를 «실제 파일 → 디렉터리 index → `/index.html`» 순서의 정적 서버로 띄워 확인: `/showpiece` 원문에 `og:` 태그 8개·`og:image` 절대 URL, `/dev` 원문은 0개, 브라우저에서 `/showpiece`·`/dev`·`/` 모두 정상 렌더·콘솔 오류 없음. `/showpiece` 는 `<title>`·description 이 정적 사본과 React 것 2개씩이지만 문구가 같다.
+- **남은 확인**: Vercel 이 `/showpiece` 요청에 `showpiece/index.html` 을 rewrite 보다 먼저 서빙하는지는 프리뷰 배포에서 `curl` 로 확인해야 한다(로컬 서버는 그 순서를 흉내 낸 것).
+- **기존 부채(이번에 건드리지 않음)**: `CLAUDE.md` 가 245줄로 §라우팅 표의 예산(≤200줄)을 이미 넘어 있었다 — `/self-improvement:si-archive` 대상.
 
 ### 2026-12-14 — /showpiece 랜딩 구현 중 Biome 검사 범위를 showpiece 작업물 밖으로
 
