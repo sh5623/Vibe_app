@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showpiece — The proof deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@100..900&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body,h1,h2,p,button{margin:0}
+a,button{font:inherit;color:inherit;text-decoration:none}
+button{padding:0;border:0;background:none;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #f44b22;outline-offset:4px}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+svg{display:block;width:100%}
+dialog{border:0;border-radius:22px;padding:34px;width:min(92vw,510px);background:#fffef8;color:#171715;font:500 16px/1.4 Arial,sans-serif}
+dialog::backdrop{background:#14131099;backdrop-filter:blur(8px)}
+dialog h2{font:bold 32px/1.2 Arial,sans-serif;letter-spacing:-1.6px}
+dialog p{margin:16px 0}
+dialog pre{padding:16px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;background:#edece6}
+dialog .exit{position:absolute;right:7px;top:8px;font-size:28px;width:46px}
+dialog button{min-height:44px;padding:0 12px;border-radius:9px}
+dialog button[aria-pressed=true],dialog .copy{background:#171715;color:white}
+dialog a{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+:root{--ink:oklch(.19 .006 100);--sand:oklch(.907 .018 82);--pink:oklch(.815 .148 349);--display:Archivo,Arial,sans-serif}
+body{font:500 16px/1.15 'Public Sans',Arial,sans-serif;color:var(--ink);background:var(--sand);letter-spacing:-.04em}
+body:after,.print:after{content:'';position:absolute;inset:0;background:var(--noise);opacity:.043;mix-blend-mode:multiply;pointer-events:none}
+body:after{position:fixed;z-index:10}
+.top{position:relative;min-height: max(100svh,650px);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px 0}
+nav,.links,.brand,.gh,.controls,.cta,.down{display:flex;align-items:center;justify-content:center}
+nav{z-index:6;justify-content:space-between;position:relative;background:#fefdf9;border-radius:14px;padding:7px 9px 7px 18px;font-size:15px;letter-spacing:-.035em}
+.brand{gap:10px;font:720 23px/1 var(--display);letter-spacing:-1.25px}
+.brand svg{width:38px}
+.links{position:absolute;left:50%;transform:translateX(-50%);gap:32px;white-space:nowrap}
+.links>*{line-height:44px}
+.links>*:hover{text-decoration:underline;text-underline-offset:5px}
+.gh,.cta{gap:18px;color:#faf9f3;background:var(--ink);padding:0 17px;height:44px;border-radius:9px}
+.gh svg,.down svg{width:18px}
+.gh:hover,.cta:hover{background:#2443f6}
+h1{margin:0 auto;position:relative;width:max-content;font:800 19vw/.82 var(--display);letter-spacing:-.058em;padding-right:.085em;left:50%;margin-left:0;text-align:center;transform-origin:center;user-select:none}
+.title{position:relative;padding:2.4vw 0 0}
+.deck{--w:min(34vw,52svh);position:relative;isolation:isolate;width:100%;height:calc(var(--w) * .88);margin:-1.4vw 0 0;touch-action:pan-y}
+.print{position:absolute;left:50%;top:48%;width:var(--w);transform:translate(-50%,-50%) translateX(var(--shift)) translateY(var(--y)) rotate(var(--r)) scale(var(--scale,1));transition:transform .39s cubic-bezier(.2,.84,.28,1),filter .25s;box-shadow:0 2px 3px #31281336,1px 6px 9px #31281322,2px 18px 28px -6px #38240742,inset 0 2px 2px #fff5;border-radius:calc(var(--w) * .035);overflow:hidden;animation:deal .68s both cubic-bezier(.15,.82,.23,1);background:var(--ink)}
+.print:after{mix-blend-mode:overlay;opacity:.23}
+.print[data-slot="-1"]{--r:-13deg;--shift:-82%;--y:4%}
+.print[data-slot="1"]{--r:12deg;--shift:82%;--y:3%}
+.print[data-slot="0"]{--r:-2deg;--shift:0%;--y:-4%;z-index:2;box-shadow:0 3px 3px #15120f40,0 10px 12px #15120f30,3px 25px 33px #241a0f40}
+@keyframes deal{from{transform:translate(-50%,8%) rotate(4deg) scale(.8);opacity:0}}
+@media(hover:hover){.print:hover{--scale:1.045;filter:brightness(1.04)}}
+.seal{position:absolute;z-index:4;width:calc(var(--w)*.328);left:calc(50% - var(--w)*1.32);top:-13%;transform:rotate(-17deg);filter:drop-shadow(0 3px 2px #28132738);pointer-events:none}
+.cursor{position:absolute;z-index:4;left:calc(50% + var(--w)*.36);width:calc(var(--w)*.285);top:63%;pointer-events:none;filter:drop-shadow(1px 4px 2px #0003);transform:rotate(6deg)}
+.controls{gap:9px;position:relative;z-index:3;margin:10px auto 0}
+.controls button{height:48px;border-radius:100px;background:#fffdf8;padding:0 21px;font-weight:600;letter-spacing:-.05em}
+.controls .arrow{width:48px;padding:0 13px}
+.controls button:hover,.controls button:focus-visible{background:var(--ink);color:white}
+.controls .pick{min-width:151px;background:var(--ink);color:white}
+.controls .pick:hover{background:#193bfa}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;padding:0 1.3vw 2vw;margin-top:-35px;pointer-events:none}
+.bottom p{font-size:clamp(18px,1.55vw,26px);line-height:1.1;max-width:28vw;letter-spacing:-.055em}
+.down{gap:10px;pointer-events:auto;min-height:44px}
+.down svg{width:22px}
+#story{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;padding:8vw 5vw;background:#191a18;color:#f4f4ea;min-height:86vh}
+h2{font:670 6.6vw/.94 var(--display);letter-spacing:-.058em}
+#story p{font-size:clamp(19px,1.6vw,30px);max-width:36ch;line-height:1.3;margin-top:28px}
+#story ol{list-style:none;padding:0;margin:0;font-size:clamp(16px,1.5vw,29px)}
+#story li{padding:18px 0;border-top:1px solid #ffffff50;display:flex;gap:20px;align-items:center}
+#story b{min-width:4.8em;font-weight:500;color:#ffabd4}
+#story .choose{display:flex;gap:6px}
+.choose button{flex-shrink:0;border:1px solid #fff6;border-radius:50%;width:44px;height:44px}
+.choose button[aria-pressed=true]{background:var(--pink);color:var(--ink);border:none;transform:rotate(-9deg)}
+.sample{position:relative;border-radius:10px;overflow:hidden;margin-bottom:16px}
+.sample svg{width:100%}
+#result{padding:6vw 5vw;background:#fffbf4}
+#result h2{font-size:5vw}
+.proofs{display:flex;align-items:end;gap:2vw;margin:4vw 0}
+.proofs figure{margin:0;width:52%}.proofs figure+figure{width:30%}.proofs figure:last-child{width:16%}
+.device{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 7px 18px #14131026}.device iframe{display:block;transform-origin:top left;border:0;pointer-events:none}
+.proofs figcaption{margin-top:12px;text-align:center;font-size:14px}
+footer{display:flex;align-items:center;justify-content:space-between;padding:32px 4vw}
+@media(max-aspect-ratio:6/5) and (min-width:701px){
+.top{min-height:85svh}.deck{--w:36vw}.bottom{margin:0 0 10px}.bottom p{max-width:50vw}}
+@media(max-width:700px){
+.top{min-height:max(96svh,630px);padding:9px 9px 35px}
+nav{padding:5px 6px 5px 12px;font-size:14px}.brand{font-size:19px;gap:4px}.brand svg{width:32px}
+.links{position:static;transform:none;margin-left:auto;margin-right:16px}.links a{display:none}.gh{height:44px;gap:8px;padding:0 12px}
+.title{padding:0;margin:1vh 0 0}.deck{--w:min(67vw,39vh);height:calc(var(--w)*1.08);margin:4vh 0 0}
+.print[data-slot="-1"]{--shift:-66%;--r:-17deg}.print[data-slot="1"]{--shift:66%;--r:17deg}
+.seal{width:21vw;left:2%;top:-16%}.cursor{width:22vw;left:74%;top:67%}
+.bottom{margin:0;align-items:center;padding:0 10px;gap:10px}.bottom p{max-width:76%;font-size:18px}.down{font-size:0}.down svg{width:28px}
+.controls{margin:-3vh auto 0}
+#story{grid-template-columns:1fr;gap:48px;padding:64px 6vw}h2,#result h2{font-size:12vw}
+#result{padding:52px 6vw}.proofs{margin:32px 0 0}.proofs figcaption{font-size:12px}
+}
+@media(max-width:420px){#story li:has(.choose){flex-wrap:wrap;gap:12px}#name{width:100%;text-align:right}}
+</style></head><body>
+<main>
+<section class="top" id="top">
+<nav><a href="#top" class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="currentColor" d="M0 14 13 10V32L0 36ZM16 10 29 6V28L16 32ZM32 6 45 2V24L32 28Z"/></svg>showpiece</a>
+<div class="links"><a href="#story">How it works</a><button onclick="dialog.showModal()">Install</button></div>
+<a class="gh" href="https://github.com/sh5623/showpiece" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 20 20"><path d="M4 16 16 4M4 4h12v12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></nav>
+<div class="title"><h1>Showpiece</h1></div>
+<div class="deck" role="group" aria-label="Three concepts for Conelark. Swipe or click a cover to bring it forward.">
+<div class="seal" aria-hidden="true"><svg viewBox="0 0 160 160">
+<defs><path id="ring" d="M80 80m-55 0a55 55 0 1 1 110 0a55 55 0 1 1 -110 0"/></defs>
+<path id="edge" fill="var(--pink)"/>
+<text font-family="Arial,sans-serif" font-weight="bold" font-size="16" fill="#1a1718"><textPath href="#ring" textLength="343">OPEN SOURCE ✦ OPEN SOURCE ✦ </textPath></text>
+<g fill="none" stroke="#191819" stroke-width="5"><path d="M39 80Q80 28 121 80Q80 132 39 80Z"/><circle cx="80" cy="80" r="18" fill="#191819" /></g><circle cx="87" cy="74" r="5" fill="var(--pink)"/>
+</svg></div>
+<div class="cursor" aria-hidden="true"><svg viewBox="0 0 142 112"><path d="M6 5 74 38 44 44 32 72Z" fill="#cefa42" stroke="#181916" stroke-width="4" stroke-linejoin="round"/><rect x="45" y="53" width="91" height="50" rx="12" fill="#cefa42" stroke="#181916" stroke-width="3"/><text x="90" y="88" font-size="30" text-anchor="middle" font-weight="700" letter-spacing="-2">You</text></svg></div>
+</div>
+<div class="controls"><button class="arrow" aria-label="Previous concept" onclick="select(current-1)"><svg viewBox="0 0 24 24"><path d="M22 12H2M11 3l-9 9 9 9" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+<button class="pick" onclick="pick()" aria-live="polite"></button>
+<button class="arrow" aria-label="Next concept" onclick="select(current+1)"><svg viewBox="0 0 24 24"><path d="M2 12h20M13 3l9 9-9 9" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+<div class="bottom"><p>A web design skill for<br>Claude Code and Codex.</p><a href="#story" class="down" aria-label="How it works">How it works <svg viewBox="0 0 24 24"><path d="M12 2v20M3 13l9 9 9-9" stroke="currentColor" stroke-width="2" fill="none"/></svg></a></div>
+</section>
+<section id="story"><div><h2>One brief.<br>Three directions.<br>You pick.</h2>
+<p>“Design a page for Conelark, a kiln sensor that tells potters when to come back.”</p></div>
+<div><div class="sample"></div><ol>
+<li><b>Brief</b>What should a potter see first?</li><li><b>Scout</b>Study live sites for ideas.</li>
+<li><b>Your pick</b><div class="choose"></div><span id="name"></span></li>
+<li><b>Build</b>Code your pick in your project.</li>
+<li><b>Review</b><a href="#result">See the three browser sizes ↓</a></li></ol></div></section>
+<section id="result"><h2>One choice, three widths.</h2> <p style="margin-top:18px"><a id="demo" target="_blank" rel="noopener">Open the live sample ↗</a></p>
+<div class="proofs"></div></section>
+</main><footer><a href="#top">Back to top ↑</a><button class="cta" onclick="dialog.showModal()">Get Showpiece ↗</button></footer>
+<dialog aria-labelledby="install-title">
+<button class="exit" aria-label="Close install instructions" onclick="this.closest('dialog').close()">×</button>
+<h2 id="install-title">Get Showpiece</h2>
+<p>Run in your project folder with Node 20+.</p>
+<div class="options"><button aria-pressed="true" onclick="agent(0)">Codex</button><button aria-pressed="false" onclick="agent(1)">Claude Code</button></div>
+<pre>npx skills add sh5623/showpiece -a codex</pre>
+<button class="copy" onclick="copyCommand()" aria-live="polite">Copy command</button>
+<p>Then ask your agent to design a page. Browser review uses Playwright and Chromium.</p>
+<a href="https://github.com/sh5623/showpiece#install" target="_blank" rel="noopener">Full instructions ↗</a>
+</dialog>
+<script>
+const dialog=document.querySelector('dialog'), pre=dialog.querySelector('pre'), copy=dialog.querySelector('.copy')
+function agent(n){
+ dialog.querySelectorAll('.options button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
+ pre.textContent='npx skills add sh5623/showpiece -a '+['codex','claude-code'][n]
+ copy.textContent='Copy command'
+}
+async function copyCommand(){
+ try {await navigator.clipboard.writeText(pre.textContent);copy.textContent='Copied ✓'}
+ catch {window.getSelection().selectAllChildren(pre);copy.textContent='Selected · Copy manually'}
+}
+dialog.addEventListener('click',event=>{if(event.target===dialog&& !dialog.matches(':hover')) dialog.close()})
+</script>
+
+<script>
+// Three print covers drawn from the Conelark demo's chart, cone pack and kiln clock.
+const names=['Chart recorder','Cone pack','Long night']
+const letters='ABC'
+function cover(i){
+  const paper='#f9f7ec', ink='#141512'
+  const path=(d,attr='')=>'<path d="'+d+'" '+attr+'/>'
+  const text=(x,y,size,copy,attr='')=>`<text x="${x}" y="${y}" font-size="${size}" ${attr}>${copy}</text>`
+  const rules=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
+  const face='font-family="Arial, sans-serif" font-weight="600"'
+  const tab=(fg,bg)=>`<rect x="23" y="22" width="49" height="49" rx="25" fill="${bg}"/>${text(47.5,56,27,letters[i],'text-anchor="middle" fill="'+fg+'" '+face)}`
+  let art=''
+  if(!i){
+    art=`<rect width="600" height="416" fill="#f7f7f2"/>
+    ${tab(paper,ink)}
+    ${text(85,58,32,'Conelark','letter-spacing="-2" '+face)}
+    ${text(570,53,16,'STUDIO KILN 02','text-anchor="end" font-family="monospace"')}
+    <g fill="none" stroke="#bbbfb9" stroke-width=".8">
+    ${rules(21,j=>path('M'+(28+j*27.2)+' 99v235'))}
+    ${rules(10,j=>path('M28 '+(99+j*26)+'h544'))}
+    </g>
+    <g fill="none" stroke="#141612" stroke-width="2.1">
+    ${rules(33,j=>path(`M-4 ${292+j*2.9} C 90 ${292+j*2.9} ${134+j*2.4} ${301+j*3} ${200+j*2.4} ${162+j*5} S ${297+j*2} ${131+j*4} ${329+j*2} ${179+j*3} S510 ${316+j*2} 604 ${287+j*4}`))}
+    </g>
+    <path d="M251 83V351" stroke="#ff4b1a" stroke-width="3"/>
+    <circle cx="251" cy="105" r="10" fill="#ff4b1a"/>
+    <rect width="600" height="53" y="363" fill="#f7f7f2"/>
+    ${text(26,395,21,'1,222°C  /  PEAK','font-family="monospace"')}
+    ${text(571,395,19,'03:52 AM','text-anchor="end" font-family="monospace"')}`
+  } else if(i===1){
+    art=`<rect width="600" height="416" fill="#193bfa"/>
+    ${tab('#1732ed',paper)}
+    ${text(85,58,35,'CONELARK','font-family="Arial,sans-serif" font-weight="1000" letter-spacing="-2" fill="'+paper+'"')}
+    <g transform="translate(540 47)" fill="${paper}">${rules(12,j=>'<rect transform="rotate('+j*15+')" width="5" height="56" x="-2.5" y="-28"/>')}</g>
+    <g fill="${paper}" font-weight="900" font-family="Arial,sans-serif">
+    ${text(0,0,300,'5','transform="translate(14 333) skewX(-33) scale(.89 .77)" textLength="172" lengthAdjust="spacingAndGlyphs"')}
+    ${text(0,0,300,'6','fill="#ffad30" transform="translate(176 333) skewX(-18) scale(1 1.07)" textLength="194" lengthAdjust="spacingAndGlyphs"')}
+    ${text(0,0,300,'7','transform="translate(380 333) skewX(-7) scale(1 1.19)" textLength="189" lengthAdjust="spacingAndGlyphs"')}
+    </g>
+    <path d="M28 344H572" stroke="${paper}" stroke-width="3"/>
+    <g fill="${paper}" ${face}>
+    ${text(28,390,23,'Know when six is down.','letter-spacing="-.9"')}
+    ${text(572,390,23,'1,222 °C','text-anchor="end" letter-spacing="-.6"')}</g>`
+  }else{
+    art=`<defs><radialGradient id="kiln" cx=".52" cy="1.03" r=".73" gradientTransform="translate(0 -.35) scale(1 1.34)">
+    <stop stop-color="#feeb97"/><stop offset=".43" stop-color="#ffbf48"/><stop offset=".53" stop-color="#ff581a"/><stop offset=".70" stop-color="#a01a05"/><stop offset="1" stop-color="#160e0e"/></radialGradient></defs>
+    <rect width="600" height="416" fill="url(#kiln)"/>
+    <circle cx="312" cy="443" r="233" fill="#150d0e"/>
+    <circle cx="312" cy="443" r="234" fill="none" stroke="#ffe6b0" stroke-width="2"/>
+    ${tab(ink,paper)}
+    <g fill="${paper}" font-family="Georgia,serif">
+    ${text(85,58,34,'Conelark','letter-spacing="-2"')}
+    ${text(568,54,22,'18:10 — 14:15','text-anchor="end"')}
+    ${text(300,183,99,'Long night','letter-spacing="-6" font-style="italic" text-anchor="middle"')}
+    ${text(300,320,62,'21°C','letter-spacing="-3" text-anchor="middle"')}
+    </g>
+    <g stroke="${paper}">${rules(63,j=>path('M'+(28+8.8*j)+' 389v-'+(j%5===0?23:9)))}</g>`
+  }
+  return `<svg viewBox="0 0 600 416" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`
+}
+function grain(){
+ const tile=document.createElement('canvas');tile.width=tile.height=180
+ const c=tile.getContext('2d'),d=c.createImageData(180,180)
+ for(let p=0;p<d.data.length;p+=4){const v=Math.random()*255;d.data.set([v,v,v,255],p)}
+ c.putImageData(d,0,0)
+ document.documentElement.style.setProperty('--noise','url('+tile.toDataURL()+')')
+}
+grain()
+
+const deck=document.querySelector('.deck'), pickButton=document.querySelector('.pick')
+let current=1
+const covers=names.map((name,i)=>{
+ let el=document.createElement('button')
+ el.className='print';el.innerHTML=cover(i);el.setAttribute('aria-label',letters[i]+' · '+name)
+ el.onclick=()=>i===current?pick():select(i);deck.append(el)
+ let btn=document.createElement('button');btn.textContent=letters[i];btn.onclick=()=>select(i)
+ document.querySelector('.choose').append(btn)
+ return el
+})
+function select(i){
+ current=(i+3)%3
+ covers.forEach((el,j)=>{el.dataset.slot=(j-current+4)%3-1;el.setAttribute('aria-pressed',j===current)})
+ pickButton.textContent='Pick concept '+letters[current]+' ↘'
+ document.querySelectorAll('.choose button').forEach((el,j)=>el.setAttribute('aria-pressed',j===current))
+ document.querySelector('.sample').innerHTML=cover(current)
+ document.querySelector('#name').textContent=names[current]
+ const src='../demo/'+letters[current].toLowerCase()+'.html'
+ document.querySelector('#demo').href=src
+ document.querySelector('.proofs').innerHTML=[1440,768,390].map((w,i)=>'<figure><div class="device"><iframe loading="lazy" tabindex="-1" aria-hidden="true" width="'+w+'" height="900" src="'+src+'"></iframe></div><figcaption>'+w+' px</figcaption></figure>').join('')
+ sizeFrames()
+}
+function sizeFrames(){
+ document.querySelectorAll('.proofs iframe').forEach(el=>{
+  const scale=el.parentNode.offsetWidth/Number(el.width)
+  el.parentNode.style.height=900*scale+'px'
+  el.style.transform='scale('+scale+')'
+ })
+}
+window.addEventListener('resize',sizeFrames)
+select(1)
+function pick(){document.querySelector('#story').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+let x
+deck.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true})
+deck.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>40)select(current-Math.sign(dx))})
+document.querySelector('#edge').setAttribute('d',Array.from({length:48},(_,i)=>{let angle=i*Math.PI/24,r=i%2?72:80;return (i?'L':'M')+(80+Math.cos(angle)*r)+' '+(80+Math.sin(angle)*r)}).join('')+'Z')
+function fit(){
+ const title=document.querySelector('h1')
+ title.style.transform='translateX(-50%) scaleX('+(innerWidth*.94/title.offsetWidth)+')'
+}
+fit();document.fonts.ready.then(fit);window.addEventListener('resize',fit)
+</script></body></html>

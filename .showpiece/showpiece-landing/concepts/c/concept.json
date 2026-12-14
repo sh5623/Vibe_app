@@ -1,0 +1,34 @@
+{
+  "id": "c",
+  "name": "Timeline",
+  "oneLiner": "밝은 격자 페이지 위 영상 편집기. 여섯 단계가 타임라인의 클립이고, 재생 헤드를 스크롤이나 손가락으로 끌면 위 모니터에 그 순간이 재생된다. 시안 a·b·c는 세 레인으로 갈라지고, 방문자가 레인 하나를 고르면 나머지는 잘린다.",
+  "axes": {
+    "layout": "video-editor screen: preview monitor above a full-width black timeline panel, on a white grid page",
+    "typeVoice": "quirky wide grotesk (Syne 700) with Space Mono timecodes",
+    "colorAnchor": "white grid page lit by pastel mesh light, with a black timeline panel of pastel clips",
+    "wowType": "product-demo",
+    "density": "medium",
+    "motionLevel": "M3"
+  },
+  "wow": "타임라인에는 YOU 트랙(prompt · answers · pick)과 AGENT 트랙(ask · scout · draw ×3 · waiting · build · check), 그리고 a·b·c 세 레인이 있다. 스크롤하거나 타임라인을 손가락으로 끌면 재생 헤드가 움직이고, 위 모니터에서 그 클립의 장면(질문 칩, 레퍼런스 타일, 시안 세 장, 빌드 변경 목록, 실측 칸)이 진행도에 맞춰 차오른다. 레인 머리를 누르면 그 시안이 «Picked»가 되고, 나머지 레인 꼬리는 빗금으로 잘리며 Build·Check 장면이 그 시안으로 바뀐다. 모션 줄이기에서는 일곱 장면을 정지 화면으로 쌓는다.",
+  "references": [
+    "Audienceful",
+    "Butter"
+  ],
+  "borrowed": "Audienceful: 가는 격자선과 모서리 «+» 눈금이 테두리를 치는 밝은 페이지, 제목 속 단어 사이에 끼어드는 작은 칩, 파스텔 메시 위에 뜬 UI 카드, 대괄호 번호 라벨([01]), 검은 푸터의 도트 워드마크. Butter: 클립과 재생 헤드가 있는 검은 영상 편집 타임라인, 흐린 회색에서 또렷한 검정으로 드러나는 단어.",
+  "invented": "사람과 에이전트를 같은 타임라인의 두 트랙으로 나란히 놓는다 — 사람의 몫(요청 · 답 · 고르기)이 보이고, 에이전트 트랙에는 사람이 고를 때까지 «waiting» 빈 클립이 있다. 시안은 세 갈래 레인이 되어 하나만 끝까지 이어진다.",
+  "fonts": {
+    "display": "Syne 700–800",
+    "body": "Karla 400–600",
+    "label": "Space Mono (타임코드 · 라벨)"
+  },
+  "colors": {
+    "base": "oklch(0.985 0.002 90)",
+    "support": "oklch(0.17 0.006 270)",
+    "accent": "pastel clips oklch(0.8 0.11 235) · oklch(0.76 0.13 295) · oklch(0.84 0.1 50) · oklch(0.8 0.13 352) · oklch(0.89 0.17 125) · oklch(0.86 0.11 168)"
+  },
+  "commonPatterns": [
+    "gradient-text",
+    "purple-blue-gradient"
+  ]
+}

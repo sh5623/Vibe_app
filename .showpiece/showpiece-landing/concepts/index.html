@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts: showpiece-landing</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: Canvas; color: CanvasText; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+  h2 { margin: 32px 0 8px; font-size: 17px; }
+  p { margin: 0 0 16px; max-width: 70ch; }
+  a { color: LinkText; }
+  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  figure { margin: 0; border: 1px solid GrayText; border-radius: 8px; overflow: hidden; }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid GrayText; }
+  iframe { display: block; width: 100%; height: 75vh; border: 0; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 12px; border-top: 1px solid GrayText; text-align: left; vertical-align: top; }
+  th { white-space: nowrap; }
+  ul { margin: 0; padding-left: 1.1em; }
+  .swatch { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 6px; border: 1px solid GrayText; border-radius: 2px; vertical-align: -0.1em; }
+</style>
+</head>
+<body>
+<h1>Concepts: showpiece-landing</h1>
+<p>Each frame is a working concept. Open one full size to try its signature move. Pick the one that fits, in your own words.</p>
+<section class="frames" aria-label="Concepts side by side">
+<figure>
+  <figcaption><strong>a: Sticker board</strong><a href="a/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
+  <iframe src="a/index.html" title="a: Sticker board" loading="lazy"></iframe>
+</figure>
+<figure>
+  <figcaption><strong>b: Infinite canvas</strong><a href="b/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
+  <iframe src="b/index.html" title="b: Infinite canvas" loading="lazy"></iframe>
+</figure>
+<figure>
+  <figcaption><strong>c: Timeline</strong><a href="c/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
+  <iframe src="c/index.html" title="c: Timeline" loading="lazy"></iframe>
+</figure>
+</section>
+<h2>How they differ</h2>
+<div class="table">
+<table>
+<thead><tr><th>Concept</th><th>Starting references</th><th>Principles borrowed</th><th>What is new</th><th>Signature move</th><th>Fonts</th><th>Colors</th><th>Common patterns</th></tr></thead>
+<tbody>
+<tr><td><strong>a: Sticker board</strong><br>모래색 보드 위로 에이전트의 진행 상황이 알림 카드와 원색 스티커로 던져져 붙는다. 질문 → 레퍼런스 배지 → 휘어진 벽의 시안 세 장 → «PICK!» 스티커 → 완성 화면 → 실측 스티커.</td><td><ul><li>VS Goods</li><li>Jitter</li></ul></td><td>VS Goods: 반투명 알림 카드와 기울어진 원색 배지가 떠 있는 히어로, 문장 속 단어 하나를 스티커로 만드는 방식, 휘어진 카드 벽, 거대한 워드마크 푸터, 모래색 + 숯색 바탕. Jitter: 인용문 속 단어를 움직이는 스티커 글자로 바꾸는 장난기, 원색을 카드 한 장에 통째로 칠하는 색 쓰기.</td><td>스티커가 곧 에이전트의 진행 보고다 — 질문 · 레퍼런스 · 시안 · 고르기 · 실측값이 모두 보드에 «붙는» 물건이 되고, 사람의 선택은 «PICK!» 스티커 한 장으로 표시된다. 검수 결과도 실제 measure.mjs 수치를 스티커로 붙인다.</td><td><code>scroll-narrative</code><br>스크롤하면 고정된 모래색 보드에 단계마다 카드가 던져진다: 요청 카드 → 오른쪽에서 밀려오는 질문 알림 3장과 떨어지는 BRIEF.md → 위에서 기울어 떨어지는 레퍼런스 배지 7장 → 휘어진 3D 벽에 선 시안 a·b·c → 커서가 a를 누르고 «PICK!» 스티커가 철썩 붙으며 b·c는 떨어진다 → a가 펴지며 브라우저 창이 된다 → 768·390 창과 실측 스티커(대비 6.58 ✓, 제목 비율 3.96 → 이유 필요 …), 판정 «7 pass · 2 need a reason». 마우스를 움직이면 보드가 살짝 기운다. 모션 줄이기에서는 일곱 장면을 정지 화면으로 차례로 쌓는다.</td><td>Display: Boldonse (스티커 글자 · 단계 번호 · 푸터 워드마크 — 짧은 단어만)<br>Body: Work Sans 400–600 (큰 제목은 500, 자간 −0.05em)</td><td><span class="swatch" style="background: oklch(0.87 0.022 80)"></span>base: oklch(0.87 0.022 80)<br><span class="swatch" style="background: oklch(0.27 0.006 160)"></span>support: oklch(0.27 0.006 160)<br>accent: oklch(0.56 0.2 262) · oklch(0.68 0.19 35) · oklch(0.86 0.14 158) · oklch(0.84 0.1 352) · oklch(0.92 0.16 108)</td><td>None found</td></tr>
+<tr><td><strong>b: Infinite canvas</strong><br>어두운 디자인 툴 캔버스. 스크롤하면 카메라가 아트보드 사이를 날아다니며 요청 한 줄이 완성 화면이 되는 길을 따라가고, 방문자는 시안 아트보드를 직접 눌러 고른다.</td><td><ul><li>Rive</li><li>Framer</li><li>DFY</li></ul></td><td>Rive: 프롬프트 상자 테두리에 도는 무지개빛, 단계 목록 + 그 단계 화면의 짝. Framer: 히어로가 편집기 자체이고 에이전트가 레이아웃 변형을 캔버스에 나란히 놓는 방식, 선택 테두리와 핸들. DFY: 어두운 바탕에서 색은 결과물에서만 나오게 하기, 오른쪽 아래 고정 토스트, 흰 푸터의 거대한 글자.</td><td>showpiece 작업 전체를 하나의 캔버스 위 «경로»로 만든다 — 아트보드 = 단계, 연결선이 진행에 따라 라임색으로 채워지고, 사람의 선택이 이후 아트보드의 내용을 바꾼다. 끝에서 줌아웃하면 요청 한 줄부터 검수까지가 한 장에 보인다.</td><td><code>scroll-narrative</code><br>스크롤하면 고정된 캔버스 위에서 카메라가 무지개 테두리 프롬프트 → Ask 아트보드(에이전트 커서가 답 칩을 켠다) → Scout(레퍼런스 7곳의 서체 실측과 색 띠) → 시안 a·b·c 세 장으로 줌·팬한다. Pick 단계에서 방문자가 아트보드를 클릭하면 선택 핸들이 붙고, Build·Check 아트보드가 그 시안의 화면과 실측값으로 바뀐다. 마지막에는 전체 캔버스를 줌아웃해 길 전체를 보여 준다. 왼쪽 레이어 목록을 누르면 그 단계로 이동한다. 모션 줄이기에서는 아트보드를 세로로 쌓는다.</td><td>Display: Unbounded 500–800<br>Body: IBM Plex Sans 400–600<br>Label: JetBrains Mono (아트보드 라벨 · 실측값)</td><td><span class="swatch" style="background: oklch(0.14 0.005 270)"></span>base: oklch(0.14 0.005 270)<br><span class="swatch" style="background: oklch(0.96 0.003 270)"></span>support: oklch(0.96 0.003 270)<br>accent: oklch(0.9 0.2 128) · oklch(0.66 0.19 255) · 스펙트럼 링(프롬프트 한 곳)</td><td><ul><li>purple-blue-gradient</li></ul></td></tr>
+<tr><td><strong>c: Timeline</strong><br>밝은 격자 페이지 위 영상 편집기. 여섯 단계가 타임라인의 클립이고, 재생 헤드를 스크롤이나 손가락으로 끌면 위 모니터에 그 순간이 재생된다. 시안 a·b·c는 세 레인으로 갈라지고, 방문자가 레인 하나를 고르면 나머지는 잘린다.</td><td><ul><li>Audienceful</li><li>Butter</li></ul></td><td>Audienceful: 가는 격자선과 모서리 «+» 눈금이 테두리를 치는 밝은 페이지, 제목 속 단어 사이에 끼어드는 작은 칩, 파스텔 메시 위에 뜬 UI 카드, 대괄호 번호 라벨([01]), 검은 푸터의 도트 워드마크. Butter: 클립과 재생 헤드가 있는 검은 영상 편집 타임라인, 흐린 회색에서 또렷한 검정으로 드러나는 단어.</td><td>사람과 에이전트를 같은 타임라인의 두 트랙으로 나란히 놓는다 — 사람의 몫(요청 · 답 · 고르기)이 보이고, 에이전트 트랙에는 사람이 고를 때까지 «waiting» 빈 클립이 있다. 시안은 세 갈래 레인이 되어 하나만 끝까지 이어진다.</td><td><code>product-demo</code><br>타임라인에는 YOU 트랙(prompt · answers · pick)과 AGENT 트랙(ask · scout · draw ×3 · waiting · build · check), 그리고 a·b·c 세 레인이 있다. 스크롤하거나 타임라인을 손가락으로 끌면 재생 헤드가 움직이고, 위 모니터에서 그 클립의 장면(질문 칩, 레퍼런스 타일, 시안 세 장, 빌드 변경 목록, 실측 칸)이 진행도에 맞춰 차오른다. 레인 머리를 누르면 그 시안이 «Picked»가 되고, 나머지 레인 꼬리는 빗금으로 잘리며 Build·Check 장면이 그 시안으로 바뀐다. 모션 줄이기에서는 일곱 장면을 정지 화면으로 쌓는다.</td><td>Display: Syne 700–800<br>Body: Karla 400–600<br>Label: Space Mono (타임코드 · 라벨)</td><td><span class="swatch" style="background: oklch(0.985 0.002 90)"></span>base: oklch(0.985 0.002 90)<br><span class="swatch" style="background: oklch(0.17 0.006 270)"></span>support: oklch(0.17 0.006 270)<br>accent: pastel clips oklch(0.8 0.11 235) · oklch(0.76 0.13 295) · oklch(0.84 0.1 50) · oklch(0.8 0.13 352) · oklch(0.89 0.17 125) · oklch(0.86 0.11 168)</td><td><ul><li>gradient-text</li><li>purple-blue-gradient</li></ul></td></tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

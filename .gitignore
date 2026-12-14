@@ -62,3 +62,7 @@ test-results/
 playwright-report/
 .vercel
 .env*
+
+# showpiece — 남의 사이트 캡처·스크린샷은 커밋하지 않는다
+.showpiece/*/refs/
+.showpiece/*/captures/

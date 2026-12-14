@@ -1,0 +1,32 @@
+{
+  "id": "a",
+  "name": "교정지",
+  "oneLiner": "요청 한 줄이 교정지 위에서 화면이 된다. 스크롤하면 고정된 프레임 속 화면이 BRIEF → REFERENCES → 시안 → 빨간 동그라미로 고른 한 장 → 구현 → 빨간 교정 꼬리표가 붙은 검수로 바뀐다.",
+  "axes": {
+    "layout": "split: scrolling stage text left, pinned browser frame with a stage rail right",
+    "typeVoice": "sturdy editorial Korean serif (Hahmlet) with mono file labels",
+    "colorAnchor": "neutral paper white and ink, one proofreader red",
+    "wowType": "scroll-narrative",
+    "density": "medium",
+    "motionLevel": "M3"
+  },
+  "wow": "스크롤하면 오른쪽에 고정된 브라우저 프레임 속 화면이 단계마다 바뀐다: 요청 → BRIEF.md → REFERENCES.md → 비교 보드 → 고른 시안에 교정 빨강 동그라미 → 구현된 첫 화면 → 실측값 꼬리표가 붙은 세 폭 캡처. 위의 단계 막대가 현재 단계를 빨강으로 채운다. 휴대폰에서는 프레임이 위에 붙고 글이 아래로 지나간다. 모션 줄이기에서는 프레임을 고정하지 않고 단계마다 그림을 바로 아래에 둔다.",
+  "references": [
+    "Dust",
+    "Fontsight",
+    "brand.ai"
+  ],
+  "borrowed": "Dust: 고정된 단계 목록이 스크롤 구간을 표시하는 구조. Fontsight: 지어낸 데모 사이트를 브라우저 프레임에 띄워 시연의 무대로 쓰는 방식. brand.ai: 히어로가 한 문장이라는 구성 — 여기서는 요청 한 줄.",
+  "invented": "교정지의 빨간 펜 — 고른 시안을 연필로 동그라미 치듯 표시하고, 검수 수치를 교정 꼬리표로 완성 화면 위에 붙인다. 원고를 고르고 교정하는 편집자의 손이 «사람이 고르고 브라우저로 잰다»는 제품 동사가 된다.",
+  "fonts": {
+    "display": "Hahmlet 600–700 (한글·라틴)",
+    "body": "Pretendard Variable",
+    "label": "IBM Plex Mono (파일명·명령·수치)"
+  },
+  "colors": {
+    "base": "oklch(0.975 0.003 250)",
+    "support": "oklch(0.2 0.012 260)",
+    "accent": "oklch(0.56 0.215 27)"
+  },
+  "commonPatterns": []
+}

@@ -44,6 +44,7 @@ Vibe App — 개인 포트폴리오 + 인터랙티브 경험. RR7 프레임워�
 | `/self-improvement` | self-improvement 플러그인 소개 |
 | `/parallel-worktree` | parallel-worktree 스킬 소개 |
 | `/e2e-rail` | e2e-rail 플러그인 소개 |
+| `/showpiece` | showpiece 디자인 스킬 소개 |
 | `/dev` | 개발자 포트폴리오 |
 | `/portfolio` | Bambi 포트폴리오 |
 | `/invitation` | 초대장 |
@@ -74,6 +75,8 @@ app/                         # RR7 appDirectory (source root)
 │   ├── self-improvement.tsx # /self-improvement
 │   ├── parallel-worktree.tsx # /parallel-worktree
 │   ├── e2e-rail.tsx         # /e2e-rail
+│   ├── showpiece.tsx        # /showpiece
+│   ├── showpiece/           # /showpiece 전용 스타일(showpiece.css — .sp 범위)
 │   ├── dev.tsx              # /dev
 │   ├── portfolio.tsx        # /portfolio
 │   ├── invitation.tsx       # /invitation
@@ -99,6 +102,7 @@ app/                         # RR7 appDirectory (source root)
 │   └── globals.css          # @import "tailwindcss"
 └── assets/                  # 정적 이미지
 e2e/                         # Playwright
+public/showpiece-assets/     # /showpiece 정적 자산 — 데모 시안 a·b·c(showpiece 레포 사본)·샘플·그림
 docs/morning-signal/         # schema.sql · todo-schema.sql · todo-setup.md · todo-mockups/
 docs/security/               # pin-attempts.sql — /api/otp PIN 시도 제한(Supabase에서 실행해야 켜진다)
 ```
