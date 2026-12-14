@@ -49,7 +49,9 @@
       "!**/coverage",
       "!**/playwright-report",
       "!**/.claude",
-      "!docs/morning-signal/todo-mockups"
+      "!docs/morning-signal/todo-mockups",
+      "!.showpiece",
+      "!public/showpiece-assets"
     ]
   },
   "overrides": [

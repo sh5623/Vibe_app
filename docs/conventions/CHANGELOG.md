@@ -36,6 +36,7 @@
 
 | 날짜 | 무엇에 물렸나 (≤120자 한 줄) | 안착 |
 | --- | --- | --- |
+| 2026-12-14 | Biome 이 showpiece 작업 폴더(`.showpiece/`)·정적 데모 HTML(`public/showpiece-assets/`)까지 검사해 시안 HTML 오류·JSON 재포맷으로 `pnpm check` 를 막음 | `biome.json` files.includes 제외(도구) |
 | 2026-11-05 | e2e가 레일 열림·전환 끝을 고정 시간(`waitForTimeout`)으로 기다린 뒤 한 번만 확인해 병렬 실행에서 5개가 번갈아 실패 | `package.json` `check:e2e-waits`(도구) |
 | 2026-11-05 | 라우팅 표가 경로 룰 위치로 `.claude/rules/`를 가리켰으나 `.claude/`가 gitignore라 커밋되지 않음 | 이 파일 §라우팅 |
 | 2026-10-23 | 라이브 클라우드 루틴 프롬프트를 고치고 `docs/morning-signal/routines/` 사본을 안 고쳐 어긋남(요약 루틴 Slack 단계) | `docs/morning-signal/routines/README.md` §알려 둘 점 |
@@ -47,6 +48,14 @@
 | 2026-08-11 | self-improvement 시스템 부트스트랩 — 문서 지형 탐지·라우팅 표 작성 | 이 파일 |
 
 ## §로그 (최신이 위 · 블록 1개 = 작업 단위 1개 · 본문 최대 15블록)
+
+### 2026-12-14 — /showpiece 랜딩 구현 중 Biome 검사 범위를 showpiece 작업물 밖으로
+
+- **계기**: `pnpm check`(= `biome check --write`)가 `.showpiece/showpiece-landing/` 의 시안 HTML·concept.json·direction.json 과 `public/showpiece-assets/` 의 데모 HTML 까지 읽었다. 시안은 구현 전 비교용 단일 HTML 이고, 데모는 showpiece 레포 사본이라 손대면 원본과 어긋난다.
+- **증거**: `pnpm exec biome check .showpiece public/showpiece-assets` → exit 1. «Formatter would have printed…»(concept.json 9개·direction.json), «Provide a valid value for the attribute href», «Provide an explicit type attribute for the button element»(시안 HTML). 재발 지점: ① 이 프로젝트의 다음 showpiece 작업(작업 폴더는 언제나 `.showpiece/<job>/`), ② `public/` 아래 다른 정적 사본을 둘 때.
+- **변경(도구)**: `biome.json` `files.includes` 에 `!.showpiece`·`!public/showpiece-assets` 추가. 문서 규약은 쓰지 않았다.
+- **검증**: 추가 뒤 `pnpm check` exit 0(115 파일), `.showpiece`·데모 HTML 은 바뀌지 않음.
+- **커밋·PR**: `epic/showpiece-landing` 브랜치의 `chore(biome)` 커밋(이 블록과 같은 커밋).
 
 ### 2026-11-05 — Morning Signal 사이드 레일 구현 중 e2e 고정 대기를 도구로 막음
 
