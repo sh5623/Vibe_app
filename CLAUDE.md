@@ -78,6 +78,7 @@ app/                         # RR7 appDirectory (source root)
 │   ├── showpiece.tsx        # /showpiece
 │   ├── showpiece/           # /showpiece 전용 스타일(showpiece.css — .sp 범위)
 │   ├── dev.tsx              # /dev
+│   ├── dev/                 # /dev 전용 컴포넌트·스타일(dev.css — .dv 범위)·커서 연출(live-edit.ts)
 │   ├── portfolio.tsx        # /portfolio
 │   ├── invitation.tsx       # /invitation
 │   ├── letter.tsx           # /letter

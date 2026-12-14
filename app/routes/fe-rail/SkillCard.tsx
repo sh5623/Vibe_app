@@ -50,7 +50,7 @@ export function SkillCard({ icon, name, title, desc, cmd, onClick }: SkillCardPr
       </motion.div>
       <div
         className="text-[0.82rem] text-[#818cf8] font-bold tracking-[0.06em] mb-[0.35rem]"
-        style={{ fontFamily: 'var(--font-mono), monospace' }}
+        style={{ fontFamily: 'var(--fr-font-mono)' }}
       >
         {name}
       </div>
@@ -60,7 +60,7 @@ export function SkillCard({ icon, name, title, desc, cmd, onClick }: SkillCardPr
       <p className="text-[0.84rem] text-[#64748b] leading-[1.8] mb-5">{desc}</p>
       <span
         className="inline-flex items-center text-[0.68rem] text-[#34d399] bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.2)] rounded-[8px] py-[0.28rem] px-3 tracking-[0.04em] font-medium"
-        style={{ fontFamily: 'var(--font-mono), monospace' }}
+        style={{ fontFamily: 'var(--fr-font-mono)' }}
       >
         {cmd}
       </span>

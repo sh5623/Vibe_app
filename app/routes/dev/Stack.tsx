@@ -1,59 +1,57 @@
-import { motion, type Variants } from 'framer-motion'
-import { EASE_OUT, fadeUp, popIn, SectionTitle, stagger, VIEWPORT } from './motion'
-
-// 카테고리 옆 구분선이 왼쪽에서 그어진다
-const lineDraw: Variants = {
-  hidden: { scaleX: 0 },
-  visible: { scaleX: 1, transition: { duration: 0.9, ease: EASE_OUT } },
-}
-
+/* 기술 스택 — About 프레임 오른쪽의 레이어 패널. main 은 주력(진하게), 나머지는 흐리게 */
 interface Skill {
   label: string
-  accent?: boolean
+  main?: boolean
 }
 
 interface SkillGroup {
   category: string
+  dot: string
   items: Skill[]
 }
 
 const skills: SkillGroup[] = [
   {
     category: 'Frontend',
+    dot: 'sky',
     items: [
-      { label: 'React', accent: true },
-      { label: 'Next.js', accent: true },
-      { label: 'TypeScript', accent: true },
-      { label: 'Vue.js', accent: true },
+      { label: 'React', main: true },
+      { label: 'Next.js', main: true },
+      { label: 'TypeScript', main: true },
+      { label: 'Vue.js', main: true },
     ],
   },
   {
     category: 'Styling',
+    dot: 'violet',
     items: [
-      { label: 'Emotion CSS', accent: true },
-      { label: 'Tailwind CSS', accent: true },
+      { label: 'Emotion CSS', main: true },
+      { label: 'Tailwind CSS', main: true },
       { label: 'Responsive Design' },
     ],
   },
   {
     category: 'State & Data',
+    dot: 'peach',
     items: [
-      { label: 'Jotai', accent: true },
-      { label: 'Redux', accent: true },
-      { label: 'React Query', accent: true },
+      { label: 'Jotai', main: true },
+      { label: 'Redux', main: true },
+      { label: 'React Query', main: true },
       { label: 'Vuex' },
       { label: 'REST API' },
     ],
   },
   {
     category: 'Build',
+    dot: 'pink',
     items: [
-      { label: 'Turborepo', accent: true },
-      { label: 'Vite', accent: true },
+      { label: 'Turborepo', main: true },
+      { label: 'Vite', main: true },
     ],
   },
   {
     category: 'Tools',
+    dot: 'mint',
     items: [
       { label: 'Git / GitHub / GitLab' },
       { label: 'Yarn / NPM' },
@@ -67,50 +65,27 @@ const skills: SkillGroup[] = [
 
 export default function Stack() {
   return (
-    <section
-      id="stack"
-      className="px-12 py-32 border-b border-[rgba(79,70,229,0.07)] relative max-[768px]:px-6 max-[768px]:py-20"
-    >
-      <SectionTitle index="02" title="TECH STACK" />
-
-      {skills.map(({ category, items }) => (
-        <motion.div
-          key={category}
-          className="mb-10 last:mb-0"
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT}
-          variants={stagger(0.045, 0.05)}
-        >
-          <div className="text-[0.7rem] tracking-[0.25em] text-[#4f46e5] uppercase mb-4 flex items-center gap-3">
-            <motion.span variants={fadeUp} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+    <aside id="stack" className="dv-panel" data-nav="stack" aria-labelledby="dv-stack-title">
+      <h3 id="dv-stack-title" className="dv-h4">
+        Layers · Tech Stack
+      </h3>
+      <ul className="dv-layers">
+        {skills.map(({ category, dot, items }) => (
+          <li key={category}>
+            <span className="dv-layer-group">
+              <i style={{ background: `var(--dv-${dot})` }} aria-hidden="true" />
               {category}
-            </motion.span>
-            <motion.span
-              aria-hidden="true"
-              variants={lineDraw}
-              className="h-px flex-1 origin-left bg-linear-to-r from-[rgba(79,70,229,0.25)] to-transparent"
-            />
-          </div>
-          <div className="flex flex-wrap gap-[0.6rem]">
-            {items.map(({ label, accent }) => (
-              // transition-all 대신 속성을 좁힌다 — popIn 의 transform·opacity 와 CSS 전환이 겹치지 않게
-              <motion.div
-                key={label}
-                variants={popIn}
-                className={`inline-flex items-center px-[1.1rem] py-2 rounded-[100px] text-[0.75rem] tracking-[0.05em] transition-[translate,box-shadow,border-color,color,background-color,--tw-gradient-from,--tw-gradient-to] duration-200 cursor-default ${
-                  accent
-                    ? 'bg-linear-to-r from-[rgba(79,70,229,0.1)] to-[rgba(6,182,212,0.1)] border-[1.5px] border-[rgba(79,70,229,0.25)] text-[#4f46e5] font-semibold hover:from-[rgba(79,70,229,0.18)] hover:to-[rgba(6,182,212,0.18)] hover:border-[#4f46e5] hover:-translate-y-0.5 hover:shadow-[0_4px_14px_rgba(79,70,229,0.2)]'
-                    : 'bg-[rgba(100,116,139,0.07)] border border-[rgba(100,116,139,0.16)] text-[#64748b] hover:bg-[rgba(79,70,229,0.05)] hover:border-[#4f46e5] hover:text-[#4f46e5] hover:-translate-y-0.5'
-                }`}
-                style={{ fontFamily: 'var(--font-mono), monospace' }}
-              >
-                {label}
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-      ))}
-    </section>
+            </span>
+            <ul>
+              {items.map(({ label, main }) => (
+                <li key={label} className={main ? 'is-main' : undefined}>
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </aside>
   )
 }

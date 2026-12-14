@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { EASE_OUT, PageMotion, TypeLines } from '@/components/Motion'
 import type { Route } from './+types/fe-rail'
@@ -7,6 +7,19 @@ import { SkillCard } from './fe-rail/SkillCard'
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: 'fe-rail | Claude Code Plugin' }]
+}
+
+/* 폰트 — 제목·본문 Syne, 라벨·코드 IBM Plex Mono(둘 다 OFL-1.1, Google Fonts).
+   Next.js 시절 next/font 가 만들던 --font-syne 이 마이그레이션 때 빠져 있었다 → 페이지 범위 변수로 다시 정의 */
+export function links(): Route.LinkDescriptors {
+  return [
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+    {
+      rel: 'stylesheet',
+      href: 'https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
+    },
+  ]
 }
 
 type Lang = 'ko' | 'en'
@@ -576,12 +589,17 @@ export default function FeRailPage() {
     <PageMotion>
       <div
         className="motion-scope min-h-screen text-[#f1f5f9] overflow-x-hidden"
-        style={{
-          backgroundColor: '#070b1a',
-          backgroundImage: 'radial-gradient(rgba(99,102,241,0.06) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-          fontFamily: 'var(--font-syne), sans-serif',
-        }}
+        style={
+          {
+            backgroundColor: '#070b1a',
+            backgroundImage: 'radial-gradient(rgba(99,102,241,0.06) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+            // 페이지 범위 폰트 변수 — 글꼴은 links() 가 불러온다. 한글은 두 글꼴에 없어 system-ui 로 떨어진다
+            '--fr-font-display': '"Syne", system-ui, sans-serif',
+            '--fr-font-mono': '"IBM Plex Mono", ui-monospace, monospace',
+            fontFamily: 'var(--fr-font-display)',
+          } as CSSProperties
+        }
       >
         {/* Nav */}
         <nav className="fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-12 py-5 bg-[rgba(7,11,26,0.88)] backdrop-blur-[20px] border-b border-[rgba(99,102,241,0.12)] max-[768px]:px-6 max-[768px]:py-4">
@@ -589,14 +607,14 @@ export default function FeRailPage() {
             type="button"
             onClick={() => void navigate('/dev')}
             className="inline-flex items-center gap-2 text-[0.75rem] text-[#64748b] tracking-[0.1em] bg-none border-none cursor-pointer p-0 transition-colors duration-200 hover:text-[#818cf8]"
-            style={{ fontFamily: 'var(--font-mono), monospace' }}
+            style={{ fontFamily: 'var(--fr-font-mono)' }}
           >
             {t.nav.back}
           </button>
           <div
             className="text-[0.9rem] font-bold tracking-[0.2em] uppercase"
             style={{
-              fontFamily: 'var(--font-mono), monospace',
+              fontFamily: 'var(--fr-font-mono)',
               background: 'linear-gradient(135deg, #818cf8, #67e8f9)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
@@ -611,7 +629,7 @@ export default function FeRailPage() {
               onClick={() => setLang((l) => (l === 'ko' ? 'en' : 'ko'))}
               aria-label="언어 전환 / Toggle language"
               className="relative flex items-center text-[0.72rem] font-semibold tracking-[0.08em] bg-white/5 border-[1.5px] border-[rgba(99,102,241,0.22)] rounded-[100px] cursor-pointer p-0 overflow-hidden transition-[border-color,box-shadow] duration-200 shadow-[0_1px_4px_rgba(99,102,241,0.08)] hover:border-[rgba(99,102,241,0.45)] hover:shadow-[0_2px_10px_rgba(99,102,241,0.18)]"
-              style={{ fontFamily: 'var(--font-mono), monospace' }}
+              style={{ fontFamily: 'var(--fr-font-mono)' }}
             >
               {/* 인디케이터 폭이 50%-2px 이므로 x 100% = 왼쪽 50% 위치(기존 'en' 자리)와 정확히 같다 */}
               <motion.span
@@ -639,7 +657,7 @@ export default function FeRailPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-[0.75rem] text-[#64748b] tracking-[0.1em] no-underline transition-colors duration-200 hover:text-[#818cf8]"
-              style={{ fontFamily: 'var(--font-mono), monospace' }}
+              style={{ fontFamily: 'var(--fr-font-mono)' }}
             >
               {t.nav.github}
             </a>
@@ -680,7 +698,7 @@ export default function FeRailPage() {
                 >
                   <div
                     className="inline-flex items-center gap-[0.6rem] text-[0.72rem] text-[#818cf8] tracking-[0.18em] uppercase bg-[rgba(99,102,241,0.1)] border border-[rgba(99,102,241,0.22)] rounded-[100px] py-[0.45rem] pl-3 pr-[1.1rem] mb-8 backdrop-blur-[8px]"
-                    style={{ fontFamily: 'var(--font-mono), monospace' }}
+                    style={{ fontFamily: 'var(--fr-font-mono)' }}
                   >
                     <span className="w-[7px] h-[7px] rounded-full bg-[#818cf8] shrink-0 animate-[pulse_2.2s_ease-in-out_infinite]" />
                     {t.hero.badge}
@@ -698,9 +716,17 @@ export default function FeRailPage() {
                   animate="center"
                   exit="exit"
                 >
-                  <h1 className="text-[clamp(2.4rem,7vw,6rem)] font-extrabold leading-[1.1] tracking-[-0.03em] mb-6 max-w-[900px] text-[#f1f5f9] relative z-[1] max-[768px]:text-[clamp(2rem,8vw,3rem)]">
+                  {/* Syne 는 폭이 넓어 영어 문구(«Frontend Development» ≈ 18em)가 한국어보다 훨씬 길다 — 언어별로 크기를 달리해 줄 수를 맞춘다 */}
+                  <h1
+                    className={`font-extrabold leading-[1.1] tracking-[-0.03em] mb-6 max-w-[1100px] text-balance break-keep text-[#f1f5f9] relative z-[1] ${
+                      lang === 'ko'
+                        ? 'text-[clamp(2.4rem,5.6vw,5rem)] max-[768px]:text-[clamp(2rem,8vw,3rem)]'
+                        : 'text-[clamp(2.2rem,4.2vw,3.8rem)] max-[768px]:text-[clamp(1.5rem,6.2vw,2.4rem)]'
+                    }`}
+                  >
                     {t.hero.titlePre}{' '}
                     <motion.span
+                      className="whitespace-nowrap"
                       style={{
                         backgroundImage: ACCENT_GRADIENT,
                         backgroundSize: '200% 100%',
@@ -746,7 +772,7 @@ export default function FeRailPage() {
                 >
                   <p
                     className="text-[clamp(0.88rem,1.4vw,1.05rem)] text-[#64748b] leading-[1.85] max-w-[620px] mb-10 relative z-[1]"
-                    style={{ fontFamily: 'var(--font-mono), monospace' }}
+                    style={{ fontFamily: 'var(--fr-font-mono)' }}
                   >
                     {t.hero.subtitle.split('\n').map((line, i) => {
                       return (
@@ -771,7 +797,7 @@ export default function FeRailPage() {
                   onClick={() => scrollTo('install')}
                   className="inline-flex items-center gap-2 py-[0.9rem] px-[2.25rem] bg-linear-to-br from-[#6366f1] to-[#4f46e5] text-white no-underline border-none rounded-[10px] transition-all duration-[250ms] shadow-[0_4px_20px_rgba(99,102,241,0.4)] cursor-pointer hover:-translate-y-[3px] hover:shadow-[0_12px_32px_rgba(99,102,241,0.55)] max-[480px]:flex-1 max-[480px]:justify-center"
                   style={{
-                    fontFamily: 'var(--font-mono), monospace',
+                    fontFamily: 'var(--fr-font-mono)',
                     fontSize: '0.8rem',
                     fontWeight: 600,
                     letterSpacing: '0.12em',
@@ -786,7 +812,7 @@ export default function FeRailPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 py-[0.9rem] px-[2.25rem] text-[#818cf8] border-[1.5px] border-[rgba(99,102,241,0.28)] no-underline rounded-[10px] transition-all duration-[250ms] cursor-pointer bg-[rgba(99,102,241,0.06)] backdrop-blur-[8px] hover:border-[rgba(99,102,241,0.55)] hover:bg-[rgba(99,102,241,0.12)] hover:-translate-y-[3px] hover:shadow-[0_8px_24px_rgba(99,102,241,0.2)] max-[480px]:flex-1 max-[480px]:justify-center"
                   style={{
-                    fontFamily: 'var(--font-mono), monospace',
+                    fontFamily: 'var(--fr-font-mono)',
                     fontSize: '0.8rem',
                     fontWeight: 600,
                     letterSpacing: '0.12em',
@@ -817,11 +843,11 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.skills.label}
                   </div>
                   <h2 className={titleClass}>{t.skills.title}</h2>
-                  <p className={descClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <p className={descClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.skills.desc}
                   </p>
                 </motion.div>
@@ -861,7 +887,7 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.skills.detailLabel}
                   </div>
                   <h2 className={titleClass}>{t.skills.detailTitle}</h2>
@@ -886,7 +912,7 @@ export default function FeRailPage() {
                         <p className="text-[0.85rem] text-[#64748b] leading-[1.75]">{skill.desc}</p>
                         <span
                           className="inline-block text-[0.72rem] text-[#34d399] bg-[rgba(52,211,153,0.08)] border border-[rgba(52,211,153,0.18)] py-[0.3rem] px-[0.85rem] rounded-[6px] mt-4 tracking-[0.04em]"
-                          style={{ fontFamily: 'var(--font-mono), monospace' }}
+                          style={{ fontFamily: 'var(--fr-font-mono)' }}
                         >
                           {skill.cmd}
                         </span>
@@ -916,11 +942,11 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.agents.label}
                   </div>
                   <h2 className={titleClass}>{t.agents.title}</h2>
-                  <p className={descClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <p className={descClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.agents.desc}
                   </p>
                 </motion.div>
@@ -938,7 +964,7 @@ export default function FeRailPage() {
                 <motion.div
                   variants={phaseLabel}
                   className="text-[0.7rem] text-[#818cf8] tracking-[0.22em] uppercase mb-[0.9rem] flex items-center gap-3 after:content-[''] after:flex-1 after:h-px after:bg-[rgba(99,102,241,0.15)]"
-                  style={{ fontFamily: 'var(--font-mono), monospace' }}
+                  style={{ fontFamily: 'var(--fr-font-mono)' }}
                 >
                   {t.agents.phases[phase]}
                 </motion.div>
@@ -953,7 +979,7 @@ export default function FeRailPage() {
                     >
                       <div
                         className="text-[0.8rem] text-[#818cf8] mb-[0.45rem] font-semibold"
-                        style={{ fontFamily: 'var(--font-mono), monospace' }}
+                        style={{ fontFamily: 'var(--fr-font-mono)' }}
                       >
                         {agent.name}
                       </div>
@@ -962,7 +988,7 @@ export default function FeRailPage() {
                       </div>
                       <div
                         className="text-[0.62rem] text-[rgba(52,211,153,0.8)] mt-3 tracking-[0.05em]"
-                        style={{ fontFamily: 'var(--font-mono), monospace' }}
+                        style={{ fontFamily: 'var(--fr-font-mono)' }}
                       >
                         model: {agent.model}
                       </div>
@@ -991,11 +1017,11 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.workflow.label}
                   </div>
                   <h2 className={titleClass}>{t.workflow.title}</h2>
-                  <p className={descClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <p className={descClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.workflow.desc}
                   </p>
                 </motion.div>
@@ -1030,7 +1056,7 @@ export default function FeRailPage() {
                       custom={i}
                       variants={timelineDot}
                       className="w-10 h-10 rounded-full bg-[rgba(99,102,241,0.1)] border-[1.5px] border-[rgba(99,102,241,0.25)] flex items-center justify-center text-[0.78rem] text-[#818cf8] font-bold shrink-0"
-                      style={{ fontFamily: 'var(--font-mono), monospace' }}
+                      style={{ fontFamily: 'var(--fr-font-mono)' }}
                     >
                       {String(i + 1).padStart(2, '0')}
                     </motion.div>
@@ -1045,7 +1071,7 @@ export default function FeRailPage() {
                         >
                           <div
                             className="text-[0.88rem] font-semibold text-[#f1f5f9] mb-[0.35rem]"
-                            style={{ fontFamily: 'var(--font-mono), monospace' }}
+                            style={{ fontFamily: 'var(--fr-font-mono)' }}
                           >
                             {step.label}
                           </div>
@@ -1079,11 +1105,11 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.changes.label}
                   </div>
                   <h2 className={titleClass}>{t.changes.title}</h2>
-                  <p className={descClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <p className={descClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.changes.desc}
                   </p>
                 </motion.div>
@@ -1109,7 +1135,7 @@ export default function FeRailPage() {
                         <div className="rounded-[14px] border border-[rgba(99,102,241,0.18)] bg-[rgba(99,102,241,0.05)] px-6 py-5">
                           <div
                             className="text-[0.85rem] font-semibold text-[#f1f5f9] mb-2"
-                            style={{ fontFamily: 'var(--font-mono), monospace' }}
+                            style={{ fontFamily: 'var(--fr-font-mono)' }}
                           >
                             {item.label}
                           </div>
@@ -1143,11 +1169,11 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.install.label}
                   </div>
                   <h2 className={titleClass}>{t.install.title}</h2>
-                  <p className={descClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <p className={descClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.install.desc}
                   </p>
                 </motion.div>
@@ -1161,7 +1187,7 @@ export default function FeRailPage() {
             >
               <pre
                 className="bg-[#020617] border border-[rgba(99,102,241,0.15)] rounded-[14px] py-7 px-8 text-[0.82rem] leading-[1.9] text-[#e2e8f0] overflow-x-auto shadow-[0_4px_24px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(99,102,241,0.08)] max-[768px]:py-5 max-[768px]:px-5 max-[768px]:text-[0.75rem]"
-                style={{ fontFamily: 'var(--font-mono), monospace' }}
+                style={{ fontFamily: 'var(--fr-font-mono)' }}
               >
                 {/* 주석 줄(JSX)은 한 번에, 명령 줄(문자열)은 한 글자씩 타이핑된다.
                   빈 줄은 내용이 없으면 block span 높이가 0 이 되므로 nbsp 한 칸으로 자리를 잡는다. */}
@@ -1204,7 +1230,7 @@ export default function FeRailPage() {
                   viewport={{ once: true }}
                   variants={fadeUp}
                 >
-                  <div className={labelClass} style={{ fontFamily: 'var(--font-mono), monospace' }}>
+                  <div className={labelClass} style={{ fontFamily: 'var(--fr-font-mono)' }}>
                     {t.faq.label}
                   </div>
                   <h2 className={titleClass}>{t.faq.title}</h2>
@@ -1234,7 +1260,7 @@ export default function FeRailPage() {
                           </div>
                           <div
                             className="text-[0.88rem] text-[#64748b] leading-[1.8]"
-                            style={{ fontFamily: 'var(--font-mono), monospace' }}
+                            style={{ fontFamily: 'var(--fr-font-mono)' }}
                           >
                             {faq.a}
                           </div>
@@ -1250,7 +1276,7 @@ export default function FeRailPage() {
 
         <footer
           className="px-12 py-8 flex justify-between items-center border-t border-[rgba(99,102,241,0.08)] text-[0.68rem] text-[#334155] tracking-[0.1em] bg-black/20 max-[768px]:px-6 max-[768px]:py-6 max-[768px]:flex-col max-[768px]:gap-1 max-[768px]:text-center"
-          style={{ fontFamily: 'var(--font-mono), monospace' }}
+          style={{ fontFamily: 'var(--fr-font-mono)' }}
         >
           <span>{t.footer}</span>
           <span>by 이승호</span>

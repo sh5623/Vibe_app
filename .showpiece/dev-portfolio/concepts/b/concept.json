@@ -1,0 +1,33 @@
+{
+  "id": "b",
+  "name": "Live edit",
+  "oneLiner": "포트폴리오가 디자인 캔버스가 되고, Claude·Codex 커서가 그 위에서 이 페이지를 직접 고친다.",
+  "axes": {
+    "layout": "design canvas — labelled white frames on a gray canvas, left-aligned hero",
+    "typeVoice": "crisp heavy grotesk (Wanted Sans 800) + small mono frame labels",
+    "colorAnchor": "white frames on light gray canvas, selection blue + cursor name-tag colors",
+    "wowType": "product-demo",
+    "density": "medium",
+    "motionLevel": "M2"
+  },
+  "wow": "Claude 커서가 역할 문구를 선택해 지우고 다음 역할을 한 글자씩 다시 친다(세 역할 순환 — 지금의 타이핑을 대신함). Codex 커서는 배지를 선택 박스로 잡아 크기 배지를 띄우고 −4° 돌린 뒤, Work 에 들어오면 흩어진 아트보드 다섯 장을 하나씩 선택해 격자로 정리한다. 방문자의 마우스는 «You» 커서가 되고, 요소를 누르면 선택 박스와 크기가 뜨며 에이전트가 잠시 기다린다.",
+  "references": [
+    "kite",
+    "plnty"
+  ],
+  "borrowed": "kite — 이름표 달린 커서가 페이지 요소를 직접 선택(텍스트 하이라이트·선택 박스·크기/각도 배지)하고 바꾸는 모습, «X is designing … · Following» 토스트. plnty — 방문자 자신의 커서에 «You» 이름표를 달아 페이지를 함께 쓰는 캔버스처럼 느끼게 하는 장치.",
+  "invented": "포트폴리오 자체를 디자인 파일처럼 프레임(hero — 폭, about, selected work — 5 frames)으로 나누고, About 의 숫자를 속성 패널로, 기술 스택을 레이어 패널로 보여 준다. 커서 이름이 이 사람이 만든 도구가 실제로 쓰는 에이전트(Claude Code·Codex)다.",
+  "fonts": {
+    "display": "Wanted Sans Variable 800",
+    "body": "Wanted Sans Variable 400–650",
+    "label": "JetBrains Mono 400/500 — 프레임 이름·크기 배지·태그"
+  },
+  "colors": {
+    "base": "oklch(0.998 0 0)",
+    "support": "oklch(0.966 0.003 260)",
+    "accent": "oklch(0.58 0.2 258)"
+  },
+  "commonPatterns": [
+    "numbered-eyebrow"
+  ]
+}

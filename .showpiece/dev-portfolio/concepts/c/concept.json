@@ -1,0 +1,34 @@
+{
+  "id": "c",
+  "name": "Specimen",
+  "oneLiner": "이름을 타입 견본처럼 세우고, 프로젝트는 단색 견본 카드로 끌어 넘긴다.",
+  "axes": {
+    "layout": "full-width type specimen + horizontal card rail",
+    "typeVoice": "wide variable display (Unbounded 200–900) with a weight lens",
+    "colorAnchor": "white with saturated swatch cards (lime, sky, tomato, violet, sun)",
+    "wowType": "type-led",
+    "density": "dense",
+    "motionLevel": "M1"
+  },
+  "wow": "거대한 SEUNGHO / LEE 위로 커서(폰은 손가락)가 지나가면 가까운 글자만 굵기 200→900 으로 부풀고, 멀어지면 돌아온다. «Shuffle role» 은 글자를 한 번 뒤섞어 다음 역할로 바꾸고, 입력칸에 치면 둘째 줄이 방문자의 글자가 된다(현재 /dev 의 try typing 을 이어받음).",
+  "references": [
+    "xyztype",
+    "blazetype",
+    "madewithgsap"
+  ],
+  "borrowed": "xyztype — 모서리가 아주 둥근 단색 카드 하나에 이름 하나가 꽉 차는 «견본 카드». blazetype — Shuffle 버튼으로 방문자가 견본을 직접 바꿔 보는 놀이와 단색 타일 격자. madewithgsap — 끌어 넘기는 갤러리와 «01 / 05» 카운터, 라임 알약 한 개.",
+  "invented": "포인터 거리로 글자마다 가변 굵기를 정하는 «굵기 렌즈», 프로젝트 이름을 카드 폭에 꼭 맞추는 크기 계산, About 숫자를 같은 견본색 타일로.",
+  "fonts": {
+    "display": "Unbounded 200–900 (variable wght)",
+    "body": "Pretendard Variable",
+    "label": "Black Han Sans — 한글 큰 문장(About)"
+  },
+  "colors": {
+    "base": "oklch(0.985 0.003 100)",
+    "support": "oklch(0.16 0.01 270)",
+    "accent": "oklch(0.93 0.21 122)"
+  },
+  "commonPatterns": [
+    "numbered-eyebrow"
+  ]
+}
