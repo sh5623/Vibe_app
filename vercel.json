@@ -4,5 +4,8 @@
   "outputDirectory": "build/client",
   "installCommand": "pnpm install",
   "regions": ["icn1"],
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/showpiece", "destination": "/showpiece/index.html" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
