@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chosen · Live edit (soft) — 이승호 Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --canvas: oklch(0.955 0.01 85);
+  --paper: oklch(0.995 0.003 85);
+  --ink: oklch(0.22 0.01 270);
+  --ink-2: oklch(0.32 0.01 270);
+  --mute: oklch(0.48 0.01 270);
+  --line: oklch(0.22 0.01 270 / 0.1);
+  --sky: oklch(0.8 0.11 235);
+  --violet: oklch(0.78 0.12 295);
+  --peach: oklch(0.85 0.1 50);
+  --pink: oklch(0.82 0.12 352);
+  --lime: oklch(0.9 0.16 125);
+  --mint: oklch(0.87 0.11 168);
+  --blue: oklch(0.52 0.16 262);
+  --claude: oklch(0.76 0.12 45);
+  --claude-line: oklch(0.63 0.15 42);
+  --codex: oklch(0.79 0.09 268);
+  --codex-line: oklch(0.5 0.14 268);
+  --font-sans: "Wanted Sans Variable", "Wanted Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --pad: clamp(12px, 2.4vw, 32px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.has-you, .has-you a, .has-you button{cursor:none}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--pad);background:var(--canvas)}
+.doc{display:flex;align-items:center;gap:12px;font-size:15px}
+.doc b{font-weight:800;letter-spacing:-.01em;font-size:17px}
+.doc span{color:var(--mute)}
+.who{display:flex;align-items:center;gap:10px}
+.faces{display:flex}
+.face{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:750;color:var(--ink);border:2px solid var(--canvas);margin-left:-8px}
+.face.c{background:var(--claude)}.face.x{background:var(--codex)}.face.y{background:var(--lime)}
+.bar nav{display:flex;gap:4px}
+.bar nav a{padding:9px 12px;border-radius:9px;font-size:15px;transition:background-color .2s}
+.bar nav a:hover{background:var(--paper)}
+.bar .gh{background:var(--ink);color:var(--paper)}
+.bar .gh:hover{background:var(--ink-2)}
+.frame{position:relative;margin:34px var(--pad) 0;background:var(--paper);border-radius:18px;box-shadow:0 0 0 1px var(--line)}
+.flabel{position:absolute;left:2px;top:-22px;font-family:var(--font-mono);font-size:12px;color:var(--blue)}
+/* hero */
+.hero{padding:clamp(28px,5vw,72px);min-height:calc(100svh - 120px);display:grid;align-content:center}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:var(--mint);width:fit-content}
+.chip i{width:8px;height:8px;border-radius:50%;background:oklch(0.55 0.14 160)}
+h1{font-weight:800;font-size:clamp(70px,10.4vw,176px);line-height:.9;letter-spacing:-.05em;margin-top:28px}
+.roleline{font-weight:700;font-size:clamp(34px,5.6vw,92px);line-height:1.04;letter-spacing:-.045em;color:var(--mute);margin-top:6px;min-height:1.08em;white-space:nowrap}
+.roleline .sel{background:oklch(0.85 0.1 50 / .6);color:var(--ink);border-radius:6px}
+.caret{display:inline-block;width:3px;height:.86em;vertical-align:-.06em;margin-left:2px;background:var(--claude-line)}
+.lead{max-width:660px;margin-top:30px;font-size:clamp(17px,1.4vw,20px);line-height:1.62;color:var(--mute);word-break:keep-all}
+.lead strong{color:var(--ink);font-weight:650;background:linear-gradient(transparent 62%, oklch(0.9 0.16 125 / .7) 62%)}
+.cta{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:50px;padding:0 24px;border-radius:12px;font-weight:650;font-size:16px;transition:transform .25s,background-color .25s}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.line{box-shadow:inset 0 0 0 1.5px var(--line);background:var(--paper)}
+.btn:hover{transform:translateY(-2px)}
+.stickers{position:absolute;right:clamp(28px,5vw,72px);bottom:clamp(90px,14vh,150px);display:flex;flex-direction:column;align-items:end;gap:10px}
+.stk{display:inline-block;font-weight:800;font-size:clamp(18px,1.7vw,26px);letter-spacing:-.02em;padding:.5em .9em;border-radius:999px;background:var(--f);transform:rotate(var(--r));box-shadow:0 10px 22px -14px oklch(0.22 0.01 270 / .5);transition:background-color .45s,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-size:13px;background:var(--paper);border-radius:10px;padding:8px 12px;box-shadow:0 0 0 1px var(--line),0 10px 24px -14px oklch(0.2 0 0/.4);white-space:nowrap}
+.toast b{font-weight:700}
+.toast .sw{display:flex}.toast .sw i{width:10px;height:10px;border-radius:50%;margin-left:-3px;border:1.5px solid var(--paper)}
+/* about */
+.about{display:grid;grid-template-columns:1.25fr .75fr}
+.about .txt{padding:clamp(28px,4vw,56px)}
+.about h2,.work h2,.contact h2{font-weight:800;font-size:clamp(40px,5.6vw,84px);letter-spacing:-.045em;line-height:.95;margin-bottom:28px}
+.about p{font-size:17px;line-height:1.75;color:var(--mute);margin-bottom:16px;word-break:keep-all}
+.about p strong{color:var(--ink);font-weight:650}
+.panel{border-left:1px solid var(--line);padding:24px;font-size:14px}
+.panel h4,.about .txt h4{font-size:13px;font-weight:700;margin:4px 0 12px}
+.about .txt h4{margin-top:36px}
+.props{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.prop{background:var(--f);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:14px}
+.prop span{font-size:13px;font-weight:600}
+.prop b{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.layers ul{list-style:none}
+.layers > ul{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.layers > ul > li{padding:4px 0}
+.lyr-g{display:flex;align-items:center;gap:8px;font-weight:650;padding:5px 6px;border-radius:6px}
+.lyr-g i{width:12px;height:12px;border-radius:3px}
+.layers li li{padding:4px 6px 4px 26px;color:var(--mute);border-radius:6px;font-family:var(--font-mono);font-size:12.5px}
+.layers li li.on{color:var(--ink)}
+/* work */
+.work{padding:clamp(28px,4vw,56px);overflow-x:clip}
+.work .intro{display:grid;grid-template-columns:auto minmax(0,560px);justify-content:space-between;gap:32px;align-items:end;margin-bottom:56px}
+.work .intro p{font-size:15.5px;line-height:1.75;color:var(--mute);word-break:keep-all}
+.work .intro p strong{color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:44px 20px;padding-top:22px}
+.art{position:relative;grid-column:span 2;transition:transform .6s cubic-bezier(.2,.9,.3,1.05)}
+.art:nth-child(4){grid-column:2 / span 2}.art:nth-child(5){grid-column:4 / span 2}
+.art-in{display:flex;flex-direction:column;height:100%;background:var(--f);border-radius:18px;padding:24px;box-shadow:0 14px 30px -24px oklch(0.22 0.01 270/.55);transition:box-shadow .25s,transform .25s}
+.art-in:hover{box-shadow:0 0 0 2px var(--ink),0 18px 34px -24px oklch(0.22 0.01 270/.6);transform:translateY(-3px)}
+.art h3{font-size:clamp(26px,2.4vw,36px);font-weight:800;letter-spacing:-.035em;margin-bottom:12px;overflow-wrap:anywhere}
+.art p{font-size:14.5px;line-height:1.7;color:var(--ink-2);word-break:keep-all;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chips span{font-family:var(--font-mono);font-size:11.5px;padding:4px 8px;border-radius:6px;background:oklch(1 0 0 / .55)}
+.go{margin-top:18px;align-self:start;font-weight:700;font-size:14px;background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px}
+.art.no-tr{transition:none}
+.art .flabel{transition:opacity .2s}.art.picked .flabel{opacity:0}
+.toast.toastW{position:sticky;left:auto;bottom:16px;transform:none;margin:32px auto 0;width:fit-content;z-index:20}
+.contact{background:var(--lime);padding:clamp(48px,8vw,120px) clamp(28px,5vw,72px);display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.contact h2{font-size:clamp(52px,8vw,132px);margin:0}
+.contact .btn.line{background:oklch(1 0 0 / .6)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:28px var(--pad);font-size:13px;color:var(--mute)}
+/* cursors */
+#layer{position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none;z-index:50}
+.cur{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.cur svg{width:20px;height:20px;display:block;filter:drop-shadow(0 2px 3px oklch(0.2 0 0/.25))}
+.cur .tagn{display:inline-block;margin:2px 0 0 14px;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:6px;color:var(--ink);white-space:nowrap}
+.cur.c .tagn{background:var(--claude)}.cur.x .tagn{background:var(--codex)}.cur.y .tagn{background:var(--lime)}
+.cur.y{position:fixed;display:none;z-index:60}
+.selbox{position:absolute;pointer-events:none;border:1.5px solid var(--sc);border-radius:4px;display:none}
+.selbox.c{--sc:var(--claude-line);--sb:var(--claude)}.selbox.x{--sc:var(--codex-line);--sb:var(--codex)}.selbox.y{--sc:var(--blue);--sb:oklch(0.86 0.06 262)}
+.selbox i{position:absolute;width:8px;height:8px;background:var(--paper);border:1.5px solid var(--sc)}
+.selbox i:nth-child(1){left:-5px;top:-5px}.selbox i:nth-child(2){right:-5px;top:-5px}.selbox i:nth-child(3){left:-5px;bottom:-5px}.selbox i:nth-child(4){right:-5px;bottom:-5px}
+.selbox b{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);font-family:var(--font-mono);font-size:11.5px;font-weight:500;color:var(--ink);background:var(--sb);padding:3px 7px;border-radius:5px;white-space:nowrap}
+.selbox u{position:absolute;left:-1px;top:-22px;text-decoration:none;font-family:var(--font-mono);font-size:11.5px;color:var(--sc);white-space:nowrap}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1180px){
+  .stickers{position:static;flex-direction:row;flex-wrap:wrap;align-items:center;margin-top:36px;gap:8px}
+  .stk{font-size:17px}
+}
+@media (max-width:900px){
+  .about{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line)}
+  .props{grid-template-columns:1fr 1fr}
+  .work .intro{grid-template-columns:1fr}
+  .board{grid-template-columns:1fr 1fr}.art,.art:nth-child(4),.art:nth-child(5){grid-column:auto}
+}
+@media (max-width:560px){
+  .bar nav a:not(.gh){display:none}.doc span{display:none}
+  .board{grid-template-columns:1fr}
+  .roleline{white-space:normal}
+  .hero{padding-bottom:80px}
+  .toast{font-size:12px;bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="doc"><b>SH.DEV</b><span>/dev · portfolio</span></div>
+  <div class="who"><div class="faces" aria-label="함께 편집 중: Claude, Codex, You"><span class="face c">C</span><span class="face x">X</span><span class="face y">Y</span></div>
+    <nav aria-label="주 메뉴"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a><a class="gh" href="https://github.com/sh5623" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div>
+</header>
+<main>
+<section class="frame hero" id="hero">
+  <span class="flabel" id="heroLabel">hero</span>
+  <span class="chip" data-sel="badge"><i></i>Available for work</span>
+  <h1 data-sel="h1">Seungho Lee</h1>
+  <p class="roleline" aria-hidden="true"><span id="role">Frontend Developer</span></p>
+  <p class="sr">Frontend Developer · React / Next.js Developer · Vue.js / Nuxt.js Developer</p>
+  <p class="lead" data-sel="text">AI를 단순한 개발 도구로 쓰지 않고, <strong>개발 워크플로 자체를 AI 중심으로 다시 짠</strong> 프론트엔드 개발자입니다. 스펙 작성부터 구현, 디자인 시스템, 코드 리뷰까지 AI 에이전트와 함께 진행하고, 설계와 규약, 검증 기준은 제가 정합니다. 커리어는 금융·공공 SI에서 시작해 대규모 B2C 서비스와 백오피스, 디자인 시스템 구축을 거쳤습니다.</p>
+  <div class="cta"><a class="btn dark" href="#work" data-sel="button">View Projects</a><a class="btn line" href="#contact" data-sel="button">Get in Touch</a></div>
+  <div class="stickers" id="stickers">
+    <span class="stk" data-sel="sticker · React" style="--f:var(--sky);--r:-5deg">React / Next.js</span>
+    <span class="stk" data-sel="sticker · Vue" style="--f:var(--violet);--r:4deg">Vue.js / Nuxt.js</span>
+    <span class="stk" data-sel="sticker · TypeScript" style="--f:var(--peach);--r:-2deg">TypeScript</span>
+  </div>
+  <div class="toast" aria-hidden="true"><span class="sw" id="toastSw"><i style="background:var(--claude)"></i><i style="background:var(--codex)"></i></span><span id="toastTx"><b>Claude</b>, <b>Codex</b> are editing hero</span></div>
+</section>
+<section class="frame about" id="about" data-sel="frame · about">
+  <span class="flabel">about</span>
+  <div class="txt"><h2>About</h2><p>현재 <strong>서브원</strong>(2026.06~) 프로덕트개발팀 선임으로, 레거시(Thymeleaf) HTML 357장을 90개 화면 그룹·67개 라우트·20개 모달의 React 화면과 디자인 시스템으로 재구성했습니다. 2명이 약 3개월 만에 구현해 2026.11.05 오픈했습니다. 실무에서 겪는 문제를 AI로 풀어내고 있습니다.</p><p>이전에는 <strong>여기어때컴퍼니</strong>(2022.03~2026.06)에서 항공·패키지 모바일 웹뷰, 해외 숙소 공급사 관리 시스템, 광고센터 구축과 디자인 시스템 적용을 맡았고, <strong>인우기술</strong>(2019.02~2022.03)에서 금융·공공·제조 고객사의 상담 시스템을 구축했습니다. React · Next.js · TypeScript를 주력으로 Vue.js까지 다룹니다.</p>
+    <h4>Properties</h4>
+    <div class="props"><div class="prop" style="--f:var(--lime)"><span>Years Exp</span><b>7+</b></div><div class="prop" style="--f:var(--sky)"><span>Projects</span><b>10+</b></div><div class="prop" style="--f:var(--peach)"><span>Role</span><b>FE</b></div><div class="prop" style="--f:var(--violet)"><span>Companies</span><b>3</b></div></div></div>
+  <aside class="panel" aria-label="기술 스택">
+    <h4>Layers · Tech Stack</h4>
+    <div class="layers"><ul><li><span class="lyr-g"><i style="background:var(--sky)"></i>Frontend</span><ul><li class="on">React</li><li class="on">Next.js</li><li class="on">TypeScript</li><li class="on">Vue.js</li></ul></li><li><span class="lyr-g"><i style="background:var(--violet)"></i>Styling</span><ul><li class="on">Emotion CSS</li><li class="on">Tailwind CSS</li><li class="">Responsive Design</li></ul></li><li><span class="lyr-g"><i style="background:var(--peach)"></i>State &amp; Data</span><ul><li class="on">Jotai</li><li class="on">Redux</li><li class="on">React Query</li><li class="">Vuex</li><li class="">REST API</li></ul></li><li><span class="lyr-g"><i style="background:var(--pink)"></i>Build</span><ul><li class="on">Turborepo</li><li class="on">Vite</li></ul></li><li><span class="lyr-g"><i style="background:var(--mint)"></i>Tools</span><ul><li class="">Git / GitHub / GitLab</li><li class="">Yarn / NPM</li><li class="">Recharts</li><li class="">Jira / Confluence</li><li class="">Figma</li><li class="">Slack</li></ul></li></ul></div>
+  </aside>
+</section>
+<section class="frame work" id="work">
+  <span class="flabel">selected work</span>
+  <div class="intro"><h2>Selected Work</h2><p>AI를 쓰며 부딪힌 한계마다 해결책을 직접 만들어 오픈소스로 공개했습니다. <strong>fe-rail</strong>은 스펙 → 구현 → 리뷰 → PR을 역할별 서브에이전트가 나눠 맡고 구현 전에 사람의 승인을 받는 Claude Code 플러그인, <strong>self-improvement</strong>는 재발 지점과 증거가 확인된 규약 공백만 규약으로 고치는 자가개선 루프, <strong>e2e-rail</strong>은 변경이 닿는 부분만 검증하는 에이전틱 E2E 플러그인, <strong>showpiece</strong>는 웹 화면을 요청에서 검수된 코드까지 끌고 가는 디자인 스킬, <strong>railhead</strong>는 에이전트가 환각 없이 일관된 코드를 쓰도록 설계한 React SPA 템플릿입니다.</p></div>
+  <div class="board" id="board">
+<article class="art" data-i="0" style="--f:var(--sky)">
+  <span class="flabel">/fe-rail</span>
+  <a class="art-in" href="/fe-rail" data-sel="frame · fe-rail">
+    <h3>fe-rail</h3>
+    <p>spec → build → review → PR 사이클을 자동화하는 Claude Code 프론트엔드 개발 하네스. 전용 에이전트·스킬과 차단/경고 훅으로 구성되고, 검증 결과를 exit code·리비전과 함께 PR 본문까지 전달. 회귀 eval과 plugin validate --strict를 릴리스마다 통과.</p>
+    <span class="chips"><span>Claude Code</span><span>Next.js</span><span>Vite</span><span>TypeScript</span><span>Hooks</span><span>Eval</span></span>
+    <span class="go">Open ↗</span>
+  </a>
+</article>
+<article class="art" data-i="1" style="--f:var(--violet)">
+  <span class="flabel">/self-improvement</span>
+  <a class="art-in" href="/self-improvement" data-sel="frame · self-improvement">
+    <h3>self-improvement</h3>
+    <p>규약·문서·절차에 물리면 그 자리만 우회하지 않고 규약 자체를 고치는 증거 기반 자가개선 Claude Code 플러그인. 감지→분류→검증→규약화→전파→기록 6단계 프로토콜, 문서 층 모델, 기존 시스템을 표 이식 없이 등록하는 형식 맵.</p>
+    <span class="chips"><span>Claude Code</span><span>Markdown</span><span>Hooks</span><span>Automation</span></span>
+    <span class="go">Open ↗</span>
+  </a>
+</article>
+<article class="art" data-i="2" style="--f:var(--peach)">
+  <span class="flabel">/e2e-rail</span>
+  <a class="art-in" href="/e2e-rail" data-sel="frame · e2e-rail">
+    <h3>e2e-rail</h3>
+    <p>변경이 닿을 수 있는 Playwright spec만 근거와 함께 고르는 Claude Code · Codex 플러그인. 모든 실행을 검증한 코드의 지문에 묶어 원장에 남기고, 측정값으로 워커와 샤드를 정하며, 판정할 수 없으면 좁히지 않고 전수로 넓힙니다. 섀도 모드에서 선택의 hit을 쌓은 뒤에만 사람이 승격.</p>
+    <span class="chips"><span>Claude Code</span><span>Codex</span><span>Playwright</span><span>Node CLI</span><span>CI Sharding</span></span>
+    <span class="go">Open ↗</span>
+  </a>
+</article>
+<article class="art" data-i="3" style="--f:var(--pink)">
+  <span class="flabel">/showpiece</span>
+  <a class="art-in" href="/showpiece" data-sel="frame · showpiece">
+    <h3>showpiece</h3>
+    <p>웹 화면을 요청에서 검수된 코드까지 끌고 가는 Claude Code · Codex 디자인 스킬. 필요한 것만 묻고, 실제 사이트를 레퍼런스로 모으고, 서로 확연히 다른 HTML 시안 두세 개를 그린 뒤 사람이 고른 하나만 구현. 단계마다 관문 스크립트가 순서를 지키고, 결과는 실제 브라우저에서 재고 만들지 않은 리뷰어가 캡처로 판정.</p>
+    <span class="chips"><span>Claude Code</span><span>Codex</span><span>UI Design</span><span>Playwright</span><span>Node CLI</span></span>
+    <span class="go">Open ↗</span>
+  </a>
+</article>
+<article class="art" data-i="4" style="--f:var(--mint)">
+  <span class="flabel">/parallel-worktree</span>
+  <a class="art-in" href="/parallel-worktree" data-sel="frame · parallel-worktree">
+    <h3>parallel-worktree</h3>
+    <p>격리된 git 워크트리에서 코딩 서브에이전트를 병렬로 돌리고 끝난 것부터 수확해 상류에 올리는 Claude Code 스킬. 오케스트레이터 컨텍스트 비용을 모델링해 잡일을 트랙으로 밀어내고, 수확 순서·통합 워크트리 고정·배포 전 검증을 런북으로 고정.</p>
+    <span class="chips"><span>Claude Code</span><span>git worktree</span><span>Orchestration</span><span>Runbook</span></span>
+    <span class="go">Open ↗</span>
+  </a>
+</article>
+  </div>
+  <div class="toast toastW" aria-hidden="true"><span class="sw"><i style="background:var(--claude)"></i><i style="background:var(--codex)"></i></span><span id="toastW"><b>Claude</b>, <b>Codex</b> are standing by</span></div>
+</section>
+<section class="frame contact" id="contact" data-sel="frame · contact">
+  <span class="flabel">contact</span>
+  <h2>Let's work<br>together</h2>
+  <div class="cta"><a class="btn dark" href="mailto:sh5623789@naver.com">Email</a><a class="btn line" href="https://github.com/sh5623" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+</section>
+</main>
+<footer><span>© 2026 이승호</span><span>Built with React Router 7 + Tailwind</span><span>커서 연출은 미리 짠 순서(실제 에이전트 아님) — 방문자가 누르면 잠시 멈춘다</span></footer>
+<div class="cur y" id="curY" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M2 2 L17 9 L10 10.5 L7.5 17 Z" fill="oklch(0.22 0.01 270)" stroke="white" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tagn">You</span></div>
+<div id="layer" aria-hidden="true">
+<div class="cur c" id="curC"><svg viewBox="0 0 20 20"><path d="M2 2 L17 9 L10 10.5 L7.5 17 Z" fill="oklch(0.63 0.15 42)" stroke="white" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tagn">Claude</span></div>
+<div class="cur x" id="curX"><svg viewBox="0 0 20 20"><path d="M2 2 L17 9 L10 10.5 L7.5 17 Z" fill="oklch(0.5 0.14 268)" stroke="white" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tagn">Codex</span></div>
+<div class="selbox c" id="selC"><i></i><i></i><i></i><i></i><u></u><b></b></div>
+<div class="selbox x" id="selX"><i></i><i></i><i></i><i></i><u></u><b></b></div>
+<div class="selbox y" id="selY"><i></i><i></i><i></i><i></i><u></u><b></b></div>
+</div>
+<script>
+(function(){
+  var ROLES = ["Frontend Developer","React / Next.js Developer","Vue.js / Nuxt.js Developer"];
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static/.test(location.search);
+  var $ = function(id){ return document.getElementById(id); };
+  var curC = $('curC'), curX = $('curX'), curY = $('curY'), selC = $('selC'), selX = $('selX'), selY = $('selY');
+  var role = $('role'), board = $('board'), toastTx = $('toastTx'), toastW = $('toastW'), layer = $('layer');
+  var stickers = [].slice.call(document.querySelectorAll('.stk'));
+  var arts = [].slice.call(board.children);
+  var wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  var vw = function(){ return document.documentElement.clientWidth; };
+  function label(){ $('heroLabel').textContent = 'hero — ' + vw(); }
+  function fitLayer(){ layer.style.height = document.documentElement.scrollHeight + 'px'; }
+  label(); fitLayer();
+  addEventListener('resize', function(){ label(); fitLayer(); }); addEventListener('load', fitLayer);
+  if (document.fonts) document.fonts.ready.then(fitLayer);
+  if (reduce) { curC.style.display = curX.style.display = 'none'; toastTx.innerHTML = '<b>Claude</b>, <b>Codex</b> edit this page when motion is on'; toastW.parentNode.hidden = true; return; }
+
+  // 보드가 한 화면에 다 들어오지 않는 폭(카드가 1~2열로 쌓임)에서는 카드마다 따로 정리한다
+  var cardMode = vw() < 900;
+  var ZERO = { x: 0, y: 0, r: 0 };
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function sgn(){ return Math.random() < .5 ? -1 : 1; }
+  function setM(a, m, instant){
+    a._m = m;
+    if (instant) a.classList.add('no-tr');
+    a.style.transform = 'translate(' + m.x + 'px,' + m.y + 'px) rotate(' + m.r + 'deg)';
+    if (instant) { void a.offsetWidth; a.classList.remove('no-tr'); }
+  }
+  // 흩어진 자리 — 양끝 카드는 보드 안쪽으로만 비켜서 프레임 밖으로 나가지 않는다
+  function messFor(a){
+    var i = arts.indexOf(a);
+    if (cardMode) { var s = i % 2 ? -1 : 1; return { x: Math.round(s * rnd(4, 9)), y: Math.round(rnd(-22, 22)), r: +(s * rnd(2.5, 4)).toFixed(1) }; }
+    var mid = board.offsetLeft + board.offsetWidth / 2, c = a.offsetLeft + a.offsetWidth / 2;
+    var inward = c < mid - 10 ? 1 : c > mid + 10 ? -1 : sgn();
+    return { x: Math.round(inward * rnd(14, 40)), y: Math.round(sgn() * rnd(10, 44)), r: +(sgn() * rnd(2, 6)).toFixed(1) };
+  }
+  arts.forEach(function(a){ setM(a, messFor(a), true); a._messy = true; });
+
+  var pausedUntil = 0, heroOn = true, arranging = false;
+  new IntersectionObserver(function(es){ heroOn = es[0].isIntersecting; }, { threshold: .25 }).observe($('hero'));
+  function until(fn){ return new Promise(function(r){ (function chk(){ if (fn()) r(); else setTimeout(chk, 150); })(); }); }
+  function idleFor(ms, cond){ return new Promise(function(r){ var acc = 0, last = performance.now(); var id = setInterval(function(){ var now = performance.now(); acc = cond() ? acc + (now - last) : 0; last = now; if (acc >= ms) { clearInterval(id); r(); } }, 200); }); }
+  var userFree = function(){ return performance.now() >= pausedUntil; };
+  var heroFree = function(){ return userFree() && heroOn && !arranging; };
+  // 커서 하나가 한 번에 한 가지 일만 — 히어로 편집과 카드 정리가 같은 커서를 동시에 끌지 않게 줄을 세운다
+  var locks = new Map();
+  function withAgent(cur, fn){ var prev = locks.get(cur) || Promise.resolve(); var p = prev.then(fn); locks.set(cur, p.catch(function(){})); return p; }
+  function pageRect(el){ var r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+  var pos = new Map();
+  function setCur(c, x, y){ pos.set(c, { x: x, y: y }); c.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+  function moveTo(c, x, y, ms, onStep){
+    var p = pos.get(c) || { x: x, y: y }; var t0 = performance.now(); ms = ms || 700;
+    return new Promise(function(res){
+      (function step(now){
+        var t = Math.min(1, (now - t0) / ms); var e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+        var bend = onStep ? 0 : Math.sin(t * Math.PI) * 22;
+        setCur(c, p.x + (x - p.x) * e + bend * .3, p.y + (y - p.y) * e - bend);
+        if (onStep) onStep();
+        if (t < 1) requestAnimationFrame(step); else res();
+      })(t0);
+    });
+  }
+  function showSel(box, el, name, badge){
+    var r = pageRect(el);
+    box.style.display = 'block'; box.style.left = (r.x - 4) + 'px'; box.style.top = (r.y - 4) + 'px';
+    box.style.width = (r.w + 8) + 'px'; box.style.height = (r.h + 8) + 'px';
+    box.querySelector('u').textContent = name || el.getAttribute('data-sel') || el.tagName.toLowerCase();
+    box.querySelector('b').textContent = badge || (Math.round(r.w) + ' × ' + Math.round(r.h));
+  }
+  function hideSel(box){ box.style.display = 'none'; }
+  function say(html){ toastTx.innerHTML = html; }
+  function sayW(html){ toastW.innerHTML = html; }
+
+  addEventListener('pointermove', function(e){
+    if (e.pointerType !== 'mouse') return;
+    if (curY.style.display !== 'block') { curY.style.display = 'block'; document.documentElement.classList.add('has-you'); }
+    curY.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+  });
+  document.addEventListener('mouseleave', function(){ curY.style.display = 'none'; document.documentElement.classList.remove('has-you'); });
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-sel]'); if (!el) { hideSel(selY); return; }
+    showSel(selY, el); pausedUntil = performance.now() + 3200;
+    say('<b>You</b> selected ' + el.getAttribute('data-sel') + ' · agents wait');
+  });
+
+  setCur(curC, vw() + 10, 200); setCur(curX, vw() + 10, 460);
+
+  // Claude — 역할 문구를 골라 그 위에 다음 역할을 바로 고쳐 친다
+  async function roleLoop(){
+    var ri = 0; await wait(500);
+    while (true) {
+      await until(heroFree);
+      await withAgent(curC, async function(){
+        if (!heroFree()) return;
+        var rr = pageRect(role);
+        await moveTo(curC, rr.x + rr.w + 4, rr.y + rr.h * .62, 520);
+        role.innerHTML = '<span class="sel"></span>'; role.firstChild.textContent = ROLES[ri];
+        await wait(260);
+        ri = (ri + 1) % ROLES.length; var next = ROLES[ri];
+        role.textContent = ''; var tx = document.createTextNode(''); var caret = document.createElement('span'); caret.className = 'caret';
+        role.appendChild(tx); role.appendChild(caret);
+        for (var j = 1; j <= next.length; j++) {
+          tx.data = next.slice(0, j);
+          var cr = caret.getBoundingClientRect(); setCur(curC, cr.right + scrollX + 3, cr.top + scrollY + cr.height * .66);
+          await wait(32);
+        }
+        await wait(180); role.textContent = next;
+      });
+      await wait(1150);
+    }
+  }
+  // Codex — 스티커를 하나씩 골라 돌리거나 칠을 바꾼다
+  async function stickerLoop(){
+    var n = 0, fillsCycle = ['sky', 'violet', 'peach', 'pink', 'mint', 'lime'], degs = [6, -7, 3, -4, 8];
+    await wait(1300);
+    while (true) {
+      await until(heroFree);
+      await withAgent(curX, async function(){
+        if (!heroFree()) return;
+        var s = stickers[n % stickers.length], r = pageRect(s);
+        await moveTo(curX, r.x + r.w - 10, r.y + r.h - 6, 760);
+        showSel(selX, s); await wait(320);
+        var badge;
+        if (n % 2 === 0) { var d = degs[n % degs.length]; s.style.setProperty('--r', d + 'deg'); badge = 'rotate ' + d + '°'; }
+        else { var f = fillsCycle[(n * 2 + 1) % fillsCycle.length]; s.style.setProperty('--f', 'var(--' + f + ')'); badge = 'fill · ' + f; }
+        showSel(selX, s, null, badge); await wait(560); showSel(selX, s, null, badge); await wait(520); hideSel(selX);
+        await moveTo(curX, Math.min(vw() - 90, r.x + r.w + 40), r.y - 40, 560);
+        n++;
+      });
+      await wait(1500);
+    }
+  }
+  roleLoop(); stickerLoop();
+
+  // Selected Work — 커서가 카드를 집어 끌어 옮긴다(선택 박스가 카드를 따라온다)
+  var ws = { c: { cur: curC, box: selC, name: 'Claude' }, x: { cur: curX, box: selX, name: 'Codex' } };
+  // 집은 카드의 경로 이름표는 선택 박스 이름과 겹치지 않게 잠시 숨긴다
+  function release(ag){ hideSel(ag.box); if (ag.picked) { ag.picked.classList.remove('picked'); ag.picked = null; } }
+  async function drag(ag, a, to, badge){
+    var card = a.querySelector('.art-in'), r = pageRect(card), name = 'frame · ' + a.querySelector('h3').textContent;
+    if (ag.picked && ag.picked !== a) ag.picked.classList.remove('picked');
+    ag.picked = a; a.classList.add('picked');
+    await moveTo(ag.cur, r.x + r.w * .62, r.y + 26, 560);
+    showSel(ag.box, card, name); await wait(200);
+    var from = a._m || ZERO, p = pos.get(ag.cur);
+    setM(a, to);
+    await moveTo(ag.cur, p.x + (to.x - from.x), p.y + (to.y - from.y), 600, function(){ showSel(ag.box, card, name, badge); });
+    showSel(ag.box, card, name, badge); await wait(240);
+  }
+
+  if (!cardMode) {
+    // 넓은 화면 — 둘이 동시에 정리하고, 잠시 뒤 다시 흐트러뜨렸다가 또 정리한다
+    var boardOn = false, overBoard = false;
+    new IntersectionObserver(function(es){ boardOn = es[0].isIntersecting; }, { threshold: .3 }).observe(board);
+    board.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') overBoard = true; });
+    board.addEventListener('pointerleave', function(){ overBoard = false; });
+    // 방문자가 카드를 읽고(마우스가 보드 위) 있거나 포커스가 카드에 있으면 흐트러뜨리지 않는다
+    var calm = function(){ return boardOn && userFree() && !overBoard && !board.contains(document.activeElement); };
+    var split = { c: [arts[0], arts[2], arts[4]], x: [arts[1], arts[3]] };
+    var pass = function(kind){
+      arranging = true;
+      return Promise.all(['c', 'x'].map(function(k){
+        return withAgent(ws[k].cur, async function(){
+          release(ws[k]);
+          for (var i = 0; i < split[k].length; i++) {
+            await until(userFree);
+            var a = split[k][i];
+            if (kind === 'arrange') await drag(ws[k], a, ZERO);
+            else { var m = messFor(a); await drag(ws[k], a, m, 'rotate ' + m.r + '°'); }
+          }
+          release(ws[k]);
+        });
+      }));
+    };
+    (async function(){
+      while (true) {
+        await until(function(){ return boardOn && userFree(); });
+        sayW('<b>Claude</b>, <b>Codex</b> are arranging Selected Work');
+        await pass('arrange');
+        var br = pageRect(board);
+        await Promise.all([moveTo(curC, br.x + br.w - 190, br.y + br.h - 150, 600), moveTo(curX, br.x + br.w - 110, br.y + br.h - 80, 600)]);
+        arranging = false;
+        sayW('Arranged · <b>Claude</b>, <b>Codex</b> shuffle again soon');
+        await idleFor(6500, calm);
+        sayW('<b>Claude</b>, <b>Codex</b> are shuffling Selected Work');
+        await pass('scatter');
+        arranging = false;
+        await wait(700);
+      }
+    })();
+  } else {
+    // 좁은 화면 — 카드가 화면에 들어올 때마다 번갈아 와서 바로 세우고, 화면 밖으로 나간 카드는 잠시 뒤 다시 기울어 둔다
+    var offscreen = function(a){ var r = a.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; };
+    // 완전히 화면 밖에 2.5초 있으면 다시 기울여 둔다(일부라도 보이면 기다렸다가 다시 본다)
+    var scheduleRemess = function(a){
+      clearTimeout(a._t);
+      a._t = setTimeout(function(){
+        if (a._on || a._queued || a._messy) return;
+        if (offscreen(a)) { setM(a, messFor(a), true); a._messy = true; } else scheduleRemess(a);
+      }, 2500);
+    };
+    var fixCard = async function(ag, a){
+      await until(userFree);
+      if (!a._on) { a._queued = false; return; }
+      var r = pageRect(a.querySelector('.art-in'));
+      setCur(ag.cur, vw() + 10, r.y + 60);
+      sayW('<b>' + ag.name + '</b> is arranging ' + a.querySelector('h3').textContent);
+      await drag(ag, a, ZERO);
+      release(ag);
+      a._messy = false; a._queued = false;
+      if (!a._on) scheduleRemess(a);
+      await moveTo(ag.cur, vw() + 10, pos.get(ag.cur).y + 50, 480);
+      sayW('<b>Claude</b>, <b>Codex</b> are standing by');
+    };
+    var cio = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var a = e.target; a._on = e.isIntersecting;
+        if (e.isIntersecting) {
+          clearTimeout(a._t);
+          if (a._messy && !a._queued) { a._queued = true; var ag = arts.indexOf(a) % 2 ? ws.x : ws.c; withAgent(ag.cur, function(){ return fixCard(ag, a); }); }
+        } else if (!a._messy && !a._queued) scheduleRemess(a);
+      });
+    }, { threshold: .45 });
+    arts.forEach(function(a){ cio.observe(a); });
+  }
+})();
+</script>
+</body>
+</html>

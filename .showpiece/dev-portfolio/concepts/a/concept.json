@@ -1,0 +1,32 @@
+{
+  "id": "a",
+  "name": "Keyring",
+  "oneLiner": "직접 만든 도구 다섯 개를 이름 위 키링 태그로 매단다 — 끌어 흔들고, 누르면 그 프로젝트로.",
+  "axes": {
+    "layout": "centered stage — hanging object above a huge name",
+    "typeVoice": "huge light grotesk (Archivo 300) + condensed heavy sticker labels",
+    "colorAnchor": "cool studio gray with chrome, one hot pink",
+    "wowType": "object-3d",
+    "density": "airy",
+    "motionLevel": "M2"
+  },
+  "wow": "이름 위 크롬 링에 프로젝트 다섯 개가 각자 모양의 태그(레일 침목 티켓·루프 캡슐·러기지 태그·스티커·두 갈래 홈)로 매달려 있다. 끌면 고정점 기준으로 돌고 놓으면 그 속도로 흔들리며, 마우스가 스치거나 스크롤해도 흔들린다. 태그를 누르면 그 프로젝트 줄로 간다. CSS·SVG 근사치이며 최종도 코드만으로 그린다(사진·3D 자산 불필요).",
+  "references": [
+    "butter",
+    "vs-goods",
+    "showpiece"
+  ],
+  "borrowed": "butter — 제목 바로 위에 장난감 같은 오브젝트 하나를 매달아 첫 화면의 그림을 다 맡기는 구도, 굵기 대비 없이 크기로만 위계를 만드는 큰 가는 제목. vs-goods — 한 단어를 기울인 검정 라벨 스티커로 붙이는 수법과 떠 있는 알림 카드(Available for work). showpiece — 숫자 칩을 −3°…+3° 로 기울여 붙이는 스티커 배치.",
+  "invented": "태그 모양이 각 도구의 일을 말한다(fe-rail 은 레일 침목, e2e-rail 은 러기지 태그, parallel-worktree 는 두 갈래 홈). 키링이 스크롤 속도에도 흔들리고, Work 목록의 각 줄 앞에 같은 태그가 작게 걸려 호버하면 흔들린다.",
+  "fonts": {
+    "display": "Archivo 300 (wdth 100) — 이름·구간 제목, 라벨 스티커는 Archivo 800 wdth 64",
+    "body": "Pretendard Variable",
+    "label": "IBM Plex Sans KR 300/500 — 한글 큰 문장(About 첫 문단)"
+  },
+  "colors": {
+    "base": "oklch(0.955 0.004 250)",
+    "support": "oklch(0.2 0.01 260)",
+    "accent": "oklch(0.68 0.24 355)"
+  },
+  "commonPatterns": []
+}

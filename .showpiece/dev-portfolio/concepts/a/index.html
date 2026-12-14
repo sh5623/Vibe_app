@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 a · Keyring — 이승호 Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Sans+KR:wght@300;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --base: oklch(0.955 0.004 250);
+  --paper: oklch(0.99 0.002 250);
+  --ink: oklch(0.2 0.01 260);
+  --mute: oklch(0.47 0.012 260);
+  --line: oklch(0.2 0.01 260 / 0.12);
+  --pink: oklch(0.68 0.24 355);
+  --lime: oklch(0.9 0.19 128);
+  --orange: oklch(0.73 0.18 48);
+  --chrome: linear-gradient(90deg, oklch(0.62 0.01 250) 0%, oklch(0.97 0.004 250) 28%, oklch(0.7 0.01 250) 52%, oklch(0.93 0.004 250) 76%, oklch(0.58 0.01 250) 100%);
+  --font-display: "Archivo", "IBM Plex Sans KR", sans-serif;
+  --font-body: "Pretendard Variable", "Pretendard", system-ui, sans-serif;
+  --font-ko-display: "IBM Plex Sans KR", "Pretendard Variable", sans-serif;
+  --pad: clamp(20px, 4vw, 56px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+/* nav — 두 조각 알약 */
+.nav{position:fixed;inset:16px var(--pad) auto;display:flex;justify-content:space-between;z-index:20;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--paper);border-radius:14px;padding:6px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px oklch(0.2 0.01 260/.4)}
+.pill a{font-size:15px;padding:10px 14px;border-radius:10px;transition:background-color .2s}
+.pill a:hover{background:var(--base)}
+.mark{font-family:var(--font-display);font-variation-settings:"wdth" 70;font-weight:800;letter-spacing:.01em;font-size:18px}
+.pill .gh{background:var(--ink);color:var(--paper)}
+.pill .gh:hover{background:oklch(0.32 0.01 260)}
+/* hero — 스튜디오 회색 쓸림 */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-rows:auto auto auto auto;justify-items:center;align-content:start;padding:0 var(--pad) 56px;background:linear-gradient(180deg, oklch(0.86 0.005 250) 0%, var(--base) 38%, var(--paper) 100%);overflow:hidden}
+.stage{position:relative;width:min(760px,100%);height:clamp(340px,52vh,480px)}
+.hook{position:absolute;left:50%;top:-40px;width:6px;height:110px;transform:translateX(-50%);background:repeating-linear-gradient(180deg, oklch(0.55 0.01 250) 0 7px, oklch(0.9 0.004 250) 7px 10px, transparent 10px 12px);border-radius:3px}
+.ring{position:absolute;left:50%;top:62px;width:150px;height:150px;margin-left:-75px;transform-origin:50% 0;}
+.ring svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 14px oklch(0.2 0.01 260/.25))}
+.pin{position:absolute;width:0;height:0}
+.hang{position:absolute;left:calc(var(--w) / -2);top:0;width:var(--w);display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;cursor:grab;touch-action:none;outline-offset:6px}
+.hang:active{cursor:grabbing}
+.chain{width:5px;height:var(--chain);background:repeating-linear-gradient(180deg, oklch(0.58 0.01 250) 0 6px, oklch(0.95 0.003 250) 6px 8px, transparent 8px 10px);border-radius:3px}
+.tag{position:relative;width:var(--w);height:var(--h);display:grid;place-items:center;padding-top:22px;
+  -webkit-mask:radial-gradient(circle at 50% 15px, transparent 6px, #000 6.5px);mask:radial-gradient(circle at 50% 15px, transparent 6px, #000 6.5px);
+  filter:drop-shadow(0 18px 16px oklch(0.2 0.01 260/.28))}
+.tag-name{writing-mode:vertical-rl;font-family:var(--font-display);font-weight:760;font-variation-settings:"wdth" 72;font-size:19px;letter-spacing:.01em;white-space:nowrap}
+.t-rail{background:var(--chrome);border-radius:16px;box-shadow:inset 0 0 0 1px oklch(1 0 0/.5)}
+.t-rail::before,.t-rail::after{content:"";position:absolute;top:34px;bottom:12px;width:6px;background:repeating-linear-gradient(180deg, oklch(0.35 0.01 250/.55) 0 3px, transparent 3px 11px)}
+.t-rail::before{left:9px}.t-rail::after{right:9px}
+.t-loop{background:linear-gradient(160deg, oklch(0.95 0.17 128), var(--lime) 45%, oklch(0.8 0.2 132));border-radius:999px;box-shadow:inset 0 2px 0 oklch(1 0 0/.6), inset 0 -6px 12px oklch(0.6 0.15 130/.35)}
+.t-lug{background:var(--ink);color:var(--paper);clip-path:polygon(22% 0,78% 0,100% 12%,100% 100%,0 100%,0 12%);border-radius:0 0 10px 10px}
+.t-lug .tag-name{color:var(--paper)}
+.t-stk{background:var(--pink);border-radius:24px;box-shadow:inset 0 0 0 4px var(--paper)}
+.t-fork{background:linear-gradient(165deg, oklch(0.8 0.15 55), var(--orange) 50%, oklch(0.64 0.19 42));border-radius:12px 12px 36px 36px;box-shadow:inset 0 2px 0 oklch(1 0 0/.45)}
+.t-fork::before,.t-fork::after{content:"";position:absolute;top:40px;bottom:22px;width:3px;border-radius:2px;background:oklch(0.45 0.14 40/.55)}
+.t-fork::before{left:16px}.t-fork::after{right:16px}
+.hint{position:absolute;right:0;bottom:6px;font-size:13px;color:var(--mute)}
+.notice{position:absolute;left:0;top:150px;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 14px 10px 12px;box-shadow:0 12px 30px -18px oklch(0.2 0.01 260/.5);transform:rotate(-2deg);animation:float 7s ease-in-out infinite}
+.notice b{font-weight:600;font-size:14px;display:block}
+.notice small{color:var(--mute);font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:oklch(0.72 0.17 150);box-shadow:0 0 0 4px oklch(0.72 0.17 150/.18)}
+@keyframes float{50%{transform:rotate(-2deg) translateY(-6px)}}
+h1{font-family:var(--font-display);font-weight:300;font-variation-settings:"wdth" 100;font-size:clamp(58px,12.4vw,196px);line-height:.86;letter-spacing:-.05em;text-align:center;margin-top:8px}
+.role{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;margin-top:22px;font-size:clamp(16px,1.5vw,20px);color:var(--mute)}
+.label{display:inline-block;background:var(--ink);color:var(--paper);font-family:var(--font-display);font-variation-settings:"wdth" 64;font-weight:800;font-size:clamp(18px,1.8vw,26px);padding:6px 14px 7px;border-radius:8px;transform:rotate(-3deg);letter-spacing:.005em}
+.lead{max-width:44ch;text-align:center;margin-top:22px;font-size:clamp(16px,1.35vw,19px);line-height:1.6;color:var(--mute);text-wrap:balance}
+.lead strong{color:var(--ink);font-weight:600}
+.cta{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:16px;transition:transform .25s, background-color .25s}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn.line{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:hover{transform:translateY(-2px)}
+/* sections */
+section{padding:clamp(88px,12vh,150px) var(--pad)}
+.h2{font-family:var(--font-display);font-weight:300;font-size:clamp(48px,8vw,128px);line-height:.88;letter-spacing:-.05em}
+.about{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,5vw,80px);align-items:start}
+.about .big{font-family:var(--font-ko-display);font-weight:300;font-size:clamp(26px,2.9vw,44px);line-height:1.32;letter-spacing:-.02em;word-break:keep-all}
+.about .big strong{font-weight:500;background:linear-gradient(transparent 62%, oklch(0.68 0.24 355/.28) 62%)}
+.about p.body{font-size:17px;line-height:1.75;color:var(--mute);word-break:keep-all;margin-bottom:16px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 18px;margin-top:40px}
+.stat{display:inline-flex;align-items:baseline;gap:8px;background:var(--paper);border-radius:10px;padding:10px 16px;box-shadow:0 0 0 1px var(--line);transform:rotate(var(--r))}
+.stat b{font-family:var(--font-display);font-variation-settings:"wdth" 64;font-weight:800;font-size:30px}
+.stat span{font-size:14px;color:var(--mute)}
+.stack{margin-top:56px;border-top:1px solid var(--line)}
+.sg{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sg-cat{color:var(--mute)}
+.sg-items span{color:var(--mute)}.sg-items span.main{color:var(--ink);font-weight:600}
+.sg-items i{font-style:normal;color:var(--line);margin:0 8px}
+.work-intro{display:grid;grid-template-columns:1fr minmax(0,560px);gap:40px;align-items:end;margin-bottom:56px}
+.work-intro p{font-size:16px;line-height:1.75;color:var(--mute);word-break:keep-all}
+.work-intro p strong{color:var(--ink)}
+.row{display:grid;grid-template-columns:56px minmax(220px,1fr) minmax(0,1.3fr) 32px;gap:clamp(16px,3vw,40px);align-items:center;padding:28px 12px;border-top:1px solid var(--line);border-radius:4px;transition:background-color .3s}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row:hover{background:var(--base)}
+.mini{width:30px;height:74px;justify-self:center;position:relative;transform-origin:50% 0;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.mini.t-lug{clip-path:polygon(22% 0,78% 0,100% 12%,100% 100%,0 100%,0 12%)}
+.mini::before,.mini::after{display:none}
+.row:hover .mini{transform:rotate(9deg)}
+.row-head{display:flex;flex-direction:column;gap:4px}
+.row-num{font-size:13px;color:var(--mute)}
+.row-name{font-family:var(--font-display);font-weight:300;font-size:clamp(34px,4.2vw,64px);line-height:.95;letter-spacing:-.04em;overflow-wrap:anywhere}
+.row-desc{display:block;font-size:15.5px;line-height:1.7;color:var(--mute);word-break:keep-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.row-go{font-size:22px;transition:transform .3s}
+.row:hover .row-go{transform:translate(3px,-3px)}
+.contact{text-align:center;background:linear-gradient(0deg, oklch(0.86 0.005 250), var(--paper))}
+.contact .h2{font-size:clamp(52px,11vw,180px)}
+.contact .cta{margin-top:40px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px var(--pad);font-size:13px;color:var(--mute);background:oklch(0.86 0.005 250)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+@media (max-width:860px){
+  .about,.work-intro{grid-template-columns:1fr}
+  .row{grid-template-columns:36px 1fr 24px;padding:22px 4px}
+  .row-body{grid-column:2 / 4}
+  .notice{top:auto;bottom:-6px;left:0}
+}
+@media (max-width:560px){
+  .nav .links{display:none}
+  .stage{height:330px;transform-origin:50% 0}
+  .hang{--k:.74}
+  .tag{width:calc(var(--w)*.74);height:calc(var(--h)*.74)}
+  .tag-name{font-size:15px}
+  .chain{height:calc(var(--chain)*.6)}
+  .ring{transform:scale(.78)}
+  .hint{display:none}
+  .notice{display:none}
+  .status-inline{display:inline-flex!important}
+  .tag-name{font-size:12.5px}
+  .sg{grid-template-columns:1fr;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.static *{animation:none!important;transition:none!important}
+.note{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="주 메뉴">
+  <div class="pill"><a class="mark" href="#top">SH.DEV</a><span class="links"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></span></div>
+  <div class="pill"><a href="mailto:sh5623789@naver.com">Email</a><a class="gh" href="https://github.com/sh5623" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+</nav>
+<header class="hero" id="top">
+  <div class="stage" id="stage">
+    <span class="hook" aria-hidden="true"></span>
+    <div class="ring" id="ring" aria-hidden="true"><svg viewBox="0 0 150 150"><defs><linearGradient id="chr" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="oklch(0.97 0.004 250)"/><stop offset=".35" stop-color="oklch(0.6 0.01 250)"/><stop offset=".6" stop-color="oklch(0.96 0.004 250)"/><stop offset="1" stop-color="oklch(0.55 0.01 250)"/></linearGradient></defs><circle cx="75" cy="75" r="66" fill="none" stroke="url(#chr)" stroke-width="10"/><path d="M 22 40 A 66 66 0 0 1 60 10" fill="none" stroke="oklch(0.99 0 0/.8)" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+    <div class="pin" data-ang="208"><a class="hang" href="#w-fe-rail" aria-label="fe-rail 프로젝트로" style="--w:74px;--h:176px;--chain:40px"><span class="chain" aria-hidden="true"></span><span class="tag t-rail"><span class="tag-name">fe-rail</span></span></a></div>
+<div class="pin" data-ang="236"><a class="hang" href="#w-self-improvement" aria-label="self-improvement 프로젝트로" style="--w:70px;--h:222px;--chain:16px"><span class="chain" aria-hidden="true"></span><span class="tag t-loop"><span class="tag-name">self-improvement</span></span></a></div>
+<div class="pin" data-ang="270"><a class="hang" href="#w-e2e-rail" aria-label="e2e-rail 프로젝트로" style="--w:80px;--h:190px;--chain:54px"><span class="chain" aria-hidden="true"></span><span class="tag t-lug"><span class="tag-name">e2e-rail</span></span></a></div>
+<div class="pin" data-ang="304"><a class="hang" href="#w-showpiece" aria-label="showpiece 프로젝트로" style="--w:84px;--h:168px;--chain:26px"><span class="chain" aria-hidden="true"></span><span class="tag t-stk"><span class="tag-name">showpiece</span></span></a></div>
+<div class="pin" data-ang="332"><a class="hang" href="#w-parallel-worktree" aria-label="parallel-worktree 프로젝트로" style="--w:72px;--h:206px;--chain:44px"><span class="chain" aria-hidden="true"></span><span class="tag t-fork"><span class="tag-name">parallel-worktree</span></span></a></div>
+    <div class="notice" aria-hidden="true"><span class="dot"></span><span><b>Available for work</b><small>7+ Years Exp · FE</small></span></div>
+    <p class="hint">태그를 끌어 흔들거나 눌러 보세요</p>
+  </div>
+  <h1>SEUNGHO LEE</h1>
+  <p class="status-inline" style="display:none;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mute)"><span class="dot"></span>Available for work · 7+ Years Exp</p>
+  <p class="role"><span class="label">Frontend Developer</span><span>React / Next.js · Vue.js / Nuxt.js</span></p>
+  <p class="lead">단순한 화면 구현을 넘어, <strong>복잡한 비즈니스 요구사항을 이해하고 유지보수 가능한 코드 구조로 전환</strong>하는 프론트엔드 개발자입니다.</p>
+  <div class="cta"><a class="btn dark" href="#work">View Projects</a><a class="btn line" href="#contact">Get in Touch</a></div>
+</header>
+<main>
+<section id="about">
+  <div class="about">
+    <div><p class="big">단순한 화면 구현을 넘어, <strong>복잡한 비즈니스 요구사항을 이해하고 유지보수 가능한 코드 구조로 전환</strong>하는 프론트엔드 개발자입니다. 총 7년의 경력 동안 금융·공공 SI부터 대규모 B2C 서비스, 백오피스·폐쇄몰 커머스까지 성격이 다른 프론트엔드 환경을 경험했습니다.</p>
+      <div class="stats"><span class="stat" style="--r:-3deg"><b>7+</b><span>Years Exp</span></span><span class="stat" style="--r:2deg"><b>10+</b><span>Projects</span></span><span class="stat" style="--r:-1.5deg"><b>FE</b><span>Role</span></span><span class="stat" style="--r:3deg"><b>3</b><span>Companies</span></span></div>
+    </div>
+    <div><p class="body">현재 프로젝트 전용 AI 에이전트와 개발 규약을 정의해 AI 기반 개발 프로세스를 표준화하고, AI 디자인 도구로 UI/UX 개선 작업도 함께 진행하고 있습니다.</p><p class="body">React / Next.js를 주력으로, Vue.js까지 유연하게 활용합니다. TypeScript 환경의 디자인 시스템 도입, Dynamic Import를 통한 빌드 최적화, OS별 웹뷰 브릿지 공통화 등 기술적 문제 해결에 강점을 가지고 있습니다.</p></div>
+  </div>
+  <div class="stack" aria-label="Tech Stack"><div class="sg"><span class="sg-cat">Frontend</span><span class="sg-items"><span class="main">React</span><i>·</i><span class="main">Next.js</span><i>·</i><span class="main">TypeScript</span><i>·</i><span class="main">Vue.js</span></span></div><div class="sg"><span class="sg-cat">Styling</span><span class="sg-items"><span class="main">Emotion CSS</span><i>·</i><span class="main">Tailwind CSS</span><i>·</i><span class="">Responsive Design</span></span></div><div class="sg"><span class="sg-cat">State &amp; Data</span><span class="sg-items"><span class="main">Jotai</span><i>·</i><span class="main">Redux</span><i>·</i><span class="main">React Query</span><i>·</i><span class="">Vuex</span><i>·</i><span class="">REST API</span></span></div><div class="sg"><span class="sg-cat">Build</span><span class="sg-items"><span class="main">Turborepo</span><i>·</i><span class="main">Vite</span></span></div><div class="sg"><span class="sg-cat">Tools</span><span class="sg-items"><span class="">Git / GitHub / GitLab</span><i>·</i><span class="">Yarn / NPM</span><i>·</i><span class="">Recharts</span><i>·</i><span class="">Jira / Confluence</span><i>·</i><span class="">Figma</span><i>·</i><span class="">Slack</span></span></div></div>
+</section>
+<section id="work">
+  <div class="work-intro"><h2 class="h2">Selected<br>Work</h2><p><strong>fe-rail</strong>, <strong>self-improvement</strong>, <strong>e2e-rail</strong>, <strong>showpiece</strong>, <strong>parallel-worktree</strong>를 직접 설계하고 구현해 오픈소스로 공개했습니다. fe-rail은 spec → build → review → PR 사이클을 자동화하는 Claude Code 플러그인이고, self-improvement는 규약이나 문서에 물린 지점을 증거를 근거로 스스로 고치는 자가개선 루프입니다. e2e-rail은 변경이 닿을 수 있는 Playwright spec만 근거와 함께 고르고 검증 기록을 코드 지문에 묶는 플러그인이고, showpiece는 실제 사이트를 레퍼런스로 시안 두세 개를 그려 사람이 고른 하나만 구현하고 브라우저로 검수하는 디자인 스킬입니다. parallel-worktree는 격리된 워크트리에서 서브에이전트를 병렬로 돌리고 작업을 잃지 않는 순서로 수확하는 오케스트레이션 스킬입니다. 외부 교차 리뷰에서 재현된 지적은 회귀 테스트로 고정한 뒤에 릴리스합니다. AI를 개발 프로세스 안에 내재화하는 일에 관심이 있습니다.</p></div>
+  <a class="row" id="w-fe-rail" href="/fe-rail">
+  <span class="mini t-rail" aria-hidden="true"></span>
+  <span class="row-head"><span class="row-num">01</span><span class="row-name">fe-rail</span></span>
+  <span class="row-body"><span class="row-desc">spec → build → review → PR 사이클을 자동화하는 Claude Code 프론트엔드 개발 하네스. 전용 에이전트·스킬과 차단/경고 훅으로 구성되고, 검증 결과를 exit code·리비전과 함께 PR 본문까지 전달. 회귀 eval과 plugin validate --strict를 릴리스마다 통과.</span><span class="chips"><span>Claude Code</span><span>Next.js</span><span>Vite</span><span>TypeScript</span><span>Hooks</span><span>Eval</span></span></span>
+  <span class="row-go" aria-hidden="true">↗</span>
+</a>
+<a class="row" id="w-self-improvement" href="/self-improvement">
+  <span class="mini t-loop" aria-hidden="true"></span>
+  <span class="row-head"><span class="row-num">02</span><span class="row-name">self-improvement</span></span>
+  <span class="row-body"><span class="row-desc">규약·문서·절차에 물리면 그 자리만 우회하지 않고 규약 자체를 고치는 증거 기반 자가개선 Claude Code 플러그인. 감지→분류→검증→규약화→전파→기록 6단계 프로토콜, 문서 층 모델, 기존 시스템을 표 이식 없이 등록하는 형식 맵.</span><span class="chips"><span>Claude Code</span><span>Markdown</span><span>Hooks</span><span>Automation</span></span></span>
+  <span class="row-go" aria-hidden="true">↗</span>
+</a>
+<a class="row" id="w-e2e-rail" href="/e2e-rail">
+  <span class="mini t-lug" aria-hidden="true"></span>
+  <span class="row-head"><span class="row-num">03</span><span class="row-name">e2e-rail</span></span>
+  <span class="row-body"><span class="row-desc">변경이 닿을 수 있는 Playwright spec만 근거와 함께 고르는 Claude Code · Codex 플러그인. 모든 실행을 검증한 코드의 지문에 묶어 원장에 남기고, 측정값으로 워커와 샤드를 정하며, 판정할 수 없으면 좁히지 않고 전수로 넓힙니다. 섀도 모드에서 선택의 hit을 쌓은 뒤에만 사람이 승격.</span><span class="chips"><span>Claude Code</span><span>Codex</span><span>Playwright</span><span>Node CLI</span><span>CI Sharding</span></span></span>
+  <span class="row-go" aria-hidden="true">↗</span>
+</a>
+<a class="row" id="w-showpiece" href="/showpiece">
+  <span class="mini t-stk" aria-hidden="true"></span>
+  <span class="row-head"><span class="row-num">04</span><span class="row-name">showpiece</span></span>
+  <span class="row-body"><span class="row-desc">웹 화면을 요청에서 검수된 코드까지 끌고 가는 Claude Code · Codex 디자인 스킬. 필요한 것만 묻고, 실제 사이트를 레퍼런스로 모으고, 서로 확연히 다른 HTML 시안 두세 개를 그린 뒤 사람이 고른 하나만 구현. 단계마다 관문 스크립트가 순서를 지키고, 결과는 실제 브라우저에서 재고 만들지 않은 리뷰어가 캡처로 판정.</span><span class="chips"><span>Claude Code</span><span>Codex</span><span>UI Design</span><span>Playwright</span><span>Node CLI</span></span></span>
+  <span class="row-go" aria-hidden="true">↗</span>
+</a>
+<a class="row" id="w-parallel-worktree" href="/parallel-worktree">
+  <span class="mini t-fork" aria-hidden="true"></span>
+  <span class="row-head"><span class="row-num">05</span><span class="row-name">parallel-worktree</span></span>
+  <span class="row-body"><span class="row-desc">격리된 git 워크트리에서 코딩 서브에이전트를 병렬로 돌리고 끝난 것부터 수확해 상류에 올리는 Claude Code 스킬. 오케스트레이터 컨텍스트 비용을 모델링해 잡일을 트랙으로 밀어내고, 수확 순서·통합 워크트리 고정·배포 전 검증을 런북으로 고정.</span><span class="chips"><span>Claude Code</span><span>git worktree</span><span>Orchestration</span><span>Runbook</span></span></span>
+  <span class="row-go" aria-hidden="true">↗</span>
+</a>
+</section>
+<section class="contact" id="contact">
+  <h2 class="h2">Let's work<br>together</h2>
+  <div class="cta"><a class="btn dark" href="mailto:sh5623789@naver.com">Email</a><a class="btn line" href="https://github.com/sh5623" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+</section>
+</main>
+<footer><span>© 2026 이승호</span><span>Built with React Router 7 + Tailwind</span><span class="note">시안 a · 키링은 CSS·SVG 로 그린 근사치 — 최종도 코드만으로 그리며 사진·3D 자산은 필요 없다</span></footer>
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static/.test(location.search);
+  if (reduce) document.documentElement.classList.add('static');
+  var ring = document.getElementById('ring');
+  var stage = document.getElementById('stage');
+  var pins = [].slice.call(document.querySelectorAll('.pin'));
+  var rest = [26, 12, -1, -13, -27];
+  var S = pins.map(function(pin, i){ return { pin: pin, el: pin.firstElementChild, a: reduce ? rest[i] : rest[i] * 2.2, v: 0, drag: false, last: 0, moved: 0 }; });
+  function place(){
+    var rr = ring.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var cx = rr.left - sr.left + rr.width / 2, cy = rr.top - sr.top + rr.height / 2, R = rr.width * 0.44;
+    S.forEach(function(s){
+      var deg = +s.pin.dataset.ang * Math.PI / 180;
+      s.pin.style.left = (cx + Math.cos(deg) * R) + 'px';
+      s.pin.style.top = (cy - Math.sin(deg) * R) + 'px';
+    });
+  }
+  place(); addEventListener('resize', place);
+  function draw(){ S.forEach(function(s){ s.el.style.transform = 'rotate(' + s.a.toFixed(2) + 'deg)'; }); }
+  draw();
+  // 끌기 — 고정점에서 포인터까지의 각도로 돌리고, 놓으면 그 속도로 흔들린다
+  S.forEach(function(s){
+    var el = s.el;
+    el.addEventListener('pointerdown', function(e){
+      s.drag = true; s.moved = 0; s.last = performance.now(); el.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    el.addEventListener('pointermove', function(e){
+      if (!s.drag) return;
+      var r = s.pin.getBoundingClientRect();
+      var ang = Math.atan2(e.clientX - r.left, e.clientY - r.top) * -180 / Math.PI;
+      ang = Math.max(-80, Math.min(80, ang));
+      var now = performance.now(), dt = Math.max(16, now - s.last) / 1000;
+      s.v = (ang - s.a) / dt; s.moved += Math.abs(ang - s.a); s.a = ang; s.last = now; if (reduce) draw();
+    });
+    function up(){ if (!s.drag) return; s.drag = false; if (reduce) { s.a = rest[S.indexOf(s)]; draw(); } }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('click', function(e){ if (s.moved > 6) e.preventDefault(); });
+  });
+  if (reduce) return;
+  // 마우스가 태그 곁을 지나가면 그 속도만큼 툭 친다
+  var px = null;
+  addEventListener('pointermove', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var vx = px === null ? 0 : e.clientX - px; px = e.clientX;
+    S.forEach(function(s){
+      if (s.drag) return;
+      var r = s.el.getBoundingClientRect();
+      if (e.clientX > r.left - 24 && e.clientX < r.right + 24 && e.clientY > r.top && e.clientY < r.bottom + 10) s.v += vx * 6;
+    });
+  });
+  // 스크롤하면 키링 전체가 흔들린다
+  var sy = scrollY;
+  addEventListener('scroll', function(){ var d = scrollY - sy; sy = scrollY; S.forEach(function(s, i){ s.v += d * (i % 2 ? 0.9 : -0.7); }); }, { passive: true });
+  var t0 = performance.now(), prev = t0;
+  function tick(now){
+    var dt = Math.min(0.033, (now - prev) / 1000); prev = now;
+    var sum = 0;
+    S.forEach(function(s, i){
+      if (!s.drag) {
+        var wind = Math.sin(now / 1300 + i * 1.7) * 3;
+        var acc = -26 * (s.a - rest[i]) - 2.1 * s.v + wind;
+        s.v += acc * dt; s.a += s.v * dt;
+        s.a = Math.max(-85, Math.min(85, s.a));
+      }
+      sum += s.a;
+    });
+    ring.style.transform = 'rotate(' + (sum / S.length * 0.12).toFixed(2) + 'deg)';
+    draw(); requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,755 @@
+/* /dev — 시안 .showpiece/dev-portfolio/chosen/index.html 의 스타일을 .dv 아래로 묶은 것.
+   색·서체·간격·모션 값은 DIRECTION.md 와 같다. 클래스는 dv- 접두사로 Tailwind 유틸리티와 겹치지 않게 둔다(check:tw-names).
+   서체는 --dv-font-sans·--dv-font-mono 변수로 정의하고 dev.tsx 의 links 가 불러온다. */
+.dv {
+  --dv-canvas: oklch(0.955 0.01 85);
+  --dv-paper: oklch(0.995 0.003 85);
+  --dv-ink: oklch(0.22 0.01 270);
+  --dv-ink-2: oklch(0.32 0.01 270);
+  --dv-mute: oklch(0.48 0.01 270);
+  --dv-line: oklch(0.22 0.01 270 / 0.1);
+  --dv-sky: oklch(0.8 0.11 235);
+  --dv-violet: oklch(0.78 0.12 295);
+  --dv-peach: oklch(0.85 0.1 50);
+  --dv-pink: oklch(0.82 0.12 352);
+  --dv-lime: oklch(0.9 0.16 125);
+  --dv-mint: oklch(0.87 0.11 168);
+  --dv-blue: oklch(0.47 0.16 262);
+  --dv-claude: oklch(0.76 0.12 45);
+  --dv-claude-line: oklch(0.63 0.15 42);
+  --dv-codex: oklch(0.79 0.09 268);
+  --dv-codex-line: oklch(0.5 0.14 268);
+  --dv-font-sans: "Wanted Sans Variable", "Wanted Sans", system-ui, sans-serif;
+  --dv-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --dv-pad: clamp(12px, 2.4vw, 32px);
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  padding-bottom: 1px;
+  background: var(--dv-canvas);
+  color: var(--dv-ink);
+  font-family: var(--dv-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.dv :focus-visible {
+  outline: 2px solid var(--dv-blue);
+  outline-offset: 3px;
+}
+.dv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 바 — 문서 이름 · 함께 편집 중인 얼굴 · 구간 링크 · 읽기 진행 */
+.dv-bar {
+  position: sticky;
+  top: 0;
+  /* 커서 층(50)보다 위 — 커서·선택 박스는 바 아래로 지나간다. 방문자 커서(60)만 바 위에 */
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px var(--dv-pad);
+  background: var(--dv-canvas);
+}
+.dv-doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.dv-doc b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.dv-doc span {
+  color: var(--dv-mute);
+}
+.dv-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dv-faces {
+  display: flex;
+  padding-left: 8px;
+}
+.dv-face {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -8px;
+  border: 2px solid var(--dv-canvas);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 750;
+}
+.dv-face--claude {
+  background: var(--dv-claude);
+}
+.dv-face--codex {
+  background: var(--dv-codex);
+}
+.dv-face--you {
+  background: var(--dv-lime);
+}
+.dv-nav {
+  display: flex;
+  gap: 4px;
+}
+.dv-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: background-color 0.2s;
+}
+.dv-nav a:hover {
+  background: var(--dv-paper);
+}
+.dv-nav a[aria-current] {
+  background: var(--dv-lime);
+  font-weight: 650;
+}
+.dv-nav .dv-gh {
+  background: var(--dv-ink);
+  color: var(--dv-paper);
+}
+.dv-nav .dv-gh:hover {
+  background: var(--dv-ink-2);
+}
+.dv-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--dv-blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* 프레임 — 크림 캔버스 위 종이, 왼쪽 위 바깥에 소문자 모노 이름 */
+.dv-frame {
+  position: relative;
+  margin: 34px var(--dv-pad) 0;
+  border-radius: 18px;
+  background: var(--dv-paper);
+  box-shadow: 0 0 0 1px var(--dv-line);
+  scroll-margin-top: 96px;
+}
+.dv-flabel {
+  position: absolute;
+  top: -22px;
+  left: 2px;
+  font-family: var(--dv-font-mono);
+  font-size: 12px;
+  color: var(--dv-blue);
+}
+.dv-h2 {
+  margin-bottom: 28px;
+  font-size: clamp(40px, 5.6vw, 84px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.dv-h4 {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.dv-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 32px;
+}
+.dv-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 650;
+  transition:
+    transform 0.25s,
+    background-color 0.25s;
+}
+.dv-btn:hover {
+  transform: translateY(-2px);
+}
+.dv-btn--dark {
+  background: var(--dv-ink);
+  color: var(--dv-paper);
+}
+.dv-btn--line {
+  background: var(--dv-paper);
+  box-shadow: inset 0 0 0 1.5px var(--dv-line);
+}
+
+/* 히어로 */
+.dv-hero {
+  --dv-hero-pad: clamp(28px, 5vw, 72px);
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - 120px);
+  padding: var(--dv-hero-pad);
+}
+.dv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--dv-mint);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dv-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: oklch(0.55 0.14 160);
+}
+.dv-name {
+  margin-top: 28px;
+  font-size: clamp(70px, 10.4vw, 176px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+.dv-role {
+  min-height: 1.08em;
+  margin-top: 6px;
+  color: var(--dv-mute);
+  /* 가장 긴 역할(«Vue.js / Nuxt.js Developer» ≈ 11em)이 히어로 안쪽 폭에 한 줄로 들어가는 크기가 상한.
+     고쳐 치는 동안 줄이 바뀌어 화면이 늘어나지 않게 모든 폭에서 줄바꿈하지 않는다. */
+  font-size: min(
+    clamp(34px, 5.6vw, 92px),
+    calc((100vw - 2 * var(--dv-pad) - 2 * var(--dv-hero-pad)) / 11.6)
+  );
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.dv-role-sel {
+  border-radius: 6px;
+  background: oklch(0.85 0.1 50 / 0.6);
+  color: var(--dv-ink);
+}
+.dv-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.86em;
+  margin-left: 2px;
+  vertical-align: -0.06em;
+  background: var(--dv-claude-line);
+}
+.dv-lead {
+  max-width: 660px;
+  margin-top: 30px;
+  color: var(--dv-mute);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.62;
+  word-break: keep-all;
+}
+.dv-lead strong {
+  background: linear-gradient(transparent 62%, oklch(0.9 0.16 125 / 0.7) 62%);
+  color: var(--dv-ink);
+  font-weight: 650;
+}
+.dv-stickers {
+  position: absolute;
+  right: clamp(28px, 5vw, 72px);
+  bottom: clamp(90px, 14vh, 150px);
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 10px;
+}
+.dv-stk {
+  display: inline-block;
+  padding: 0.5em 0.9em;
+  border-radius: 999px;
+  background: var(--dv-f);
+  box-shadow: 0 10px 22px -14px oklch(0.22 0.01 270 / 0.5);
+  font-size: clamp(18px, 1.7vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  transform: rotate(var(--dv-r));
+  transition:
+    background-color 0.4s,
+    transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.dv-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--dv-paper);
+  box-shadow:
+    0 0 0 1px var(--dv-line),
+    0 10px 24px -14px oklch(0.2 0 0 / 0.4);
+  font-size: 13px;
+  white-space: nowrap;
+  /* 화면 아래에 떠 있는 동안 카드의 Open 버튼을 가려도 클릭은 통과시킨다 */
+  pointer-events: none;
+}
+.dv-toast b {
+  font-weight: 700;
+}
+.dv-toast--hero {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dv-sw {
+  display: flex;
+}
+.dv-sw i {
+  width: 10px;
+  height: 10px;
+  margin-left: -3px;
+  border: 1.5px solid var(--dv-paper);
+  border-radius: 50%;
+}
+.dv-sw-claude {
+  background: var(--dv-claude);
+}
+.dv-sw-codex {
+  background: var(--dv-codex);
+}
+
+/* About — 본문 + 숫자 타일 · 레이어 패널(기술 스택) */
+.dv-about {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+}
+.dv-about-txt {
+  padding: clamp(28px, 4vw, 56px);
+}
+.dv-about-txt p {
+  margin-bottom: 16px;
+  color: var(--dv-mute);
+  font-size: 17px;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+.dv-about-txt p strong,
+.dv-intro p strong {
+  color: var(--dv-ink);
+  font-weight: 650;
+}
+.dv-about-txt .dv-h4 {
+  margin-top: 36px;
+}
+.dv-props {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.dv-prop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--dv-f);
+}
+.dv-prop dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.dv-prop dd {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.dv-panel {
+  padding: 24px;
+  border-left: 1px solid var(--dv-line);
+  font-size: 14px;
+  scroll-margin-top: 96px;
+}
+.dv-layers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.dv-layers > li {
+  padding: 4px 0;
+}
+.dv-layer-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  font-weight: 650;
+}
+.dv-layer-group i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.dv-layers li li {
+  padding: 4px 6px 4px 26px;
+  color: var(--dv-mute);
+  font-family: var(--dv-font-mono);
+  font-size: 12.5px;
+}
+.dv-layers li li.is-main {
+  color: var(--dv-ink);
+  font-weight: 500;
+}
+
+/* Selected Work — 색 카드 보드. 카드의 흩어짐·정리는 live-edit.ts 가 transform 으로 움직인다 */
+.dv-work {
+  overflow-x: clip;
+  padding: clamp(28px, 4vw, 56px);
+}
+.dv-intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 560px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 56px;
+}
+.dv-intro .dv-h2 {
+  margin-bottom: 0;
+}
+.dv-intro p {
+  color: var(--dv-mute);
+  font-size: 15.5px;
+  line-height: 1.75;
+  word-break: keep-all;
+}
+.dv-board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 44px 20px;
+  padding-top: 22px;
+}
+.dv-art {
+  position: relative;
+  grid-column: span 2;
+}
+.dv-art:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.dv-art:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+.dv-art .dv-flabel {
+  transition: opacity 0.2s;
+}
+.dv-art.is-picked .dv-flabel {
+  opacity: 0;
+}
+.dv-art-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--dv-f);
+  box-shadow: 0 14px 30px -24px oklch(0.22 0.01 270 / 0.55);
+  transition:
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.dv-art-in:hover {
+  box-shadow:
+    0 0 0 2px var(--dv-ink),
+    0 18px 34px -24px oklch(0.22 0.01 270 / 0.6);
+  transform: translateY(-3px);
+}
+.dv-art h3 {
+  margin-bottom: 12px;
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.dv-art p {
+  flex: 1;
+  color: var(--dv-ink-2);
+  font-size: 14.5px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.dv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.dv-chips span {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: oklch(1 0 0 / 0.55);
+  font-family: var(--dv-font-mono);
+  font-size: 11.5px;
+}
+.dv-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: start;
+  margin-top: 18px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--dv-ink);
+  color: var(--dv-paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+/* 보드 바로 위의 상태 줄 — 화면에 붙어 다니며 카드 글을 가리지 않도록 흐름 안에 둔다 */
+.dv-toast--work {
+  width: fit-content;
+  margin: -28px 0 28px;
+}
+
+/* Contact · 푸터 */
+.dv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(48px, 8vw, 120px) clamp(28px, 5vw, 72px);
+  background: var(--dv-lime);
+}
+.dv-contact .dv-h2 {
+  margin: 0;
+  font-size: clamp(52px, 8vw, 132px);
+}
+.dv-contact .dv-btn--line {
+  background: oklch(1 0 0 / 0.6);
+}
+.dv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 28px var(--dv-pad);
+  color: var(--dv-mute);
+  font-size: 13px;
+}
+
+/* 커서·선택 박스 — 페이지 위에 겹치되 포인터를 막지 않고 가로 넘침을 만들지 않는다 */
+.dv-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dv-cur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform: translate(-200px, -200px);
+  will-change: transform;
+}
+.dv-cur svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 2px 3px oklch(0.2 0 0 / 0.25));
+}
+.dv-cur path {
+  stroke: white;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.dv-cur--claude path {
+  fill: var(--dv-claude-line);
+}
+.dv-cur--codex path {
+  fill: var(--dv-codex-line);
+}
+.dv-cur--you path {
+  fill: var(--dv-ink);
+}
+.dv-cur--you {
+  position: fixed;
+  z-index: 60;
+}
+.dv-tag {
+  display: inline-block;
+  margin: 2px 0 0 14px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  color: var(--dv-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dv-cur.is-flip .dv-tag {
+  margin-left: 0;
+  transform: translateX(calc(-100% - 2px));
+}
+.dv-cur--claude .dv-tag {
+  background: var(--dv-claude);
+}
+.dv-cur--codex .dv-tag {
+  background: var(--dv-codex);
+}
+.dv-cur--you .dv-tag {
+  background: var(--dv-lime);
+  /* 라임 Contact 위에서도 이름표가 묻히지 않게 */
+  box-shadow: 0 0 0 1.5px var(--dv-ink);
+}
+.dv-box {
+  position: absolute;
+  border: 1.5px solid var(--dv-box-line);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.dv-box--claude {
+  --dv-box-line: var(--dv-claude-line);
+  --dv-box-fill: var(--dv-claude);
+}
+.dv-box--codex {
+  --dv-box-line: var(--dv-codex-line);
+  --dv-box-fill: var(--dv-codex);
+}
+.dv-box--you {
+  --dv-box-line: var(--dv-blue);
+  --dv-box-fill: oklch(0.86 0.06 262);
+}
+.dv-box i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--dv-box-line);
+  background: var(--dv-paper);
+}
+.dv-box i:nth-child(1) {
+  top: -5px;
+  left: -5px;
+}
+.dv-box i:nth-child(2) {
+  top: -5px;
+  right: -5px;
+}
+.dv-box i:nth-child(3) {
+  bottom: -5px;
+  left: -5px;
+}
+.dv-box i:nth-child(4) {
+  right: -5px;
+  bottom: -5px;
+}
+.dv-box-name {
+  position: absolute;
+  top: -22px;
+  left: -1px;
+  color: var(--dv-box-line);
+  font-family: var(--dv-font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.dv-box-size {
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--dv-box-fill);
+  color: var(--dv-ink);
+  font-family: var(--dv-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* 방문자 커서가 «You» 이름표로 보일 때는 시스템 커서를 숨긴다(마우스일 때만 — live-edit.ts) */
+.dv.dv--you,
+.dv.dv--you a,
+.dv.dv--you button {
+  cursor: none;
+}
+
+@media (max-width: 1180px) {
+  .dv-stickers {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 36px;
+  }
+  .dv-stk {
+    font-size: 17px;
+  }
+}
+@media (max-width: 899px) {
+  .dv-about {
+    grid-template-columns: 1fr;
+  }
+  .dv-panel {
+    border-top: 1px solid var(--dv-line);
+    border-left: 0;
+  }
+  .dv-props {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dv-intro {
+    grid-template-columns: 1fr;
+  }
+  .dv-board {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dv-art,
+  .dv-art:nth-child(4),
+  .dv-art:nth-child(5) {
+    grid-column: auto;
+  }
+}
+@media (max-width: 560px) {
+  .dv-nav a:not(.dv-gh) {
+    display: none;
+  }
+  .dv-doc span {
+    display: none;
+  }
+  .dv-board {
+    grid-template-columns: 1fr;
+  }
+  .dv-hero {
+    padding-bottom: 80px;
+  }
+  .dv-toast {
+    font-size: 12px;
+  }
+  .dv-toast--hero {
+    bottom: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-layer,
+  .dv-cur--you,
+  .dv-toast--work {
+    display: none;
+  }
+}
