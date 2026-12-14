@@ -712,6 +712,10 @@
   --y: 46;
   --w: 28;
 }
+/* Scout 단계에서는 Ref 04 스티커(x:10 y:42)가 BRIEF.md 제목을 덮는다 — 조금 내려 비켜 준다(폰은 아래 760px 블록이 덮어쓴다) */
+.sp .board.ge2 .f-brief {
+  --y: 52;
+}
 .sp .ref {
   width: max-content;
   border-radius: 0.7em;
