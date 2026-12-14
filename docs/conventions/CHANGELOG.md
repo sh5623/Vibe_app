@@ -57,7 +57,7 @@
 - **변경 1(도구 신설)**: `scripts/social-shells.mjs` — `PAGES` 에 적힌 라우트마다 셸을 `build/client/<route>/index.html` 로 복사하고 `</head>` 앞에 `<title>`·description·`og:*`·`twitter:*` 를 넣는다. `package.json` `build` 가 `react-router build` 뒤에 실행한다. 프리렌더(`prerender: ['/showpiece']`)는 쓰지 않았다 — 라우트 컴포넌트가 첫 렌더에 `window` 를 읽어도 된다는 기존 규약과 부딪힌다.
 - **변경 2(문서)**: `CLAUDE.md` §React Router 7 에 «미리보기가 필요한 라우트는 `PAGES` 에 추가» 한 줄, §Commands·§Directory Structure·`README.md` 에 스크립트와 `og.png` 반영. `app/routes/showpiece.tsx` `meta()` 위에 짝을 알리는 주석.
 - **검증**: `pnpm typecheck`·`pnpm check`·`pnpm test`(212)·`pnpm build` exit 0. 빌드 결과를 «실제 파일 → 디렉터리 index → `/index.html`» 순서의 정적 서버로 띄워 확인: `/showpiece` 원문에 `og:` 태그 8개·`og:image` 절대 URL, `/dev` 원문은 0개, 브라우저에서 `/showpiece`·`/dev`·`/` 모두 정상 렌더·콘솔 오류 없음. `/showpiece` 는 `<title>`·description 이 정적 사본과 React 것 2개씩이지만 문구가 같다.
-- **남은 확인**: Vercel 이 `/showpiece` 요청에 `showpiece/index.html` 을 rewrite 보다 먼저 서빙하는지는 프리뷰 배포에서 `curl` 로 확인해야 한다(로컬 서버는 그 순서를 흉내 낸 것).
+- **남은 확인 → 후속**: 배포 뒤 카카오톡에 링크를 붙이면 주소만 떴다(사용자 확인). Vercel 은 실제 파일을 rewrite 보다 먼저 찾지만, 끝 슬래시 없는 `/showpiece` 를 `showpiece/index.html` 로 이어 준다는 문서는 없다 — 이어지지 않으면 catch-all 이 기본 셸을 낸다. 로컬 흉내 서버는 디렉터리 index 를 이어 줬기 때문에 이 차이를 못 잡았다. 그래서 `vercel.json` 에 `/showpiece` → `/showpiece/index.html` rewrite 를 catch-all 앞에 넣고, `social-shells.mjs` 가 `PAGES` 마다 그 짝이 있는지 확인해 없으면 빌드를 멈추게 했다(도구).
 - **기존 부채(이번에 건드리지 않음)**: `CLAUDE.md` 가 245줄로 §라우팅 표의 예산(≤200줄)을 이미 넘어 있었다 — `/self-improvement:si-archive` 대상.
 
 ### 2026-12-14 — /showpiece 랜딩 구현 중 Biome 검사 범위를 showpiece 작업물 밖으로

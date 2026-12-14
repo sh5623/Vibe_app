@@ -115,7 +115,7 @@ docs/security/               # pin-attempts.sql — /api/otp PIN 시도 제한(S
 - 데이터 흐름: `app/hooks/use-*.ts`(TanStack Query) → `fetch('/api/…')` → 루트 `api/*.ts`(Vercel Function). Node 전용 코드(`yahoo-finance2`·`googleapis` 등)는 `api/` 에만 둔다.
 - 라우트 모듈은 `meta` 와 default component(필요하면 `clientLoader`)만 export 한다.
 - 검증: dev 서버·배포의 HTML 은 `"isSpaMode":true` 셸뿐이라 `curl <라우트> | grep <본문 문구>` 는 언제나 0건이다 — 페이지 내용은 브라우저(Playwright)로 검증한다.
-- 공유 미리보기(OG): SNS·메신저 크롤러는 JS 를 실행하지 않아 라우트 `meta` 를 못 본다 — 미리보기가 필요한 라우트는 `scripts/social-shells.mjs` 의 `PAGES` 에 추가한다(title·description 은 라우트 `meta()` 와 같은 문구). 그 라우트만 `curl` 에 `og:` 태그가 보인다.
+- 공유 미리보기(OG): SNS·메신저 크롤러는 JS 를 실행하지 않아 라우트 `meta` 를 못 본다 — 미리보기가 필요한 라우트는 `scripts/social-shells.mjs` 의 `PAGES` 에 추가하고(title·description 은 라우트 `meta()` 와 같은 문구), `vercel.json` rewrites 에 `/<route>` → `/<route>/index.html` 을 catch-all 앞에 둔다(없으면 빌드가 멈춘다). 그 라우트만 `curl` 에 `og:` 태그가 보인다.
 - 라우트 컴포넌트는 브라우저에서만 렌더된다(빌드 때 프리렌더되는 것은 `root.tsx` 셸뿐) — 라우트 안에서는 첫 렌더에 `window`·`matchMedia` 를 바로 읽어도 되고, 하이드레이션 불일치를 피하려는 우회(`useEffect` 로 미루기·서버용 폴백 마크업)는 만들지 않는다.
 
 **import 규칙:**

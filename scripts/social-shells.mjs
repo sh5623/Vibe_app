@@ -1,13 +1,15 @@
 // SNS·메신저 크롤러는 JS 를 실행하지 않아 SPA 셸(build/client/index.html)만 읽는다 — 라우트 모듈의 meta() 는 닿지 않는다.
 // 공유 미리보기가 필요한 라우트마다 셸 사본 build/client/<route>/index.html 을 만들고 <head> 에 OG 태그를 넣는다.
-// Vercel 은 rewrites 보다 실제 파일을 먼저 서빙하므로 /<route> 요청이 이 사본을 받고, 그 뒤는 같은 SPA 가 뜬다.
+// Vercel 이 /<route>(끝 슬래시 없음)를 디렉터리의 index.html 로 이어 준다는 보장이 없어, vercel.json rewrites 에
+// /<route> → /<route>/index.html 를 catch-all 앞에 둔다. 이 스크립트가 그 짝이 있는지 확인하고 없으면 빌드를 멈춘다.
 // `pnpm build` 가 react-router build 뒤에 실행한다.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SITE = 'https://seungho-apps.vercel.app'
-const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'build', 'client')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const OUT = path.join(ROOT, 'build', 'client')
 
 // title·description 은 해당 라우트 모듈의 meta() 와 같은 문구로 둔다(app/routes/<route>.tsx).
 const PAGES = [
@@ -46,6 +48,19 @@ function socialTags(page) {
     `<meta name="twitter:image" content="${image}"/>`,
   ]
   return tags.join('')
+}
+
+// vercel.json 에 /<route> → /<route>/index.html rewrite 가 catch-all(/index.html) 보다 앞에 있어야 한다.
+const rewrites = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).rewrites ?? []
+const catchAll = rewrites.findIndex((r) => r.destination === '/index.html')
+for (const page of PAGES) {
+  const at = rewrites.findIndex(
+    (r) => r.source === `/${page.route}` && r.destination === `/${page.route}/index.html`
+  )
+  if (at < 0 || (catchAll >= 0 && at > catchAll))
+    throw new Error(
+      `vercel.json rewrites 에 { "source": "/${page.route}", "destination": "/${page.route}/index.html" } 를 catch-all 앞에 넣는다`
+    )
 }
 
 const shell = readFileSync(path.join(OUT, 'index.html'), 'utf8')
