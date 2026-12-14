@@ -82,20 +82,52 @@ const QUESTIONS: readonly { cls: string; at: string; r: string; q: string; a: Re
 
 const REFS: readonly {
   k: string
-  name: string
+  kind: string
   type: string
   x: number
   y: number
   r: number
   at: string
 }[] = [
-  { k: 'k-sky', name: 'VS Goods', type: 'Roobert 120 / 500', x: 4, y: 16, r: -9, at: '0' },
-  { k: 'k-pink', name: 'Audienceful', type: 'Inter 84 + pixel 118', x: 36, y: 9, r: 6, at: '.08' },
-  { k: 'k-ink', name: 'DFY', type: 'Acumin Wide 32', x: 72, y: 16, r: -5, at: '.16' },
-  { k: 'k-lime', name: 'Butter', type: 'DieGrotesk 108', x: 10, y: 42, r: 7, at: '.24' },
-  { k: 'k-mint', name: 'Jitter', type: 'TWK Lausanne 80 / 800', x: 44, y: 36, r: -7, at: '.32' },
-  { k: 'k-peach', name: 'Rive', type: 'Orbitron 48 / 900', x: 70, y: 44, r: 10, at: '.4' },
-  { k: 'k-violet', name: 'Framer', type: 'GT Walsheim 54 / 500', x: 22, y: 66, r: -4, at: '.48' },
+  { k: 'k-sky', kind: 'Brand shop', type: 'Roobert 120 / 500', x: 4, y: 16, r: -9, at: '0' },
+  {
+    k: 'k-pink',
+    kind: 'Newsletter tool',
+    type: 'Inter 84 + pixel 118',
+    x: 36,
+    y: 9,
+    r: 6,
+    at: '.08',
+  },
+  { k: 'k-ink', kind: 'Studio site', type: 'Acumin Wide 32', x: 72, y: 16, r: -5, at: '.16' },
+  { k: 'k-lime', kind: 'Meeting app', type: 'DieGrotesk 108', x: 10, y: 42, r: 7, at: '.24' },
+  {
+    k: 'k-mint',
+    kind: 'Motion tool',
+    type: 'TWK Lausanne 80 / 800',
+    x: 44,
+    y: 36,
+    r: -7,
+    at: '.32',
+  },
+  {
+    k: 'k-peach',
+    kind: 'Animation tool',
+    type: 'Orbitron 48 / 900',
+    x: 70,
+    y: 44,
+    r: 10,
+    at: '.4',
+  },
+  {
+    k: 'k-violet',
+    kind: 'Site builder',
+    type: 'GT Walsheim 54 / 500',
+    x: 22,
+    y: 66,
+    r: -4,
+    at: '.48',
+  },
 ]
 
 const MEASURES: readonly {
@@ -533,9 +565,9 @@ function Board({ ref, stage }: { ref?: Ref<HTMLDivElement>; stage?: number }) {
             <i>13 sections, filled</i>
           </div>
 
-          {REFS.map((r) => (
+          {REFS.map((r, i) => (
             <div
-              key={r.name}
+              key={r.kind}
               className={`el ref ${r.k}`}
               data-in="2"
               data-at={r.at}
@@ -549,7 +581,11 @@ function Board({ ref, stage }: { ref?: Ref<HTMLDivElement>; stage?: number }) {
                 '--oy': '16cqh',
               })}
             >
-              <b>{r.name}</b>
+              <b>
+                Ref {String(i + 1).padStart(2, '0')}
+                <span className="ref-sep"> · </span>
+                {r.kind}
+              </b>
               <small>{r.type}</small>
             </div>
           ))}

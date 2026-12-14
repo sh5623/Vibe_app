@@ -712,6 +712,10 @@
   --y: 46;
   --w: 28;
 }
+/* Scout 단계에서는 Ref 04 스티커(x:10 y:42)가 BRIEF.md 제목을 덮는다 — 조금 내려 비켜 준다(폰은 아래 760px 블록이 덮어쓴다) */
+.sp .board.ge2 .f-brief {
+  --y: 52;
+}
 .sp .ref {
   width: max-content;
   border-radius: 0.7em;
@@ -1417,6 +1421,11 @@
   .sp .verdict {
     --x: 4;
   }
+  /* 1020px 이하에서는 «Ref 01 · Brand shop» 한 줄이 보드 밖으로 넘친다 — 구분점 자리에서 줄을 바꾼다 */
+  .sp .ref-sep {
+    display: block;
+    font-size: 0;
+  }
 }
 @media (max-width: 760px) {
   .sp .nav .pill {
@@ -1554,8 +1563,38 @@
     --x: 62;
     --y: 80;
   }
+  /* 두 줄이 된 «Ref 0N / 종류» 스티커가 서로 가리거나 화면 밖으로 나가지 않게 폰에서는 두 열로 다시 놓는다 */
   .sp .ref {
-    top: calc(20% + var(--y) * 0.72%);
+    left: calc(var(--xs) * 1%);
+    top: calc(20% + var(--ys) * 0.72%);
+  }
+  .sp .ref.k-sky {
+    --xs: 3;
+    --ys: 4;
+  }
+  .sp .ref.k-pink {
+    --xs: 50;
+    --ys: -14;
+  }
+  .sp .ref.k-ink {
+    --xs: 52;
+    --ys: 6;
+  }
+  .sp .ref.k-lime {
+    --xs: 4;
+    --ys: 24;
+  }
+  .sp .ref.k-mint {
+    --xs: 50;
+    --ys: 26;
+  }
+  .sp .ref.k-peach {
+    --xs: 4;
+    --ys: 44;
+  }
+  .sp .ref.k-violet {
+    --xs: 4;
+    --ys: 64;
   }
   .sp .mp {
     font-size: max(11px, calc(var(--u) * 1.35));

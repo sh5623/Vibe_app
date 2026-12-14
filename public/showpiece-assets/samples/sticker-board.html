@@ -106,6 +106,7 @@ img{max-width:100%;height:auto;display:block}
 .req{--x:12;--y:30;--w:74;--fy:10cqh}
 .q1{--x:42;--y:16;--w:56}.q2{--x:46;--y:40;--w:52}.q3{--x:40;--y:64;--w:56}
 .f-brief{--x:4;--y:46;--w:28}
+.board.ge2 .f-brief{--y:52}
 .win{--x:2;--y:4;--w:96}
 .verdict{--x:56;--y:88}
 .board.ge1 .req{--x:0;--y:0;--w:42}
@@ -187,7 +188,7 @@ img{max-width:100%;height:auto;display:block}
 .foot-row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;font-size:14px}
 .foot-row p{margin:0}
 
-@media (max-width: 1020px){ .why{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width: 1020px){ .why{grid-template-columns:repeat(2,minmax(0,1fr))} .ref .sep{display:block;font-size:0} }
 @media (max-width: 760px){
   .nav .pill{display:none}
   .hero{align-content:end;padding-top:0}
@@ -206,7 +207,9 @@ img{max-width:100%;height:auto;display:block}
   .cap-n{margin-bottom:12px}.cap h2{font-size:46px}.cap p{font-size:16px;margin-top:10px}
   .q1,.q2,.q3{--x:30;--w:68}
   .q1{--y:20}.q2{--y:42}.q3{--y:64}
-  .f-brief{--x:0;--y:62;--w:30}
+  .f-brief{--x:0;--y:62;--w:30}.board.ge2 .f-brief{--x:62;--y:80}
+  .ref.stk-cobalt{--x:3!important;--y:22!important}.ref.stk-pink{--x:50!important;--y:0!important}.ref.stk-char{--x:52!important;--y:17!important}.ref.stk-lemon{--x:4!important;--y:39!important}
+  .ref.stk-mint{--x:50!important;--y:34!important}.ref.stk-tomato{--x:4!important;--y:56!important}.ref.stk-violet{--x:50!important;--y:51!important}
   .mp{font-size:max(11px,calc(var(--u)*1.35))}
   .verdict{--x:2;--y:90}
   .why{grid-template-columns:1fr}
@@ -260,13 +263,13 @@ img{max-width:100%;height:auto;display:block}
       <div class="el card q q3" data-in="1" data-out="2" style="--r:-1deg;--fx:60cqw;--fy:0;--d:540ms;--ox:-50cqw;--oy:0"><p class="qh"><i>3</i>Question 3 of 5</p><p class="qt">Three mood words?</p><span class="chip">Precise · bold · cinematic</span></div>
       <div class="el file f-brief" data-in="1" data-out="3" style="--r:-8deg;--fy:-70cqh;--fr:-30deg;--d:800ms"><b>BRIEF.md</b><i>13 sections, filled</i></div>
 
-      <div class="el ref stk-cobalt" data-in="2" data-out="3" style="--x:4;--y:16;--r:-9deg;--fy:-80cqh;--fr:-40deg;--d:0ms;--oy:70cqh;--or:-30deg"><b>VS Goods</b><small>Roobert 120 / 500</small></div>
-      <div class="el ref stk-pink" data-in="2" data-out="3" style="--x:36;--y:9;--r:6deg;--fy:-80cqh;--fr:35deg;--d:80ms;--oy:70cqh;--or:20deg"><b>Audienceful</b><small>Inter 84 + pixel 118</small></div>
-      <div class="el ref stk-char" data-in="2" data-out="3" style="--x:72;--y:16;--r:-5deg;--fy:-80cqh;--fr:-25deg;--d:160ms;--oy:70cqh;--or:-25deg"><b>DFY</b><small>Acumin Wide 32</small></div>
-      <div class="el ref stk-lemon" data-in="2" data-out="3" style="--x:10;--y:42;--r:7deg;--fy:-80cqh;--fr:40deg;--d:240ms;--oy:70cqh;--or:30deg"><b>Butter</b><small>DieGrotesk 108</small></div>
-      <div class="el ref stk-mint" data-in="2" data-out="3" style="--x:44;--y:36;--r:-7deg;--fy:-80cqh;--fr:-35deg;--d:320ms;--oy:70cqh;--or:-20deg"><b>Jitter</b><small>TWK Lausanne 80 / 800</small></div>
-      <div class="el ref stk-tomato" data-in="2" data-out="3" style="--x:70;--y:44;--r:10deg;--fy:-80cqh;--fr:45deg;--d:400ms;--oy:70cqh;--or:25deg"><b>Rive</b><small>Orbitron 48 / 900</small></div>
-      <div class="el ref stk-violet" data-in="2" data-out="3" style="--x:22;--y:66;--r:-4deg;--fy:-80cqh;--fr:-30deg;--d:480ms;--oy:70cqh;--or:-30deg;background:var(--violet)"><b>Framer</b><small>GT Walsheim 54 / 500</small></div>
+      <div class="el ref stk-cobalt" data-in="2" data-out="3" style="--x:4;--y:16;--r:-9deg;--fy:-80cqh;--fr:-40deg;--d:0ms;--oy:70cqh;--or:-30deg"><b>Ref 01<span class="sep"> · </span>Brand shop</b><small>Roobert 120 / 500</small></div>
+      <div class="el ref stk-pink" data-in="2" data-out="3" style="--x:36;--y:9;--r:6deg;--fy:-80cqh;--fr:35deg;--d:80ms;--oy:70cqh;--or:20deg"><b>Ref 02<span class="sep"> · </span>Newsletter tool</b><small>Inter 84 + pixel 118</small></div>
+      <div class="el ref stk-char" data-in="2" data-out="3" style="--x:72;--y:16;--r:-5deg;--fy:-80cqh;--fr:-25deg;--d:160ms;--oy:70cqh;--or:-25deg"><b>Ref 03<span class="sep"> · </span>Studio site</b><small>Acumin Wide 32</small></div>
+      <div class="el ref stk-lemon" data-in="2" data-out="3" style="--x:10;--y:42;--r:7deg;--fy:-80cqh;--fr:40deg;--d:240ms;--oy:70cqh;--or:30deg"><b>Ref 04<span class="sep"> · </span>Meeting app</b><small>DieGrotesk 108</small></div>
+      <div class="el ref stk-mint" data-in="2" data-out="3" style="--x:44;--y:36;--r:-7deg;--fy:-80cqh;--fr:-35deg;--d:320ms;--oy:70cqh;--or:-20deg"><b>Ref 05<span class="sep"> · </span>Motion tool</b><small>TWK Lausanne 80 / 800</small></div>
+      <div class="el ref stk-tomato" data-in="2" data-out="3" style="--x:70;--y:44;--r:10deg;--fy:-80cqh;--fr:45deg;--d:400ms;--oy:70cqh;--or:25deg"><b>Ref 06<span class="sep"> · </span>Animation tool</b><small>Orbitron 48 / 900</small></div>
+      <div class="el ref stk-violet" data-in="2" data-out="3" style="--x:22;--y:66;--r:-4deg;--fy:-80cqh;--fr:-30deg;--d:480ms;--oy:70cqh;--or:-30deg;background:var(--violet)"><b>Ref 07<span class="sep"> · </span>Site builder</b><small>GT Walsheim 54 / 500</small></div>
       <div class="el file" data-in="2" data-out="3" style="--x:60;--y:68;--w:26;--r:5deg;--fy:-80cqh;--fr:30deg;--d:640ms;--oy:70cqh"><b>REFERENCES.md</b><i>one idea from each</i></div>
       <p class="el note-s" data-in="2" data-out="3" style="--x:0;--y:94;--w:60;--fy:4cqh;--d:700ms">The 7 sites behind this page — captured, measured.</p>
 
