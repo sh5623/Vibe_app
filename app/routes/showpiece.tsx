@@ -18,6 +18,7 @@ export const links: LinksFunction = () => [
   },
 ]
 
+// 공유 미리보기(OG)는 여기가 아니라 scripts/social-shells.mjs 가 셸 사본에 넣는다 — title·description 을 바꾸면 거기도 같이 바꾼다.
 export function meta(_: Route.MetaArgs) {
   return [
     { title: 'showpiece | Claude Code · Codex Skill' },

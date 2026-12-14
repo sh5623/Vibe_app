@@ -53,7 +53,7 @@ pnpm dev
 
 ```bash
 pnpm dev          # 개발 서버 (SPA, localhost:5173)
-pnpm build        # 프로덕션 빌드 (build/client 정적 파일 — 배포는 Vercel 정적 + api/ 함수)
+pnpm build        # 프로덕션 빌드 (build/client 정적 파일 — 배포는 Vercel 정적 + api/ 함수 · 끝에 공유 미리보기용 셸 사본 생성)
 pnpm check        # biome check --write + Tailwind v3 문법 감지
 pnpm typecheck    # react-router typegen && tsc --noEmit
 pnpm test         # vitest run
@@ -98,7 +98,9 @@ app/
 │   └── globals.css          # @import "tailwindcss"
 └── assets/                  # 정적 이미지
 public/
-└── showpiece-assets/        # /showpiece 데모 시안 a·b·c(showpiece 레포 사본)·샘플·그림
+└── showpiece-assets/        # /showpiece 데모 시안 a·b·c(showpiece 레포 사본)·샘플·그림·공유 미리보기(og.png)
+scripts/
+└── social-shells.mjs        # 빌드 뒤 공유 미리보기(OG)용 셸 사본 생성
 ```
 
 ## fe-rail 플러그인
