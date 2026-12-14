@@ -1,0 +1,43 @@
+{
+  "id": "a+c",
+  "name": "Sticker board × Timeline",
+  "mixOf": [
+    "a",
+    "c"
+  ],
+  "userWords": [
+    "A안이 괜찮은데 C안의 부드러운 컬러톤이나 landing 타임라인처럼 표출해서 스크롤시 자연스럽게 화면이 노출되는게 마음에 들어",
+    "잘만들어졌다. 추가로 You Pick 부분에서 시안 B로 선택하고 하단에 B시안이 나오게 하자 애니메이션 동작도 나오게 하단 screen out에도 a,b,c선택해서 볼 수 있게도 했으면 좋겠어."
+  ],
+  "oneLiner": "a의 스티커 보드 이야기를 c의 파스텔 빛과 타임라인 패널 위에서 펼친다. 스크롤하면 단계마다 카드·배지·시안이 보드에 붙고, 아래 검은 타임라인의 재생 헤드가 같이 움직이며, 화면 전체의 파스텔 빛이 단계에 따라 천천히 바뀐다.",
+  "axes": {
+    "layout": "full-bleed board pinned while scrolling: caption bottom-left, collage scene on the right, a black timeline panel along the bottom",
+    "typeVoice": "medium grotesk set huge and tight (Work Sans 500) with fat sticker words (Boldonse) and Space Mono timecodes",
+    "colorAnchor": "warm paper lit by drifting pastel mesh light; pastel stickers; one black timeline panel",
+    "wowType": "scroll-narrative",
+    "density": "dense collage",
+    "motionLevel": "M3"
+  },
+  "wow": "스크롤하면 고정된 보드에 단계마다 물건이 붙는다: 요청 카드 → 질문 카드 3장과 BRIEF.md → 레퍼런스 배지 7장 → 휘어진 벽의 데모 시안 a·b·c → 커서가 b를 누르고 «PICK!», a·c는 떨어짐 → 창 안에서 실제로 돌아가는 b(들어설 때마다 가열 애니메이션 재생) + 스티커 → 768·390 창(실제 b)과 실측 스티커(대비 7.16, 제목 비율 5.12, 탭 2/5 → 이유 필요), 판정 «8 pass · 1 needs a reason». 바닥 검은 타임라인의 재생 헤드가 스크롤을 따라가고 끌어서 이동할 수 있다. 보드 뒤 파스텔 빛이 단계마다 바뀐다. 끝 구간에서 a·b·c 버튼으로 세 시안을 3폭 실제 화면으로 바꿔 본다.",
+  "references": [
+    "VS Goods",
+    "Jitter",
+    "Audienceful",
+    "Butter"
+  ],
+  "borrowed": "a에서(VS Goods · Jitter): 알림 카드와 기울어진 원색 배지가 떠 있는 히어로, 문장 속 단어 하나를 스티커로, 휘어진 카드 벽, 거대한 워드마크 푸터. c에서(Audienceful · Butter): 파스텔 메시 빛 위에 뜬 UI 카드, 클립과 재생 헤드가 있는 검은 편집기 타임라인.",
+  "invented": "스티커가 곧 에이전트의 진행 보고이고, 같은 진행이 바닥 타임라인에서 사람(YOU)과 에이전트(AGENT) 트랙으로 나뉘어 보인다 — 에이전트 트랙에는 사람이 고를 때까지 «waiting» 빈 클립이 있다. 샘플 구간은 이 페이지가 되기 전의 실제 시안들(시안 a·c)과 Codex가 같은 주제로 구현까지 끝낸 페이지을 보여 준다.",
+  "fonts": {
+    "display": "Boldonse (스티커 글자 · 단계 번호 · 푸터 워드마크 — 짧은 단어만)",
+    "body": "Work Sans 400–650 (큰 제목 500, 자간 −0.05em)",
+    "label": "Space Mono (타임라인 · 라벨)"
+  },
+  "colors": {
+    "base": "oklch(0.975 0.006 85)",
+    "support": "oklch(0.22 0.01 270)",
+    "accent": "oklch(0.8 0.11 235) · oklch(0.78 0.12 295) · oklch(0.85 0.1 50) · oklch(0.82 0.12 352) · oklch(0.9 0.16 125) · oklch(0.87 0.11 168)"
+  },
+  "commonPatterns": [
+    "purple-blue-gradient"
+  ]
+}

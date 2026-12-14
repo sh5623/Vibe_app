@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>showpiece — Three directions. Your pick.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300..800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: oklch(0.14 0.005 270);
+  --ab: oklch(0.2 0.006 270);
+  --ab-2: oklch(0.25 0.007 270);
+  --line: oklch(0.33 0.008 270);
+  --fg: oklch(0.96 0.003 270);
+  --mute: oklch(0.72 0.01 270);
+  --lime: oklch(0.9 0.2 128);
+  --you: oklch(0.66 0.19 255);
+  --warn: oklch(0.8 0.15 70);
+  --spec: conic-gradient(from var(--ang), oklch(0.72 0.2 25), oklch(0.86 0.17 85), oklch(0.9 0.2 130), oklch(0.82 0.14 200), oklch(0.66 0.19 255), oklch(0.7 0.2 315), oklch(0.72 0.2 25));
+  --disp: "Unbounded", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--you);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:99px;font:600 15px/1 var(--sans);text-decoration:none;border:0;cursor:pointer;transition:transform .2s var(--ease), background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-w{background:var(--fg);color:var(--bg)}
+.btn-o{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn-lg{min-height:56px;padding:0 26px;font-size:16px}
+.btn svg{width:18px;height:18px}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto;height:60px;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;background:oklch(0.14 0.005 270/.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font:600 16px/1 var(--disp);letter-spacing:-.02em;text-decoration:none;display:flex;gap:10px;align-items:center}
+.logo i{width:18px;height:18px;border-radius:5px;background:var(--spec);animation:spin 5s linear infinite}
+.file{font:400 13px/1 var(--mono);color:var(--mute)}
+.bar .btn{justify-self:end;min-height:40px}
+
+/* hero */
+.hero{position:relative;min-height:100svh;padding:120px clamp(20px,5vw,72px) 72px;display:grid;align-content:center;justify-items:center;text-align:center;overflow:hidden}
+.abc{position:absolute;inset:auto 0 -6vw;display:flex;justify-content:center;gap:2vw;font:800 38vw/0.8 var(--disp);color:oklch(0.19 0.006 270);pointer-events:none;user-select:none}
+.abc span{display:inline-block;translate:calc(var(--mx,0)*var(--k)*1px) calc(var(--sy,0)*var(--k)*1px);transition:translate .6s var(--ease)}
+.kick{position:relative;font:400 13px/1 var(--mono);color:var(--mute);margin:0 0 26px;letter-spacing:.02em}
+.hero h1{position:relative;font:500 clamp(40px,6.6vw,108px)/1 var(--disp);letter-spacing:-.04em;margin:0}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.ring{position:relative;margin:44px auto 0;width:min(720px,100%);border-radius:22px;padding:2px;background:var(--spec);animation:spin 4s linear infinite;text-align:left}
+.ring::before{content:"";position:absolute;inset:-12px;border-radius:30px;background:inherit;filter:blur(26px);opacity:.4;z-index:-1}
+.ring-in{display:flex;align-items:center;gap:14px;background:var(--ab);border-radius:20px;padding:18px 18px 18px 20px}
+.ring-in .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--you);display:grid;place-items:center;font:600 11px/1 var(--sans)}
+.ring-in p{flex:1;margin:0;font-size:clamp(16px,1.6vw,20px);line-height:1.35}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--fg);vertical-align:-.15em;margin-left:2px;animation:blink 1s steps(1) infinite}
+.ring-in kbd{font:600 13px/1 var(--mono);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--mute)}
+@keyframes spin{to{--ang:360deg}}
+@keyframes blink{50%{opacity:0}}
+.ctas{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.scrollhint{position:relative;margin-top:36px;font:400 12px/1 var(--mono);color:var(--mute)}
+
+/* canvas */
+.story{position:relative;height:860svh}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(oklch(0.4 0.01 270/.35) 1px, transparent 1.4px) 0 0/28px 28px, var(--bg)}
+.view{position:absolute;inset:0;overflow:hidden}
+.world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}
+.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.links path{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:10 12}
+.links path.done{stroke:var(--lime);stroke-dasharray:none}
+.ab{position:absolute;background:var(--ab);border-radius:22px;color:var(--fg);font-family:var(--sans);text-align:left}
+.lab{position:absolute;left:0;bottom:100%;margin:0 0 16px;font:400 24px/1 var(--mono);color:var(--mute);white-space:nowrap}
+.lab b{color:var(--fg);font-weight:600}
+.ab-p{background:transparent}
+.ab-p .ring{margin:0;width:100%;height:100%}
+.ab-p .ring-in{height:100%;padding:28px 30px;gap:22px}
+.ab-p .ring-in .av{width:56px;height:56px;font-size:16px}
+.ab-p .ring-in p{font-size:34px}
+.ab-p .ring-in kbd{font-size:20px;padding:12px 14px}
+.inner{position:absolute;inset:0;padding:40px;display:flex;flex-direction:column;gap:30px}
+.qq p{margin:0 0 16px;font:500 34px/1.15 var(--disp);letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.ch{font:500 24px/1 var(--sans);padding:14px 20px;border-radius:99px;border:2px solid var(--line);color:var(--mute);transition:background .4s, color .4s, border-color .4s;transition-delay:var(--d,0ms)}
+.ch em{font:600 17px/1 var(--mono);font-style:normal;margin-left:10px;opacity:.75}
+.on-1 .ch.y,.on-2 .ch.y,.past .ch.y{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+.foot-note{margin-top:auto;font:400 22px/1 var(--mono);color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tile{background:var(--ab-2);border-radius:16px;padding:20px 20px 18px;opacity:.2;scale:.92;transition:opacity .5s, scale .6s var(--ease);transition-delay:var(--d,0ms)}
+.on-2 .tile,.past .tile{opacity:1;scale:1}
+.tile b{display:block;font:500 28px/1.1 var(--disp);letter-spacing:-.02em}
+.tile i{display:block;font:400 19px/1.2 var(--mono);font-style:normal;color:var(--mute);margin-top:8px}
+.sw{display:flex;height:16px;border-radius:5px;overflow:hidden;margin-top:14px}
+.sw span{flex:1}
+.con{padding:0;border:0;cursor:pointer;background:var(--ab) url(../../assets/concept-board.png) no-repeat;background-size:319.3% auto;outline:6px solid transparent;outline-offset:10px;transition:outline-color .3s, opacity .5s, filter .5s, scale .5s var(--ease)}
+#ab-da{background-position:2.5% 68.9%}#ab-db{background-position:49.9% 68.9%}#ab-dc{background-position:97.4% 68.9%}
+.con .h{position:absolute;width:22px;height:22px;background:var(--fg);border:4px solid var(--you);opacity:0;transition:opacity .3s}
+.con .h1{left:-21px;top:-21px}.con .h2{right:-21px;top:-21px}.con .h3{left:-21px;bottom:-21px}.con .h4{right:-21px;bottom:-21px}
+.con .sel{position:absolute;left:-10px;top:calc(100% + 22px);font:600 22px/1 var(--sans);background:var(--you);color:var(--fg);padding:10px 14px;border-radius:10px;opacity:0;transition:opacity .3s}
+.picking .con{opacity:.42;filter:grayscale(.9)}
+.picking .con.picked{opacity:1;filter:none;outline-color:var(--you)}
+.picking .con.picked .h,.picking .con.picked .sel{opacity:1}
+.con:hover{scale:1.02}
+.axes{position:absolute;font:500 26px/1 var(--mono);color:var(--lime);white-space:nowrap}
+.cur{position:absolute;display:flex;align-items:flex-start;gap:6px;pointer-events:none;transition:left .9s var(--ease), top .9s var(--ease), opacity .3s;opacity:0;z-index:5}
+.cur svg{width:44px;height:44px}
+.cur span{margin-top:34px;font:600 22px/1 var(--sans);padding:9px 13px;border-radius:10px}
+.cur.agent span{background:var(--lime);color:var(--bg)}
+.cur.you span{background:var(--you);color:var(--fg)}
+.on-1 #agent1,.on-2 #agent2{opacity:1}
+#agent1{left:62%;top:20%}.on-1 #agent1{animation:roam1 4.5s var(--ease) infinite alternate}
+#agent2{left:20%;top:30%}.on-2 #agent2{animation:roam2 5s var(--ease) infinite alternate}
+@keyframes roam1{0%{left:62%;top:14%}50%{left:44%;top:46%}100%{left:30%;top:76%}}
+@keyframes roam2{0%{left:30%;top:20%}50%{left:76%;top:40%}100%{left:40%;top:78%}}
+.bwrap{position:absolute;inset:40px;display:flex;gap:36px;align-items:flex-start}
+.bwin{flex:1.7;background:var(--fg);border-radius:16px;overflow:hidden}
+.bbar{display:flex;gap:8px;align-items:center;padding:12px 16px;background:oklch(0.9 0.004 270)}
+.bbar i{width:12px;height:12px;border-radius:50%;background:oklch(0.75 0.01 270)}
+.bbar span{margin-left:10px;font:400 18px/1 var(--mono);color:oklch(0.35 0.01 270)}
+.bshot{background:url(../../assets/review-captures.png) no-repeat}
+.shot-a{background-image:url(../../assets/review-captures.png);background-size:203.1% auto;background-position:6.6% 41.4%;aspect-ratio:1418/886}
+.shot-b,.shot-c{background-image:url(../../assets/concept-board.png);background-size:319.3% auto;aspect-ratio:451/675;max-height:600px;margin:0 auto}
+.shot-b{background-position:49.9% 68.9%}.shot-c{background-position:97.4% 68.9%}
+.diff{flex:1;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.diff li{font:400 24px/1.3 var(--mono);color:var(--lime);opacity:0;translate:0 14px;transition:opacity .4s, translate .5s var(--ease);transition-delay:var(--d,0ms)}
+.diff li::before{content:"+ ";color:var(--mute)}
+.on-5 .diff li,.past .diff li{opacity:1;translate:0 0}
+.cwrap{position:absolute;inset:40px;display:flex;flex-direction:column;gap:30px}
+.frames{display:flex;gap:24px;align-items:flex-start}
+.fr{background:var(--fg);border-radius:12px;overflow:hidden;position:relative}
+.fr .shot-a{aspect-ratio:auto;height:100%}
+.fr small{position:absolute;left:10px;bottom:10px;font:600 16px/1 var(--mono);background:var(--bg);color:var(--fg);padding:6px 8px;border-radius:6px}
+.f1440{width:56%;aspect-ratio:1418/886}.f768{width:20%;aspect-ratio:756/886}.f390{width:11%;aspect-ratio:384/886}
+.f768 .shot-a{background-size:381% auto;background-position:74.3% 41.4%}.f390 .shot-a{background-size:750% auto;background-position:96.1% 41.4%}
+.fr .shot-b,.fr .shot-c{height:100%;aspect-ratio:auto;max-height:none}
+.f-con{width:26%;aspect-ratio:451/675}
+.cnote{align-self:center;font:400 22px/1.4 var(--mono);color:var(--mute);max-width:16ch}
+.meas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px}
+.meas li{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-top:2px solid var(--line);padding-top:12px;font:500 24px/1.2 var(--sans);opacity:0;transition:opacity .4s;transition-delay:var(--d,0ms)}
+.on-6 .meas li,.past .meas li{opacity:1}
+.meas b{font:600 26px/1 var(--mono)}
+.meas .pass b{color:var(--lime)}.meas .reason b{color:var(--warn)}
+.meas li small{display:block;font:400 17px/1.2 var(--mono);color:var(--mute);margin-top:6px}
+.verdict{margin:0;font:600 40px/1 var(--disp);letter-spacing:-.03em}
+.world.m .bwrap{flex-direction:column}
+.world.m .bwin{flex:none;width:100%}
+.world.m .frames{gap:16px}
+.world.m .f1440{width:58%}.world.m .f768{width:21%}.world.m .f390{width:12%}
+.world.m .meas{grid-template-columns:1fr}
+.world.m .verdict{font-size:44px}
+
+/* side panel */
+.side{position:absolute;left:0;top:60px;bottom:0;width:300px;z-index:10;background:oklch(0.16 0.006 270/.92);border-right:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column}
+.side-h{font:600 12px/1 var(--mono);color:var(--mute);margin:0 0 12px;text-transform:uppercase;letter-spacing:.08em}
+.layers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.layers button{width:100%;display:flex;gap:10px;align-items:center;min-height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:500 14px/1 var(--sans);cursor:pointer;text-align:left}
+.layers button:hover{background:var(--ab)}
+.layers button i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;flex:none}
+.layers button[aria-current="step"]{background:var(--ab-2);color:var(--fg)}
+.layers button[aria-current="step"] i{border:0;background:var(--spec);animation:spin 3s linear infinite}
+.cap{margin-top:auto}
+.cap-n{font:800 88px/0.9 var(--disp);letter-spacing:-.05em;margin:0;color:transparent;-webkit-text-stroke:1.5px var(--fg)}
+.cap-t{font:500 34px/1.05 var(--disp);letter-spacing:-.03em;margin:12px 0 0}
+.cap-l{font-size:16px;line-height:1.45;color:var(--mute);margin:10px 0 0}
+.toast{position:absolute;right:18px;bottom:18px;z-index:10;display:flex;gap:12px;align-items:center;background:var(--ab);border:1px solid var(--line);border-radius:14px;padding:12px 16px 12px 12px;max-width:340px}
+.toast i{width:34px;height:34px;border-radius:9px;background:var(--spec);animation:spin 3s linear infinite;flex:none}
+.toast b{display:block;font:600 13px/1.2 var(--sans)}
+.toast span{display:block;font:400 13px/1.3 var(--mono);color:var(--mute)}
+.pick-hint{position:absolute;left:50%;top:76px;translate:-50% 0;z-index:9;font:600 14px/1 var(--sans);background:var(--you);padding:10px 14px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none}
+.st-4 .pick-hint{opacity:1}
+
+/* after */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.facts div{padding:clamp(40px,7vh,80px) clamp(20px,3vw,40px);border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font:500 clamp(48px,6vw,96px)/1 var(--disp);letter-spacing:-.05em}
+.facts span{display:block;margin-top:14px;font:400 15px/1.4 var(--mono);color:var(--mute)}
+.install{padding:clamp(80px,12vh,140px) clamp(20px,5vw,72px);border-top:1px solid var(--line)}
+.install h2{font:500 clamp(40px,5vw,80px)/1 var(--disp);letter-spacing:-.04em;margin:0 0 28px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:500 14px/1 var(--sans);min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.code{display:flex;gap:12px;align-items:flex-start;background:var(--ab);border:1px solid var(--line);border-radius:16px;padding:18px 18px 18px 22px;max-width:860px}
+.code pre{flex:1;margin:0;font:400 15px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all;padding-top:8px}
+.btn[data-state="copied"]{background:var(--lime);color:var(--bg)}
+.btn[data-state="failed"]{background:var(--warn);color:var(--bg)}
+#copyStatus{min-height:1.5em;font-size:15px;margin:12px 0 0;color:var(--mute)}
+.mini-link{background:none;border:0;padding:0;min-height:44px;font:400 13px var(--mono);text-decoration:underline;color:var(--mute);cursor:pointer}
+.foot{background:var(--fg);color:var(--bg);padding:60px clamp(20px,5vw,72px) 28px;overflow:hidden}
+.word{font:800 clamp(52px,13.4vw,230px)/0.9 var(--disp);letter-spacing:-.06em;margin:0 0 40px;white-space:nowrap}
+.foot-row{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;font:400 14px/1.4 var(--mono)}
+.foot-row p{margin:0}
+.foot .btn{background:var(--bg);color:var(--fg)}
+
+@media (max-width: 899px){
+  .file{display:none}
+  .bar{grid-template-columns:1fr auto}
+  .side{top:auto;bottom:0;left:0;right:0;width:auto;height:36svh;border-right:0;border-top:1px solid var(--line);padding:18px 20px}
+  .side-h,.layers{display:none}
+  .cap{margin-top:0}
+  .cap-n{font-size:54px}
+  .cap-t{font-size:28px;margin-top:8px}
+  .cap-l{font-size:15px}
+  .toast{display:none}
+  .pick-hint{top:70px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts div:nth-child(2){border-right:0}
+  .facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+.static .story{height:auto}
+.static .stage{position:relative;height:auto;overflow:visible;padding:80px 16px}
+.static .side,.static .toast,.static .pick-hint,.static .links{display:none}
+.static .view{position:relative;overflow:visible}
+.static .world{position:relative;width:auto;height:auto;transform:none!important;display:flex;flex-direction:column;align-items:center;gap:90px}
+.static .ab{position:relative!important;left:auto!important;top:auto!important;max-width:100%}
+.static .cur,.static .axes{display:none}
+.static .tile,.static .diff li,.static .meas li{opacity:1;scale:1;translate:0 0}
+.static .ch.y{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#top"><i></i>showpiece</a>
+  <span class="file">conelark-landing.canvas</span>
+  <a class="btn btn-w" href="https://github.com/sh5623/showpiece">GitHub</a>
+</header>
+<main id="top">
+<section class="hero">
+  <div class="abc" aria-hidden="true"><span style="--k:-.6">a</span><span style="--k:.3">b</span><span style="--k:1">c</span></div>
+  <p class="kick">A design skill for AI coding agents</p>
+  <h1>Three directions.<br><em>Your</em> pick.</h1>
+  <div class="ring"><div class="ring-in"><span class="av">You</span><p id="typed">Make a landing page for Conelark, our kiln sensor.</p><kbd>↵</kbd></div></div>
+  <div class="ctas"><a class="btn btn-w btn-lg" href="https://github.com/sh5623/showpiece">View on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-o btn-lg" href="#install">Install</a></div>
+  <p class="scrollhint">Scroll to run it ↓</p>
+</section>
+
+<section class="story" id="story" aria-label="One prompt on one canvas, from questions to a checked screen">
+  <div class="stage" id="stage">
+    <div class="view"><div class="world" id="world">
+      <svg class="links" id="links" width="1" height="1" aria-hidden="true"></svg>
+      <div class="ab ab-p" id="ab-p"><p class="lab"><b>00</b> Prompt</p><div class="ring"><div class="ring-in"><span class="av">You</span><p>Make a landing page for Conelark, our kiln sensor.<i class="caret"></i></p><kbd>↵</kbd></div></div></div>
+      <div class="ab" id="ab-ask"><p class="lab"><b>01</b> Ask · BRIEF.md</p><div class="inner">
+        <div class="qq"><p>Who is it for?</p><div class="chips"><span class="ch y" style="--d:0ms">Potters, at home<em>recommended</em></span><span class="ch">Studios</span><span class="ch">Schools</span></div></div>
+        <div class="qq"><p>Never look like?</p><div class="chips"><span class="ch y" style="--d:500ms">Beige pottery pages</span><span class="ch y" style="--d:700ms">Hands in clay</span><span class="ch">Trading charts</span></div></div>
+        <div class="qq"><p>Three mood words?</p><div class="chips"><span class="ch y" style="--d:1100ms">Precise</span><span class="ch y" style="--d:1250ms">Bold</span><span class="ch y" style="--d:1400ms">Cinematic</span></div></div>
+        <p class="foot-note">BRIEF.md — 13 sections, filled</p>
+      </div><div class="cur agent" id="agent1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l16 9-7 1.6L9 20z" fill="oklch(0.9 0.2 128)" stroke="#111" stroke-width="1.2"/></svg><span>showpiece</span></div></div>
+      <div class="ab" id="ab-scout"><p class="lab"><b>02</b> Scout · REFERENCES.md</p><div class="inner"><div class="tiles">
+        <div class="tile" style="--d:0ms"><b>VS Goods</b><i>Roobert 120 / 500</i><div class="sw"><span style="background:#dad1c3"></span><span style="background:#2b2d2c"></span><span style="background:#4b68f0"></span><span style="background:#ef5a3d"></span><span style="background:#86eeb0"></span></div></div>
+        <div class="tile" style="--d:120ms"><b>Audienceful</b><i>Inter 84 + pixel 118</i><div class="sw"><span style="background:#ffffff"></span><span style="background:#777169"></span><span style="background:#f6c9b4"></span><span style="background:#e9b8e0"></span><span style="background:#2f6bff"></span></div></div>
+        <div class="tile" style="--d:240ms"><b>DFY</b><i>Acumin Wide 32</i><div class="sw"><span style="background:#111111"></span><span style="background:#ffffff"></span><span style="background:#7b3ff2"></span><span style="background:#f2551c"></span><span style="background:#d8f20f"></span></div></div>
+        <div class="tile" style="--d:360ms"><b>Butter</b><i>DieGrotesk 108</i><div class="sw"><span style="background:#f4f4f4"></span><span style="background:#141414"></span><span style="background:#bfbfbf"></span><span style="background:#3ccf4e"></span></div></div>
+        <div class="tile" style="--d:480ms"><b>Jitter</b><i>TWK Lausanne 80 / 800</i><div class="sw"><span style="background:#ffffff"></span><span style="background:#19171c"></span><span style="background:#29b6f6"></span><span style="background:#a78bfa"></span><span style="background:#f5f53d"></span></div></div>
+        <div class="tile" style="--d:600ms"><b>Rive</b><i>Orbitron 48 / 900</i><div class="sw"><span style="background:#000000"></span><span style="background:#ffffff"></span><span style="background:#ff4d3d"></span><span style="background:#ffd23d"></span></div></div>
+        <div class="tile" style="--d:720ms"><b>Framer</b><i>GT Walsheim 54 / 500</i><div class="sw"><span style="background:#000000"></span><span style="background:#ffffff"></span><span style="background:#0099ff"></span></div></div>
+      </div><p class="foot-note">Captured at 1440 · 768 · 390, measured</p></div><div class="cur agent" id="agent2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l16 9-7 1.6L9 20z" fill="oklch(0.9 0.2 128)" stroke="#111" stroke-width="1.2"/></svg><span>showpiece</span></div></div>
+      <button class="ab con" id="ab-da" data-pick="a" type="button" aria-pressed="true" aria-label="Pick concept a, Chart recorder"><p class="lab"><b>03</b> a · Chart recorder</p><span class="h h1"></span><span class="h h2"></span><span class="h h3"></span><span class="h h4"></span><span class="sel">Selected</span></button>
+      <button class="ab con" id="ab-db" data-pick="b" type="button" aria-pressed="false" aria-label="Pick concept b, Cone pack"><p class="lab">b · Cone pack</p><span class="h h1"></span><span class="h h2"></span><span class="h h3"></span><span class="h h4"></span><span class="sel">Selected</span></button>
+      <button class="ab con" id="ab-dc" data-pick="c" type="button" aria-pressed="false" aria-label="Pick concept c, Long night"><p class="lab">c · Long night</p><span class="h h1"></span><span class="h h2"></span><span class="h h3"></span><span class="h h4"></span><span class="sel">Selected</span></button>
+      <p class="axes" id="axes">6 / 6 axes apart</p>
+      <div class="cur you" id="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l16 9-7 1.6L9 20z" fill="oklch(0.66 0.19 255)" stroke="#fff" stroke-width="1.2"/></svg><span>you</span></div>
+      <div class="ab" id="ab-build"><p class="lab"><b>05</b> Build · <span id="buildName">a · Chart recorder</span></p><div class="bwrap"><div class="bwin"><div class="bbar"><i></i><i></i><i></i><span>conelark.app</span></div><div class="bshot shot-a" id="bshot" role="img" aria-label="The built page"></div></div><ol class="diff" id="diff"></ol></div></div>
+      <div class="ab" id="ab-check"><p class="lab"><b>06</b> Check · real browser</p><div class="cwrap"><div class="frames" id="frames"></div><ul class="meas" id="meas"></ul><p class="verdict" id="verdict"></p></div></div>
+    </div></div>
+    <aside class="side" aria-label="Stages">
+      <p class="side-h">Layers</p>
+      <ol class="layers" id="layers"></ol>
+      <div class="cap" aria-live="polite"><p class="cap-n" id="capN">00</p><h2 class="cap-t" id="capT">Prompt</h2><p class="cap-l" id="capL"></p></div>
+    </aside>
+    <p class="pick-hint">Click a concept to pick it</p>
+    <div class="toast" aria-hidden="true"><i></i><div><b>showpiece</b><span id="toast">waiting for a prompt</span></div></div>
+  </div>
+</section>
+
+<section class="facts" aria-label="In numbers">
+  <div><b>5</b><span>questions, at most</span></div>
+  <div><b>6–8</b><span>real sites, measured</span></div>
+  <div><b>4/6</b><span>axes apart, at least</span></div>
+  <div><b>3</b><span>widths, checked in a browser</span></div>
+</section>
+
+<section class="install" id="install" aria-labelledby="installH">
+  <h2 id="installH">Install</h2>
+  <div class="tabs" role="tablist" aria-label="Where to install" id="tabs"></div>
+  <div class="code"><pre id="cmd"></pre><button class="btn btn-w" id="copy" type="button" data-state="idle">Copy</button></div>
+  <p id="copyStatus" role="status" aria-live="polite"></p>
+  <button class="mini-link" type="button" id="failPreview">Concept preview: show the failed-copy state</button>
+</section>
+</main>
+<footer class="foot">
+  <p class="word">showpiece</p>
+  <div class="foot-row"><p>Screens only — no servers, databases or sign-in. MIT.</p><p>This page was made with showpiece.</p><a class="btn" href="https://github.com/sh5623/showpiece">View on GitHub</a></div>
+</footer>
+
+<script>
+const STAGES = [
+  { n: '00', t: 'Prompt', l: 'One line in. Most agents start coding here.', toast: 'waiting for a prompt', layer: 'Prompt' },
+  { n: '01', t: 'Ask', l: 'Five questions at most, each with a recommended answer.', toast: 'asking — 3 of 5 answered', layer: 'Ask' },
+  { n: '02', t: 'Scout', l: 'Real sites, captured at three widths and measured.', toast: 'scouting — 7 sites measured', layer: 'Scout' },
+  { n: '03', t: 'Draw three', l: 'Three directions, at least four of six axes apart.', toast: 'drawing — 3 directions', layer: 'Draw a · b · c' },
+  { n: '04', t: 'Your pick', l: 'Nothing is built until you choose. Try it: click one.', toast: 'waiting for your pick', layer: 'Pick' },
+  { n: '05', t: 'Build', l: 'Only the pick gets built.', toast: 'building your pick', layer: 'Build' },
+  { n: '06', t: 'Check', l: 'Measured in a real browser. Unrun checks never pass.', toast: 'checking at 3 widths', layer: 'Check' },
+  { n: '07', t: 'One canvas', l: 'From one prompt to a checked screen.', toast: 'done', layer: 'Overview' },
+];
+const PICKS = {
+  a: { name: 'a · Chart recorder', diff: ['Martian Mono headline', 'Live firing curve', 'Peak · Stall · Cooled tabs', 'Waitlist: empty · invalid · sent'],
+       meas: [['Body contrast', '6.58', 'pass'], ['Heading ratio', '3.96', 'reason'], ['Motion', '150 ms', 'pass'], ['Taps under 44 px', '4 of 7', 'reason'], ['Overflow at 390', '0', 'pass'], ['Line height', '1.02', 'pass']], verdict: '7 pass · 2 need a reason' },
+  b: { name: 'b · Cone pack', diff: ['Anton headline', 'Cone 5 · 6 · 7 strip', 'Drag the heat', 'Waitlist: empty · invalid · sent'],
+       meas: [['Body contrast', '7.16', 'pass'], ['Heading ratio', '5.12', 'pass'], ['Motion', '150 ms', 'pass'], ['Taps under 44 px', '2 of 5', 'reason'], ['Overflow at 390', '0', 'pass'], ['Line height', '0.92', 'pass']], verdict: '8 pass · 1 needs a reason' },
+  c: { name: 'c · Long night', diff: ['Gloock headline', 'Scroll fires the kiln', '21° → 1,222° → 54°', 'Waitlist: empty · invalid · sent'],
+       meas: [['Body contrast', '15.8', 'pass'], ['Heading ratio', '3.33', 'reason'], ['Motion', '150 ms', 'pass'], ['Taps under 44 px', '2 of 4', 'reason'], ['Overflow at 390', '0', 'pass'], ['Line height', '1.02', 'pass']], verdict: '7 pass · 2 need a reason' },
+};
+const LAY = {
+  d: { p: [0, 380, 760, 240], ask: [960, 110, 700, 780], scout: [1860, 110, 860, 780], da: [2920, 170, 400, 600], db: [3360, 170, 400, 600], dc: [3800, 170, 400, 600], build: [4440, 60, 1240, 880], check: [5880, 60, 1500, 880] },
+  m: { p: [0, 420, 700, 320], ask: [900, 100, 700, 1060], scout: [1800, 100, 700, 1060], da: [2700, 330, 400, 600], db: [3140, 330, 400, 600], dc: [3580, 330, 400, 600], build: [4200, 100, 760, 1120], check: [5160, 100, 760, 1340] },
+};
+const KEYS = [['p'], ['ask'], ['scout'], ['da', 'db', 'dc'], ['da', 'db', 'dc'], ['build'], ['check'], ['p', 'ask', 'scout', 'da', 'db', 'dc', 'build', 'check']];
+const ORDER = ['p', 'ask', 'scout', 'da', 'db', 'dc', 'build', 'check'];
+const $ = (s) => document.querySelector(s);
+const world = $('#world'), stage = $('#stage'), story = $('#story');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L, mobile, K = [], pick = 'a', st = -1;
+
+function layout() {
+  mobile = innerWidth < 900;
+  L = LAY[mobile ? 'm' : 'd'];
+  world.classList.toggle('m', mobile);
+  for (const id of ORDER) { const [x, y, w, h] = L[id]; Object.assign($('#ab-' + id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
+  const [ax, ay, aw, ah] = L.db; Object.assign($('#axes').style, { left: L.da[0] + 'px', top: (ay + ah + 70) + 'px' });
+  const links = [['p', 'ask'], ['ask', 'scout'], ['scout', 'da'], ['dc', 'build'], ['build', 'check']];
+  $('#links').innerHTML = links.map(([a, b], i) => { const A = L[a], B = L[b]; const x1 = A[0] + A[2], y1 = A[1] + A[3] / 2, x2 = B[0], y2 = B[1] + B[3] / 2, mx = (x1 + x2) / 2; return '<path data-i="' + i + '" d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>'; }).join('');
+  K = KEYS.map(fitKey);
+  placeYou();
+}
+function area() {
+  if (mobile) return { x: 0, y: 60, w: innerWidth, h: innerHeight * 0.64 - 60 };
+  return { x: 300, y: 60, w: innerWidth - 300, h: innerHeight - 60 };
+}
+function fitKey(ids) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  ids.forEach((id) => { const [x, y, w, h] = L[id]; x0 = Math.min(x0, x); y0 = Math.min(y0, y - 70); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h + (id[0] === 'd' ? 150 : 20)); });
+  const a = area(), m = mobile ? 18 : 70;
+  const s = Math.min((a.w - 2 * m) / (x1 - x0), (a.h - 2 * m) / (y1 - y0), 1.1);
+  return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function cam(c) {
+  const a = area();
+  world.style.transform = 'translate(' + (a.x + a.w / 2 - c.cx * c.s).toFixed(1) + 'px,' + (a.y + a.h / 2 - c.cy * c.s).toFixed(1) + 'px) scale(' + c.s.toFixed(4) + ')';
+}
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+function setStage(n) {
+  if (n === st) return; st = n;
+  for (let i = 0; i <= 7; i++) stage.classList.toggle('st-' + i, i === n);
+  stage.classList.toggle('picking', n >= 4 && n <= 7);
+  ORDER.forEach((id) => { const el = $('#ab-' + id); const k = KEYS[n].includes(id) && n < 7; el.classList.toggle('on-' + n, k); for (let i = 0; i <= 7; i++) if (i !== n) el.classList.remove('on-' + i); el.classList.toggle('past', !k && KEYS.findIndex((ks) => ks.includes(id)) < n); });
+  const s = STAGES[n];
+  $('#capN').textContent = s.n; $('#capT').textContent = s.t; $('#capL').textContent = s.l;
+  $('#toast').textContent = n === 7 ? 'done — ' + PICKS[pick].verdict : s.toast;
+  document.querySelectorAll('#layers button').forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+  document.querySelectorAll('#links path').forEach((p) => p.classList.toggle('done', +p.dataset.i < Math.min(n, 3) || (n >= 5 && +p.dataset.i === 3) || (n >= 6 && +p.dataset.i === 4)));
+  $('#you').style.opacity = n >= 4 && n <= 6 ? 1 : 0;
+}
+function onScroll() {
+  const r = story.getBoundingClientRect();
+  const total = story.offsetHeight - innerHeight;
+  const p = Math.min(1, Math.max(0, -r.top / total));
+  const f = p * 7, seg = Math.min(6, Math.floor(f)), t = Math.min(1, f - seg);
+  const tt = ease(Math.min(1, Math.max(0, (t - 0.55) / 0.45)));
+  const A = K[seg], B = K[seg + 1];
+  const dip = 1 - 0.35 * Math.sin(Math.PI * tt) * (A.cx !== B.cx ? 1 : 0);
+  cam({ s: Math.exp(Math.log(A.s) + (Math.log(B.s) - Math.log(A.s)) * tt) * dip, cx: A.cx + (B.cx - A.cx) * tt, cy: A.cy + (B.cy - A.cy) * tt });
+  setStage(f >= 7 ? 7 : t < 0.78 ? seg : seg + 1);
+  const hy = Math.min(1, scrollY / innerHeight);
+  document.documentElement.style.setProperty('--sy', (hy * 120).toFixed(1));
+}
+function placeYou() {
+  const [x, y, w, h] = L['d' + pick];
+  Object.assign($('#you').style, { left: (x + w * 0.62) + 'px', top: (y + h * 0.45) + 'px' });
+}
+function render() {
+  const P = PICKS[pick];
+  document.querySelectorAll('.con').forEach((b) => { const on = b.dataset.pick === pick; b.classList.toggle('picked', on); b.setAttribute('aria-pressed', String(on)); });
+  $('#buildName').textContent = P.name;
+  $('#bshot').className = 'bshot shot-' + pick;
+  $('#diff').innerHTML = P.diff.map((d, i) => '<li style="--d:' + (i * 180) + 'ms">' + d + '</li>').join('');
+  $('#frames').innerHTML = pick === 'a'
+    ? '<div class="fr f1440"><div class="shot-a"></div><small>1440</small></div><div class="fr f768"><div class="shot-a"></div><small>768</small></div><div class="fr f390"><div class="shot-a"></div><small>390</small></div>'
+    : '<div class="fr f-con"><div class="shot-' + pick + '"></div><small>1440</small></div><p class="cnote">Concept ' + pick + ' measured. The demo built a, so its 768 and 390 shots are a’s.</p>';
+  $('#meas').innerHTML = P.meas.map(([k, v, r], i) => '<li class="' + r + '" style="--d:' + (i * 120) + 'ms"><span>' + k + '<small>' + (r === 'pass' ? 'pass' : 'needs a reason') + '</small></span><b>' + v + '</b></li>').join('');
+  $('#verdict').textContent = P.verdict;
+  if (L) placeYou();
+  if (st === 7) $('#toast').textContent = 'done — ' + P.verdict;
+}
+document.querySelectorAll('.con').forEach((b) => b.addEventListener('click', () => { pick = b.dataset.pick; render(); }));
+$('#layers').innerHTML = STAGES.map((s, i) => '<li><button type="button" data-k="' + i + '"><i></i>' + s.layer + '</button></li>').join('');
+document.querySelectorAll('#layers button').forEach((b) => b.addEventListener('click', () => {
+  const k = +b.dataset.k; const total = story.offsetHeight - innerHeight;
+  scrollTo({ top: story.offsetTop + total * Math.min(1, (k + 0.25) / 7), behavior: reduce ? 'auto' : 'smooth' });
+}));
+render();
+if (reduce) {
+  document.body.classList.add('static');
+  mobile = innerWidth < 900; L = LAY[mobile ? 'm' : 'd']; world.classList.toggle('m', mobile);
+  for (const id of ORDER) { const [, , w, h] = L[id]; const el = $('#ab-' + id); const sc = Math.min(1, (innerWidth - 32) / w); Object.assign(el.style, { width: w + 'px', height: h + 'px', zoom: sc }); el.classList.add('past'); }
+  $('#you').style.display = 'none';
+} else {
+  layout(); onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { layout(); onScroll(); });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') document.documentElement.style.setProperty('--mx', ((e.clientX / innerWidth - 0.5) * 60).toFixed(1)); });
+}
+const INSTALL = [
+  { label: 'Claude Code plugin', cmd: '/plugin marketplace add sh5623/showpiece\n/plugin install showpiece@showpiece' },
+  { label: 'Claude Code · skills', cmd: 'npx skills add sh5623/showpiece -a claude-code' },
+  { label: 'Codex', cmd: 'npx skills add sh5623/showpiece -a codex' },
+];
+(function mountInstall() {
+  const tabs = $('#tabs'), pre = $('#cmd'), btn = $('#copy'), stt = $('#copyStatus');
+  let tm;
+  const reset = () => { btn.textContent = 'Copy'; btn.dataset.state = 'idle'; stt.textContent = ''; };
+  INSTALL.forEach((it, k) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = it.label; b.setAttribute('aria-selected', String(k === 0));
+    b.addEventListener('click', () => { tabs.querySelectorAll('button').forEach((x, j) => x.setAttribute('aria-selected', String(j === k))); pre.textContent = it.cmd; clearTimeout(tm); reset(); });
+    tabs.appendChild(b);
+  });
+  pre.textContent = INSTALL[0].cmd;
+  btn.addEventListener('click', async () => {
+    clearTimeout(tm);
+    try {
+      if (document.documentElement.dataset.forceFail) throw new Error('preview');
+      await navigator.clipboard.writeText(pre.textContent);
+      btn.textContent = 'Copied'; btn.dataset.state = 'copied'; stt.textContent = 'Copied to your clipboard.';
+      tm = setTimeout(reset, 2000);
+    } catch {
+      btn.textContent = 'Copy failed'; btn.dataset.state = 'failed';
+      const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      stt.textContent = 'Couldn’t copy. The command is selected — press ⌘C or Ctrl+C.';
+      tm = setTimeout(reset, 5000);
+    }
+  });
+  $('#failPreview').addEventListener('click', () => { document.documentElement.dataset.forceFail = '1'; btn.click(); });
+})();
+</script>
+</body>
+</html>

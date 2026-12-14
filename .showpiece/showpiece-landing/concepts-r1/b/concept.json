@@ -1,0 +1,32 @@
+{
+  "id": "b",
+  "name": "세 줄의 활자",
+  "oneLiner": "검정 바탕의 활자 포스터. «고르기 전에는 짓지 않는다»를 크게 세우고 01~06 큰 숫자를 따라 내려가다, Conelark 세 시안을 각자의 서체로 짠 세 줄 중 하나를 고르면 아래가 그 활자로 다시 짜인다.",
+  "axes": {
+    "layout": "full-bleed stacked bands with giant numerals, type poster",
+    "typeVoice": "high-contrast didone numerals (Bodoni Moda) with heavy myeongjo headlines (Nanum Myeongjo 800)",
+    "colorAnchor": "black canvas, white type, one cobalt",
+    "wowType": "type-led",
+    "density": "airy",
+    "motionLevel": "M1"
+  },
+  "wow": "03에서 세 시안이 화면 폭 띠 세 줄로 놓이고, 줄마다 그 시안의 실제 서체(Martian Mono · Anton · Gloock)로 대표 문장이 짜여 있다. 한 줄을 누르면(방향키로도) 그 띠만 코발트로 차고, 04 선택의 말 · 05 구현 제목 · 06 실측값이 고른 시안의 활자와 숫자로 다시 짜인다.",
+  "references": [
+    "Klim Type Foundry",
+    "Dege & Skinner",
+    "King & Allen"
+  ],
+  "borrowed": "Klim: 서체 목록을 화면 폭 띠로 쌓고 고른 하나만 원색으로 칠하는 방식. Dege & Skinner: 공정을 큰 세리프 숫자와 단계 이름으로 세우는 구성. King & Allen: 원단 견본에서 고르는 단계 — 레퍼런스를 견본 띠로.",
+  "invented": "활자가 곧 시안이다 — 세 띠는 장식 표본이 아니라 실제 시안의 목소리이고, 고른 줄의 활자가 아래 구현 단계의 제목으로 옮겨 앉는다. 고르는 행위가 페이지의 타이포그래피를 바꾼다.",
+  "fonts": {
+    "display": "Nanum Myeongjo 800 (한글 제목) · Bodoni Moda 400 (숫자·영문)",
+    "body": "Pretendard Variable",
+    "label": "시안 표본에만 Martian Mono · Anton · Gloock (text= 서브셋, 실제 시안의 서체라서 예외)"
+  },
+  "colors": {
+    "base": "oklch(0.13 0 0)",
+    "support": "oklch(0.96 0 0)",
+    "accent": "oklch(0.52 0.23 263)"
+  },
+  "commonPatterns": []
+}

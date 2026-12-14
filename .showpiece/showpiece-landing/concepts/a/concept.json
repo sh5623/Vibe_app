@@ -1,0 +1,30 @@
+{
+  "id": "a",
+  "name": "Sticker board",
+  "oneLiner": "모래색 보드 위로 에이전트의 진행 상황이 알림 카드와 원색 스티커로 던져져 붙는다. 질문 → 레퍼런스 배지 → 휘어진 벽의 시안 세 장 → «PICK!» 스티커 → 완성 화면 → 실측 스티커.",
+  "axes": {
+    "layout": "full-bleed sand board pinned while scrolling: stage caption bottom-left, collage scene on the right",
+    "typeVoice": "medium grotesk set huge and tight (Work Sans 500) with fat sticker words (Boldonse)",
+    "colorAnchor": "warm sand and charcoal, colour from sticker primaries (cobalt, tomato, mint, pink, lemon)",
+    "wowType": "scroll-narrative",
+    "density": "dense collage",
+    "motionLevel": "M3"
+  },
+  "wow": "스크롤하면 고정된 모래색 보드에 단계마다 카드가 던져진다: 요청 카드 → 오른쪽에서 밀려오는 질문 알림 3장과 떨어지는 BRIEF.md → 위에서 기울어 떨어지는 레퍼런스 배지 7장 → 휘어진 3D 벽에 선 시안 a·b·c → 커서가 a를 누르고 «PICK!» 스티커가 철썩 붙으며 b·c는 떨어진다 → a가 펴지며 브라우저 창이 된다 → 768·390 창과 실측 스티커(대비 6.58 ✓, 제목 비율 3.96 → 이유 필요 …), 판정 «7 pass · 2 need a reason». 마우스를 움직이면 보드가 살짝 기운다. 모션 줄이기에서는 일곱 장면을 정지 화면으로 차례로 쌓는다.",
+  "references": [
+    "VS Goods",
+    "Jitter"
+  ],
+  "borrowed": "VS Goods: 반투명 알림 카드와 기울어진 원색 배지가 떠 있는 히어로, 문장 속 단어 하나를 스티커로 만드는 방식, 휘어진 카드 벽, 거대한 워드마크 푸터, 모래색 + 숯색 바탕. Jitter: 인용문 속 단어를 움직이는 스티커 글자로 바꾸는 장난기, 원색을 카드 한 장에 통째로 칠하는 색 쓰기.",
+  "invented": "스티커가 곧 에이전트의 진행 보고다 — 질문 · 레퍼런스 · 시안 · 고르기 · 실측값이 모두 보드에 «붙는» 물건이 되고, 사람의 선택은 «PICK!» 스티커 한 장으로 표시된다. 검수 결과도 실제 measure.mjs 수치를 스티커로 붙인다.",
+  "fonts": {
+    "display": "Boldonse (스티커 글자 · 단계 번호 · 푸터 워드마크 — 짧은 단어만)",
+    "body": "Work Sans 400–600 (큰 제목은 500, 자간 −0.05em)"
+  },
+  "colors": {
+    "base": "oklch(0.87 0.022 80)",
+    "support": "oklch(0.27 0.006 160)",
+    "accent": "oklch(0.56 0.2 262) · oklch(0.68 0.19 35) · oklch(0.86 0.14 158) · oklch(0.84 0.1 352) · oklch(0.92 0.16 108)"
+  },
+  "commonPatterns": []
+}

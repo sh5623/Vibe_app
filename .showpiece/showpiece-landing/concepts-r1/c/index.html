@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>showpiece — 시안 C · 고르기 전 잠금</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--bg:oklch(0.955 0.004 250);--panel:oklch(0.995 0.001 250);--ink:oklch(0.18 0.01 260);--mute:oklch(0.47 0.01 260);--hair:oklch(0.86 0.006 260);--ok:oklch(0.55 0.15 150);--okbg:oklch(0.95 0.04 150);
+  --sans:"IBM Plex Sans KR",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+.col{max-width:760px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.word{font:600 18px/1 var(--mono);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:6px;font:500 15px/1 var(--sans);text-decoration:none;background:var(--ink);color:var(--panel);transition:background-color .15s ease}
+.btn:hover{background:oklch(0.32 0.01 260)} .btn svg{width:17px;height:17px}
+.hero{padding:64px 0 28px}
+.hero h1{font:700 clamp(40px,6.4vw,76px)/1.08 var(--sans);letter-spacing:-0.035em;margin:0 0 20px}
+.hero p{font-size:18px;color:var(--mute);margin:0 0 26px;max-width:34em} .hero p b{color:var(--ink);font-weight:500}
+.first{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.install{margin-top:22px;border:1px solid var(--hair);background:var(--panel);border-radius:8px}
+.install [role=tablist]{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid var(--hair)}
+.install [role=tab]{appearance:none;border:0;background:none;font:500 14px/1 var(--sans);color:var(--mute);min-height:40px;padding:0 12px;border-radius:5px;cursor:pointer}
+.install [role=tab][aria-selected=true]{background:var(--bg);color:var(--ink)}
+.ibody{padding:12px 14px} .inote{font-size:13px;color:var(--mute);margin:0 0 6px}
+.irow{display:flex;gap:8px;align-items:flex-start}
+.irow pre{flex:1;margin:0;font:400 14px/1.7 var(--mono);white-space:pre-wrap;word-break:break-all;padding:6px 0}
+.irow button{min-height:44px;min-width:84px;border:1px solid var(--hair);background:var(--panel);border-radius:6px;font:500 14px/1 var(--sans);cursor:pointer}
+.irow button[data-state=done]{background:var(--okbg);border-color:var(--ok);color:oklch(0.35 0.1 150)}
+.irow button[data-state=fail]{border-color:var(--ink);background:var(--ink);color:var(--panel)}
+.istatus{font-size:13px;color:var(--mute);min-height:1.5em;margin:6px 0 0}
+/* session */
+.session{margin:48px 0 0;background:var(--panel);border:1px solid var(--hair);border-radius:10px;overflow:hidden}
+.shead{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hair);font:400 13px/1.4 var(--mono);color:var(--mute)}
+.msg{padding:18px 20px;border-bottom:1px solid var(--hair)}
+.msg:last-child{border-bottom:0}
+.who{font:500 12px/1 var(--mono);color:var(--mute);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.stage{font:500 12px/1 var(--mono);border:1px solid var(--hair);padding:4px 7px;border-radius:4px;color:var(--ink)}
+.user{background:var(--bg)} .user .txt{font:500 18px/1.55 var(--sans)}
+.tool{font:400 13.5px/1.7 var(--mono);background:oklch(0.975 0.003 250)}
+.tool .cmd{color:var(--mute)} .tool .okl{color:var(--ok);font-weight:600} .tool .miss{font-weight:600}
+.msg p{margin:0 0 10px} .msg p:last-child{margin:0}
+.qs{margin:10px 0 0;padding:0;list-style:none;counter-reset:q}
+.qs li{counter-increment:q;padding:10px 0;border-top:1px dashed var(--hair);display:grid;grid-template-columns:24px 1fr;gap:4px}
+.qs li::before{content:counter(q)'.';font:500 14px/1.7 var(--mono);color:var(--mute)}
+.rec{display:inline-block;margin-top:4px;font-size:14px;background:var(--bg);border:1px solid var(--hair);border-radius:4px;padding:2px 8px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.card{appearance:none;text-align:left;border:1px solid var(--hair);background:var(--panel);border-radius:8px;padding:0;cursor:pointer;position:relative;overflow:visible;font:inherit;color:inherit;transition:border-color .15s ease,box-shadow .15s ease}
+.card .thumb{aspect-ratio:452/600;background:url(../../assets/concept-board.png) no-repeat;background-size:318.6% auto;border-radius:7px 7px 0 0;border-bottom:1px solid var(--hair)}
+.card .cap{padding:10px 12px;font-size:14px;line-height:1.45}
+.card .cap b{display:block;font-weight:700}
+.card .cap span{font:400 12px/1.4 var(--mono);color:var(--mute)}
+.card:hover{border-color:var(--ink)}
+.card[aria-checked=true]{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.you{position:absolute;top:-12px;right:10px;background:var(--ink);color:var(--panel);font:500 12px/1 var(--mono);padding:6px 8px;border-radius:4px;opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .25s ease}
+.card[aria-checked=true] .you{opacity:1;transform:none}
+.lock{padding:22px 20px;background:repeating-linear-gradient(-45deg, var(--bg), var(--bg) 10px, var(--panel) 10px, var(--panel) 20px);border-top:1px solid var(--hair)}
+.lock .box{background:var(--panel);border:1px solid var(--ink);border-radius:8px;padding:16px 18px;max-width:520px}
+.lock .box p{margin:6px 0 0;font-size:15px}
+.after{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s ease}
+.after > div{overflow:hidden}
+.unlocked .after{grid-template-rows:1fr}
+.unlocked .lock{display:none}
+.preview{margin-top:12px;border:1px solid var(--hair);border-radius:8px;aspect-ratio:16/9;background:url(../../assets/concept-board.png) no-repeat;background-size:318.6% auto}
+.preview.built-a{background-image:url(../../assets/review-captures.png);background-size:222% auto;background-position:4% 18%}
+.mt{width:100%;border-collapse:collapse;margin-top:10px;font:400 13px/1.5 var(--mono)}
+.mt td{border-top:1px solid var(--hair);padding:7px 6px 7px 0;vertical-align:top}
+.mt td:last-child{text-align:right;white-space:nowrap}
+.pass{color:var(--ok);font-weight:600} .nr{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.done{padding:72px 0 0}
+.done h2,.sec h2{font:700 clamp(28px,4vw,44px)/1.15 var(--sans);letter-spacing:-0.03em;margin:0 0 14px}
+.done img{width:100%;display:block;border:1px solid var(--hair);border-radius:8px;margin-top:18px;background:#fff}
+.done small{display:block;font:400 12px/1.5 var(--mono);color:var(--mute);margin-top:8px}
+.sec{padding:72px 0 0}
+.attrs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--hair);border-radius:10px;background:var(--panel);overflow:hidden}
+.attrs div{padding:18px 20px;border-bottom:1px solid var(--hair)}
+.attrs div:nth-child(odd){border-right:1px solid var(--hair)}
+.attrs div:nth-last-child(-n+1){border-bottom:0}
+.attrs b{display:block;font-weight:700;margin-bottom:4px} .attrs span{font-size:15px;color:var(--mute)}
+.attrs code{font:500 13px/1 var(--mono)}
+details{border-top:1px solid var(--hair);padding:14px 0} details:last-of-type{border-bottom:1px solid var(--hair)}
+summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::after{content:'+';font:400 20px/1 var(--mono);color:var(--mute)} details[open] summary::after{content:'−'}
+details p,details ul{color:var(--mute);margin:6px 0 0} details ul{padding-left:18px}
+footer{margin-top:72px;border-top:1px solid var(--hair);padding:28px 0 56px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute)}
+.states{font:400 12px/1.5 var(--mono);color:var(--mute);margin-top:8px} .states button{font:inherit;background:none;border:1px solid var(--hair);min-height:30px;cursor:pointer}
+@media (max-width:640px){
+  .cards{grid-template-columns:1fr 1fr 1fr;gap:6px} .card .cap{padding:8px;font-size:12px} .card .cap span{display:none}
+  .attrs{grid-template-columns:1fr} .attrs div:nth-child(odd){border-right:0}
+  .msg{padding:16px 14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="col">
+<header class="top"><a class="word" href="#">showpiece</a><a class="btn" href="https://github.com/sh5623/showpiece"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub 레포 보기</a></header>
+
+<section class="hero">
+  <h1>바로 짜지 않는<br>에이전트</h1>
+  <p>AI 코딩 에이전트용 디자인 스킬입니다. 요청을 받으면 먼저 묻고, 실제 사이트를 레퍼런스로 모으고, 확연히 다른 시안 2~3개를 그려 <b>당신이 고를 때까지 기다립니다.</b> 고른 것만 구현하고, 브라우저로 띄워 잽니다.</p>
+  <div class="first"><a class="btn" href="https://github.com/sh5623/showpiece"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub 레포 보기</a><span style="font:400 13px var(--mono);color:var(--mute)">Claude Code · Codex · MIT</span></div>
+  <div class="install" data-install id="install">
+    <div role="tablist" data-tabs aria-label="설치 방법"></div>
+    <div class="ibody"><p class="inote" data-note></p>
+      <div class="irow"><pre data-cmd></pre><button type="button" data-copy>복사</button></div>
+      <p class="istatus" data-status role="status"></p></div>
+  </div>
+  <p class="states">시안 상태 미리보기: <button type="button" onclick="document.querySelector('[data-install]').dataset.forceFail='1'">복사 실패 상태 켜기</button></p>
+</section>
+
+<section class="session" id="session" aria-label="예시 작업 기록: 요청 하나가 화면이 되기까지">
+  <div class="shead"><span>showpiece · job conelark-landing</span><span>예시 · 가상의 가마 센서</span></div>
+  <div class="msg user"><div class="who">당신</div><div class="txt">가마 센서 Conelark 랜딩 페이지 만들어 줘.</div></div>
+  <div class="msg"><div class="who">에이전트 <span class="stage">brief</span></div>
+    <p>경로: <b>New screen</b> — 정해진 디자인이 없어서요. 프로젝트를 먼저 읽었어요: 정적 HTML, 390 px 폰부터. 찾을 수 없는 결정만 물을게요 (1라운드 / 최대 3, 한 번에 5문항 이하).</p>
+    <ol class="qs">
+      <li><div>분위기를 세 단어로 고르면?<br><span class="rec">추천: Precise, bold, cinematic — 숫자가 생명인 도구라서</span></div></li>
+      <li><div>로고·사진·영상·3D 중 가진 게 있나요?<br><span class="rec">추천: 없으면 이름을 글자로 쓰고 HTML·CSS·SVG로 그림</span></div></li>
+      <li><div>피하고 싶은 모습이 있나요?</div></li>
+    </ol></div>
+  <div class="msg user"><div class="who">당신</div><div class="txt">추천대로. 흙 묻은 손 사진이랑 베이지·갈색 도자기 느낌은 빼 줘.</div></div>
+  <div class="msg tool"><div class="cmd">$ node scripts/gate.mjs scout .showpiece/conelark</div><div class="okl">OK scout</div></div>
+  <div class="msg"><div class="who">에이전트 <span class="stage">scout</span></div>
+    <p>운영 중인 사이트를 실제로 열어 6~8곳을 카드로 남기는 단계예요. 이 데모는 남의 사이트 캡처를 레포에 둘 수 없어서, <b>REFERENCES.md의 No references에 이유를 적고</b> 브리프만으로 시작합니다. 쓸 게 없을 때도 왜 없는지 남깁니다.</p></div>
+  <div class="msg tool"><div class="cmd">$ node scripts/gate.mjs concepts .showpiece/conelark</div><div class="okl">OK concepts</div></div>
+  <div class="msg"><div class="who">에이전트 <span class="stage">concepts</span></div>
+    <p>시안 세 장을 그렸어요. 진짜 내용이 들어 있고, 각자의 한 방이 실제로 작동합니다.</p></div>
+  <div class="msg tool"><div class="cmd">$ node scripts/concepts-check.mjs .showpiece/conelark</div><div>a·b 6/6 · a·c 6/6 · b·c 6/6 축이 다름 (기준 4)</div><div class="okl">→ concepts/index.html</div></div>
+  <div class="msg" id="pickmsg"><div class="who">에이전트 <span class="stage">concepts</span></div>
+    <p>추천은 <b>a</b>예요 — 도예가는 이미 컨트롤러에서 소성 곡선을 읽으니까요. <b>고르는 건 당신입니다.</b> 하나를 눌러 보세요.</p>
+    <div class="cards" role="radiogroup" aria-label="Conelark 시안 고르기">
+      <button class="card" role="radio" aria-checked="false" data-id="a"><span class="you">당신</span><div class="thumb" style="background-position:2.4% 62.5%"></div><div class="cap"><b>a · Chart recorder</b><span>product-demo · M1</span></div></button>
+      <button class="card" role="radio" aria-checked="false" data-id="b"><span class="you">당신</span><div class="thumb" style="background-position:49.9% 62.5%"></div><div class="cap"><b>b · Cone pack</b><span>type-led · M2</span></div></button>
+      <button class="card" role="radio" aria-checked="false" data-id="c"><span class="you">당신</span><div class="thumb" style="background-position:97.5% 62.5%"></div><div class="cap"><b>c · Long night</b><span>scroll-narrative · M3</span></div></button>
+    </div></div>
+  <div class="lock" id="lock"><div class="box"><div style="font:400 13px/1.6 var(--mono)">$ node scripts/gate.mjs build .showpiece/conelark<br><b>MISSING DIRECTION.md#User's choice</b><br><b>GO BACK TO: concepts</b></div>
+    <p>고르기 전에는 구현하지 않습니다. 위 세 장 중 하나를 고르면 이 아래가 열립니다.</p></div></div>
+  <div class="after"><div id="after" inert>
+    <div class="msg user"><div class="who">당신</div><div class="txt" id="said">a로 갈게요.</div></div>
+    <div class="msg tool"><div class="cmd">$ node scripts/gate.mjs build .showpiece/conelark</div><div class="okl">OK build</div></div>
+    <div class="msg"><div class="who">에이전트 <span class="stage">build</span></div>
+      <p id="buildtxt"></p><div class="preview" id="preview" role="img" aria-label="고른 시안의 첫 화면"></div></div>
+    <div class="msg tool"><div class="cmd">$ node scripts/measure.mjs --url localhost:5173 (1440 · 768 · 390)</div>
+      <table class="mt" id="mt"></table><div id="sum" style="margin-top:8px"></div></div>
+    <div class="msg"><div class="who">에이전트 <span class="stage">review</span></div>
+      <p>세 폭 × 모션 줄이기 켬·끔으로 찍었어요. 기준 밖 값은 <b>needs-reason</b> — 고치거나 이유를 적습니다. 화면을 만들지 않은 리뷰어가 캡처만 보고 <b>합격 질문 12개</b>에 답하고, 고치기는 최대 3라운드예요. 결과는 REVIEW.md에.</p>
+      <p style="font:400 12px/1.5 var(--mono);color:var(--mute)">수치: Conelark 시안을 measure.mjs로 실제로 잰 값 (2026-12-14)</p></div>
+  </div></div>
+</section>
+
+<section class="done"><h2>그리고 남는 것</h2><p style="color:var(--mute);margin:0">고른 화면, 그리고 무엇을 통과했고 무엇이 남았는지 적힌 REVIEW.md. 브라우저 없이 한 검수는 «통과»라고 부르지 않습니다.</p>
+  <img src="../../assets/review-captures.png" alt="Conelark 시안 A를 1440 · 768 · 390 px에서 찍어 나란히 붙인 그림"><small>review 단계가 찍는 세 폭 — examples/demo-job 의 시안 A</small></section>
+
+<section class="sec"><h2>무엇이 다른가</h2>
+  <div class="attrs">
+    <div><b>순서를 강제</b><span>다음 단계는 <code>gate.mjs</code>로 시작. 칸이 비면 멈추고 돌아갈 단계를 알려 줌</span></div>
+    <div><b>그려서 고름</b><span>진짜 내용이 든 HTML 시안 두세 장, 6축 중 4개 이상 달라야</span></div>
+    <div><b>더한 것도 검사</b><span>첫 화면에 제품이 일하나, 한 방은 하나인가, 다른 제품에도 통하면 «아니오»</span></div>
+    <div><b>숫자는 실측</b><span>대비 · 제목 비율 · 포인트 색 · 모션 · 터치 영역 · 가로 넘침</span></div>
+    <div style="grid-column:1/-1"><b>흔한 패턴 목록은 마지막에</b><span>그리는 동안엔 주지 않고, 다 그린 뒤 스캔해 보드에 표시. 금지 목록만으로는 «다음으로 흔한 것»으로 옮겨 갈 뿐이라서.</span></div>
+  </div></section>
+
+<section class="sec"><h2>자주 묻는 것</h2>
+  <details><summary>무엇이 필요한가요?</summary><ul><li>Node 20 이상</li><li>셸 명령을 실행하고 파일을 읽고 쓸 수 있는 에이전트</li><li>브라우저 검사용 Playwright + Chromium — 자동으로 설치하지 않고 먼저 묻습니다</li></ul></details>
+  <details><summary>하지 않는 것은?</summary><ul><li>이미지·영상·3D 생성 — 필요하면 ASSET-ORDER.md에 주문서</li><li>Figma 연동</li><li>네이티브 앱 화면</li><li>서버·DB·로그인 — 화면 기능은 샘플 데이터로 작동</li></ul></details>
+  <details><summary>질문 없이 바로 가라고 하면?</summary><p>브리프를 직접 채우고 가정한 부분을 표시합니다. 그래도 시안은 사람이 고릅니다.</p></details>
+</section>
+
+<footer><span>showpiece · MIT License · 이 페이지도 showpiece로 만들었습니다</span><a href="https://github.com/sh5623/showpiece">github.com/sh5623/showpiece</a></footer>
+</div>
+<script>
+
+const INSTALL = [
+  {id:'cc-plugin', label:'Claude Code 플러그인', note:'Claude Code 세션 안에서', cmd:'/plugin marketplace add sh5623/showpiece\n/plugin install showpiece@showpiece'},
+  {id:'cc-skills', label:'Claude Code · skills', note:'프로젝트 폴더에서 (-g 를 붙이면 모든 프로젝트)', cmd:'npx skills add sh5623/showpiece -a claude-code'},
+  {id:'codex', label:'Codex', note:'프로젝트 폴더에서', cmd:'npx skills add sh5623/showpiece -a codex'}
+];
+function mountInstall(root){
+  const tabs = root.querySelector('[data-tabs]'), pre = root.querySelector('[data-cmd]'), note = root.querySelector('[data-note]'), btn = root.querySelector('[data-copy]'), status = root.querySelector('[data-status]');
+  let cur = INSTALL[0];
+  INSTALL.forEach((it,i)=>{ const b=document.createElement('button'); b.type='button'; b.role='tab'; b.textContent=it.label; b.setAttribute('aria-selected', i===0); b.onclick=()=>{ cur=it; tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected', x===b)); render(); }; tabs.appendChild(b); });
+  function render(){ pre.textContent = cur.cmd; note.textContent = cur.note; btn.textContent='복사'; btn.dataset.state='idle'; status.textContent=''; }
+  btn.onclick = async ()=>{
+    try { if (root.dataset.forceFail==='1' || !navigator.clipboard) throw 0; await navigator.clipboard.writeText(cur.cmd); btn.textContent='복사됨'; btn.dataset.state='done'; status.textContent='클립보드에 복사했어요.'; setTimeout(render, 2000); }
+    catch(e){ const r=document.createRange(); r.selectNodeContents(pre); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='복사 안 됨'; btn.dataset.state='fail'; status.textContent='클립보드를 쓸 수 없어 명령을 선택해 두었어요. 직접 복사하세요.'; }
+  };
+  render();
+}
+document.querySelectorAll('[data-install]').forEach(mountInstall);
+
+const C = {
+  a:{name:'Chart recorder', head:'Read the kiln from bed.', font:'"Martian Mono", monospace', weight:500, wow:'곡선을 끌어 아무 시각의 온도와, 스케줄보다 얼마나 늦는지 읽는다. Peak · Stall · Cooled를 바꿔 본다.', type:'Martian Mono 500 + IBM Plex Sans', color:'차트 용지 회색 · 흑연 · 신호 주홍', wowType:'product-demo', motion:'M1', pos:'2.4% 62.5%',
+     meas:[['본문 대비','6.58 : 1','pass'],['제목 ÷ 본문','3.96 배 (기준 4)','needs-reason'],['제목 행간','1.02','pass'],['모션','150 ms','pass'],['터치 영역 (390 px)','7개 중 4개가 44 px 미만','needs-reason'],['가로 넘침 (390 px)','0','pass']], sum:'7 pass · 2 needs-reason'},
+  b:{name:'Cone pack', head:'KNOW WHEN SIX IS DOWN.', font:'Anton, sans-serif', weight:400, wow:'온도를 1,150에서 1,260 °C로 끌면 숫자 5 · 6 · 7이 콘처럼 기울어 주저앉는다. 6이 쓰러지면 보낼 메시지가 뜬다.', type:'Anton + Work Sans', color:'깊은 코발트 바탕 · 비스크색 글자 · 주황', wowType:'type-led', motion:'M2', pos:'49.9% 62.5%',
+     meas:[['본문 대비','7.16 : 1','pass'],['제목 ÷ 본문','5.12 배','pass'],['제목 행간','0.92','pass'],['모션','150 ms','pass'],['터치 영역 (390 px)','5개 중 2개가 44 px 미만','needs-reason'],['가로 넘침 (390 px)','0','pass']], sum:'8 pass · 1 needs-reason'},
+  c:{name:'Long night', head:'A glaze firing takes twenty hours.', font:'Gloock, serif', weight:400, wow:'18:10부터 14:15까지 소성을 스크롤로 — 화면이 그을음 검정에서 체리 · 주황 · 흰빛으로 달아올랐다 식는다.', type:'Gloock + Newsreader', color:'가마 빛: 시각마다 바탕이 그 시각의 가마 색', wowType:'scroll-narrative', motion:'M3', pos:'97.5% 62.5%',
+     meas:[['본문 대비','15.8 : 1','pass'],['제목 ÷ 본문','3.33 배 (기준 4)','needs-reason'],['제목 행간','1.02','pass'],['모션','150 ms','pass'],['터치 영역 (390 px)','4개 중 2개가 44 px 미만','needs-reason'],['가로 넘침 (390 px)','0','pass']], sum:'7 pass · 2 needs-reason'}
+};
+const cards=[...document.querySelectorAll('.card')], session=document.getElementById('session'), after=document.getElementById('after');
+function pick(id){ const c=C[id];
+  cards.forEach(k=>k.setAttribute('aria-checked', k.dataset.id===id));
+  document.getElementById('said').textContent=id+'로 갈게요.';
+  document.getElementById('buildtxt').innerHTML='고른 시안 <b>'+id+' · '+c.name+'</b>을 프로젝트 스택으로 옮겨요. <b>한 방 먼저</b> — '+c.wow+' 그다음 브리프의 상태 전부(Peak · Stall · Cooled, 대기자 폼).';
+  const pv=document.getElementById('preview'); pv.className='preview'+(id==='a'?' built-a':''); if(id!=='a') pv.style.backgroundPosition=c.pos; else pv.style.backgroundPosition='';
+  document.getElementById('mt').innerHTML=c.meas.map(m=>'<tr><td>'+m[0]+'</td><td>'+m[1]+'</td><td class="'+(m[2]==='pass'?'pass':'nr')+'">'+m[2]+'</td></tr>').join('');
+  document.getElementById('sum').textContent=c.sum;
+  session.classList.add('unlocked'); after.inert=false;
+}
+cards.forEach((k,i)=>{ k.onclick=()=>pick(k.dataset.id); k.onkeydown=e=>{ const d={ArrowRight:1,ArrowDown:1,ArrowLeft:2,ArrowUp:2}[e.key]; if(d){ e.preventDefault(); const n=cards[(i+d)%3]; n.focus(); pick(n.dataset.id);} }; });
+</script>
+</body></html>

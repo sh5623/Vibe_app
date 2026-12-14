@@ -59,6 +59,15 @@ export default function Home() {
         onClick={() => void navigate('/e2e-rail')}
       />
       <HomeCard
+        title={
+          <>
+            showpiece<span>Claude Code · Codex Skill</span>
+          </>
+        }
+        buttonText="보러가기"
+        onClick={() => void navigate('/showpiece')}
+      />
+      <HomeCard
         title="이승호 Portfolio"
         buttonText="보러가기"
         onClick={() => void navigate('/dev')}
