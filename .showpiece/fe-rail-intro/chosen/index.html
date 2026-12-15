@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fe-rail — 고른 방향 · C 두 번 누르기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
+img,svg{max-width:100%}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tools{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:999;display:flex;gap:6px;align-items:center;padding:6px 8px 6px 12px;border-radius:999px;background:oklch(0.2 0 0 / .9);color:oklch(0.97 0 0);font:500 12px/1 system-ui,sans-serif;box-shadow:0 6px 24px oklch(0 0 0 / .25);white-space:nowrap}
+.tools button{font:inherit;color:inherit;background:oklch(1 0 0 / .12);border:0;border-radius:999px;padding:8px 10px;cursor:pointer}
+.tools button[aria-pressed="true"]{background:oklch(0.88 0.12 95);color:oklch(0.2 0 0)}
+details.faq summary{cursor:pointer;list-style:none}details.faq summary::-webkit-details-marker{display:none}
+pre.cmd{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+:root{
+  --sky:oklch(0.86 0.075 232);--sky-2:oklch(0.94 0.03 232);--snow:oklch(0.985 0.004 232);--win:oklch(0.995 0.003 230);
+  --ink:oklch(0.22 0.035 255);--ink-2:oklch(0.42 0.03 255);--rule:oklch(0.22 0.035 255 / .14);
+  --tang:oklch(0.72 0.19 48);--tang-ink:oklch(0.52 0.17 45);
+  --p-spec:oklch(0.62 0.13 240);--p-build:oklch(0.86 0.15 95);--p-review:oklch(0.7 0.15 155);--p-pr:oklch(0.3 0.04 255);
+  --disp:'Black Han Sans','Wanted Sans Variable',sans-serif;--sans:'Wanted Sans Variable','Wanted Sans',system-ui,sans-serif;--mono:'Space Mono','Wanted Sans Variable',ui-monospace,monospace;
+}
+body{background:var(--snow);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{position:relative;background:var(--sky);overflow:hidden;padding-bottom:clamp(56px,9vw,150px)}
+.cloud{position:absolute;margin:0;font:400 11px/1 var(--mono);color:oklch(1 0 0 / .9);white-space:pre;pointer-events:none;user-select:none}
+.nav{position:relative;display:flex;align-items:center;gap:18px;padding:18px clamp(20px,4vw,56px);font-size:14px;font-weight:600}
+.nav .home{text-decoration:none;opacity:.75}
+.nav .mark{font:700 18px var(--mono);margin-right:auto}
+.langs{display:inline-flex;background:oklch(1 0 0 / .55);border-radius:999px;padding:3px}
+.langs button{font:600 13px var(--sans);border:0;background:none;padding:5px 11px;border-radius:999px;cursor:pointer;color:var(--ink)}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--win)}
+.nav .gh{text-decoration:none}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);padding:clamp(24px,4vw,56px) clamp(20px,4vw,56px) 0;max-width:1440px;margin:0 auto;align-items:start}
+.kicker{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--ink-2)}
+h1 .nw{white-space:nowrap}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.3rem,4.3vw,4.3rem);line-height:1.04;letter-spacing:-0.01em;margin:0 0 22px;word-break:keep-all}
+.lead{margin:0 0 26px;max-width:32em;color:oklch(0.3 0.035 255)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;padding:13px 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15.5px;background:var(--win);color:var(--ink);transition:transform .15s ease-out}
+.btn.primary{background:var(--ink);color:var(--win)}
+.btn:hover{transform:translateY(-2px)}
+.stage{position:relative;padding-top:6px}
+.strip{display:flex;align-items:center;gap:6px;margin:0 0 14px;flex-wrap:wrap;font:700 12.5px var(--sans)}
+.strip .seg{padding:6px 12px;border-radius:999px;background:oklch(1 0 0 / .5);color:var(--ink-2);transition:background .3s,color .3s}
+.strip .seg.on{color:var(--ink)}
+.strip .seg.done{color:var(--win)}
+.strip .seg[data-p="spec"].on{box-shadow:inset 0 0 0 2px var(--p-spec)}.strip .seg[data-p="spec"].done{background:var(--p-spec)}
+.strip .seg[data-p="build"].on{box-shadow:inset 0 0 0 2px oklch(0.7 0.15 95)}.strip .seg[data-p="build"].done{background:var(--p-build);color:var(--ink)}
+.strip .seg[data-p="review"].on{box-shadow:inset 0 0 0 2px var(--p-review)}.strip .seg[data-p="review"].done{background:var(--p-review);color:var(--ink)}
+.strip .seg[data-p="pr"].on{box-shadow:inset 0 0 0 2px var(--p-pr)}.strip .seg[data-p="pr"].done{background:var(--p-pr)}
+.strip .knot{width:22px;height:22px;border-radius:50%;background:oklch(1 0 0 / .5);display:grid;place-items:center;font-size:11px;color:var(--ink-2)}
+.strip .knot.done{background:var(--tang);color:var(--ink)}
+.counter{margin-left:auto;font:600 13px var(--sans);background:var(--win);padding:6px 12px;border-radius:999px}
+.counter b{font:700 15px var(--mono);color:var(--tang-ink)}
+.win{background:var(--win);border-radius:14px;box-shadow:0 1px 0 oklch(1 0 0) inset,0 24px 48px -30px oklch(0.25 0.05 250 / .55),0 0 0 1px oklch(0.22 0.035 255 / .08)}
+.win .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--rule);font:600 12.5px var(--mono);color:var(--ink-2)}
+.win .bar i{width:10px;height:10px;border-radius:50%;background:oklch(0.22 0.035 255 / .14)}
+.win .bar span{margin-left:8px}
+.term{transform:rotate(-1.2deg);transform-origin:30% 20%}
+.tbody{word-spacing:-0.18em;height:440px;overflow:auto;padding:16px 18px 20px;font:400 13.5px/1.75 var(--mono);scroll-behavior:smooth}
+.ln{white-space:pre-wrap;overflow-wrap:anywhere}
+.ln.cmd{font-weight:700}
+.ln.info{color:var(--ink-2)}
+.ln.ok{color:oklch(0.45 0.13 155)}
+.ln.ask{font-weight:700;margin-top:8px}
+.ln.ans{color:var(--tang-ink);font-weight:700;margin-bottom:8px}
+.ln.in{animation:lnin .26s ease-out}
+@keyframes lnin{from{opacity:0;transform:translateY(4px)}}
+.opts{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.opt{all:unset;box-sizing:border-box;display:block;padding:7px 10px;border-radius:8px;font:400 13px/1.5 var(--mono);cursor:pointer;color:var(--ink-2)}
+.opt b{font-weight:700;color:var(--ink)}
+.opt.go{background:var(--tang);color:var(--ink);box-shadow:0 0 0 0 oklch(0.72 0.19 48 / .5);animation:ping 1.6s ease-out infinite}
+.opt.go b{color:var(--ink)}
+.opt.go:hover{background:oklch(0.77 0.18 52)}
+.opt:not(.go):hover{background:oklch(0.22 0.035 255 / .05)}
+@keyframes ping{0%{box-shadow:0 0 0 0 oklch(0.72 0.19 48 / .55)}70%{box-shadow:0 0 0 10px oklch(0.72 0.19 48 / 0)}100%{box-shadow:0 0 0 0 oklch(0.72 0.19 48 / 0)}}
+.opt-note{font:400 12px var(--sans);color:var(--tang-ink);min-height:1.2em;margin:0 0 4px 10px}
+.caret{display:inline-block;width:8px;height:15px;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.pr{position:absolute;right:-10px;bottom:-118px;width:min(360px,72%);transform:rotate(2.4deg) translateY(16px);opacity:0;visibility:hidden;transition:opacity .36s ease-out,transform .36s ease-out,visibility .36s}
+.pr.show{opacity:1;visibility:visible;transform:rotate(2.4deg)}
+.pr .pb{padding:14px 16px 16px}
+.pr .badge{display:inline-block;font:700 11.5px var(--sans);padding:2px 9px;border-radius:999px;background:oklch(0.22 0.035 255 / .08);margin-bottom:6px}
+.pr .pt{font-weight:800;font-size:17px;line-height:1.3}
+.pr .pt em{font-style:normal;color:var(--ink-2);font-weight:600}
+.pr .pm{font:400 12px/1.6 var(--mono);color:var(--ink-2);margin-top:6px;overflow-wrap:anywhere}
+.pr .pc{margin-top:8px;font-size:13.5px;font-weight:700;color:oklch(0.45 0.13 155)}
+.under{display:flex;gap:16px;align-items:center;margin-top:18px;max-width:62%;font-size:14px;font-weight:600;flex-wrap:wrap}
+.replay{font:700 13px var(--sans);border:0;border-radius:999px;padding:8px 14px;background:oklch(1 0 0 / .6);color:var(--ink);cursor:pointer}
+.twice{margin-top:44px;font-size:15px;font-weight:600;max-width:34em}
+.sec{padding:clamp(64px,8vw,112px) clamp(20px,4vw,56px)}
+.sec>*{max-width:1328px;margin-left:auto;margin-right:auto}
+.crew{background:var(--sky-2);overflow:hidden}
+.sec h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,3.4vw,3.2rem);line-height:1.1;margin:0 0 14px;word-break:keep-all}
+.sec .desc{max-width:44em;color:var(--ink-2);margin:0 0 36px}
+.wins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.wins .win:nth-child(1){transform:rotate(-0.8deg)}.wins .win:nth-child(2){transform:rotate(0.9deg) translateY(14px)}.wins .win:nth-child(3){transform:rotate(0.6deg)}.wins .win:nth-child(4){transform:rotate(-0.7deg) translateY(10px)}
+.wins .bar{color:var(--ink);font-size:13px}
+.wins .bar .ph{font:700 12px var(--sans);padding:3px 10px;border-radius:999px;margin-left:4px}
+.wins [data-p="spec"] .ph{background:var(--p-spec);color:var(--win)}.wins [data-p="build"] .ph{background:var(--p-build)}.wins [data-p="review"] .ph{background:var(--p-review)}.wins [data-p="pr"] .ph{background:var(--p-pr);color:var(--win)}
+.wins .cmdn{margin-left:auto;font-weight:400;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent{display:grid;grid-template-columns:minmax(0,11.5em) auto minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:10px 16px;border-top:1px solid var(--rule);font-size:14px}
+.agent:first-of-type{border-top:0}
+.agent .an{font:700 13px var(--mono);overflow-wrap:anywhere}
+.agent .am{font:700 11px var(--sans);padding:1px 7px;border-radius:999px;background:oklch(0.22 0.035 255 / .07)}
+.agent .ad{color:var(--ink-2)}
+.skill-line{padding:10px 16px 14px;font-size:13.5px;color:var(--ink-2);border-top:1px dashed var(--rule)}
+.hooks-win{margin-top:44px;transform:rotate(-0.4deg)}
+.hooks-win .cols{display:grid;grid-template-columns:1fr 1fr}
+.hooks-win .col{padding:12px 16px 16px}
+.hooks-win .col+.col{border-left:1px solid var(--rule)}
+.hooks-win h3{margin:0 0 8px;font-size:14px;font-weight:800}
+.hooks-win .col:first-child h3{color:oklch(0.5 0.19 28)}
+.hk{display:flex;gap:10px;padding:5px 0;font-size:13.5px}
+.hk .hn{font:700 12.5px var(--mono);flex:none;width:12.5em}
+.hk .hd{color:var(--ink-2)}
+.install .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
+.cmd-box{display:flex;gap:12px;align-items:flex-start;background:var(--win);border-radius:14px;padding:16px 16px 16px 20px;box-shadow:0 0 0 1px var(--rule)}
+.cmd-box pre{flex:1;font:400 14px/1.85 var(--mono);min-width:0}
+.copy{flex:none;font:700 13px var(--sans);color:var(--ink);background:var(--tang);border:0;border-radius:999px;padding:8px 14px;cursor:pointer;min-width:5.5em}
+.copy[data-state="copied"]{background:var(--p-review)}
+.copy[data-state="failed"]{background:var(--ink);color:var(--win)}
+.copy-msg{min-height:1.4em;margin:6px 0 16px;font-size:14px;color:var(--tang-ink);font-weight:600}
+.alt-label{font-weight:700;margin:6px 0 8px}
+.prereq{font-size:14px;color:var(--ink-2)}
+#faq-list{display:flex;flex-direction:column;gap:10px}
+details.faq{background:var(--win);border-radius:14px;box-shadow:0 0 0 1px var(--rule)}
+details.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;font-weight:700}
+details.faq summary i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sky-2);position:relative}
+details.faq summary i::before,details.faq summary i::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:2px;margin:-1px 0 0 -5px;background:var(--ink)}
+details.faq summary i::after{transform:rotate(90deg);transition:transform .2s}
+details.faq[open] summary i::after{transform:rotate(0)}
+details.faq p{margin:0;padding:0 20px 18px;color:var(--ink-2)}
+footer{padding:28px clamp(20px,4vw,56px) 88px;font-size:14px;color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap}
+@media (max-width:960px){
+  .hero-in,.install .grid{grid-template-columns:1fr}
+  .wins{grid-template-columns:1fr}
+  .pr{position:relative;right:auto;bottom:auto;width:auto;margin:-10px 6px 0 24px}
+  .pr:not(.show){display:none}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .nav{gap:12px}.nav .home{display:none}
+  .term{transform:rotate(-0.6deg)}
+  .tbody{height:380px;font-size:12px;padding:12px 12px 16px}
+  .wins .win{transform:none!important}
+  .hooks-win{transform:none}
+  .hooks-win .cols{grid-template-columns:1fr}
+  .hooks-win .col+.col{border-left:0;border-top:1px solid var(--rule)}
+  .agent{grid-template-columns:minmax(0,1fr) auto}
+  .agent .ad{grid-column:1 / -1}
+  .hk{flex-direction:column;gap:0}
+  .cmd-box{flex-direction:column}
+  .cmd-box pre{font-size:12.5px}
+  .counter{margin-left:0}
+}
+
+@media (max-width:960px){.under{max-width:none}.hero{padding-bottom:48px}}
+
+.stop-note{word-spacing:normal;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0 10px;padding:10px 12px;border:1.5px dashed oklch(0.22 0.035 255 / .3);border-radius:10px;font:600 13px/1.5 var(--sans);color:var(--ink)}
+.again{font:700 12.5px var(--sans);border:0;border-radius:999px;padding:6px 12px;background:var(--ink);color:var(--win);cursor:pointer}
+.again:hover{background:oklch(0.32 0.04 255)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div id="clouds" aria-hidden="true"></div>
+  <header class="nav">
+    <a class="home" href="#" data-i="back">← Home</a>
+    <span class="mark">fe-rail</span>
+    <div class="langs" role="group" data-i-aria="langLabel"><button type="button" data-lang="ko" aria-pressed="true">한</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <a class="gh" href="https://github.com/sh5623/fe-rail" data-i="github">GitHub</a>
+  </header>
+  <section class="hero-in">
+    <div>
+      <p class="kicker" data-i="kicker"></p>
+      <h1><span data-i="h1a"></span><br><span class="nw" data-i="h1b"></span></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="ctas"><a class="btn primary" href="#install" data-i="ctaInstall"></a><a class="btn" href="https://github.com/sh5623/fe-rail" data-i="ctaGithub"></a></div>
+      <p class="twice" data-i="twice"></p>
+    </div>
+    <div class="stage" role="group" data-i-aria="stageAria">
+      <div class="strip" id="strip"></div>
+      <div class="win term"><div class="bar"><i></i><i></i><i></i><span data-i="termTitle"></span></div><div class="tbody" id="tbody" aria-live="polite"></div></div>
+      <div class="win pr" id="pr"><div class="bar"><i></i><i></i><i></i><span>github.com · you/your-app · #42</span></div><div class="pb"><span class="badge" data-i="draft"></span><div class="pt"><span data-i="prTitle"></span> <em>#42</em></div><div class="pm" data-i="prMeta"></div><div class="pc" data-i="prChecks"></div></div></div>
+      <div class="under"><span data-i="tryHint"></span><button type="button" class="replay" id="replay" data-i="replay"></button></div>
+    </div>
+  </section>
+</div>
+<main>
+  <section class="sec crew" id="crew">
+    <h2 data-i="crewTitle"></h2>
+    <p class="desc" data-i="crewDesc"></p>
+    <div class="wins" id="wins"></div>
+    <div class="win hooks-win"><div class="bar"><i></i><i></i><i></i><span data-i="hooksTitle"></span></div><div class="cols"><div class="col"><h3 data-i="hookStop"></h3><div id="hk-stop"></div></div><div class="col"><h3 data-i="hookPass"></h3><div id="hk-pass"></div></div></div></div>
+  </section>
+  <section class="sec install" id="install">
+    <div class="grid">
+      <div><h2 data-i="installTitle"></h2><p class="desc" data-i="installDesc"></p></div>
+      <div>
+        <div class="cmd-box"><pre class="cmd" id="cmd-main"></pre><button type="button" class="copy" data-copy="cmd-main"><span data-copy-label>복사</span></button></div>
+        <p class="copy-msg" role="status" aria-live="polite"></p>
+        <p class="alt-label" data-i="installAlt"></p>
+        <div class="cmd-box"><pre class="cmd" id="cmd-alt"></pre><button type="button" class="copy" data-copy="cmd-alt"><span data-copy-label>복사</span></button></div>
+        <p class="copy-msg" role="status" aria-live="polite"></p>
+        <p class="prereq" data-i="prereq"></p>
+      </div>
+    </div>
+  </section>
+  <section class="sec faq-sec">
+    <div class="install"><div class="grid"><h2 data-i="faqTitle"></h2><div id="faq-list"></div></div></div>
+  </section>
+</main>
+<footer><span data-i="footer"></span><a href="https://github.com/sh5623/fe-rail">github.com/sh5623/fe-rail</a></footer>
+
+<div class="tools" role="group" aria-label="시안 도구"><span>시안 도구</span><button type="button" id="tool-rm" aria-pressed="false">모션 줄이기</button><button type="button" id="tool-fail" aria-pressed="false">복사 실패 보기</button></div>
+<script>
+
+var DATA = {"ui":{"ko":{"back":"← Home","github":"GitHub","kicker":"Claude Code 플러그인 · MIT","lead":"프론트엔드 프로젝트 전용 Claude Code 플러그인. 스펙 → 구현 → 리뷰 → PR을 자동으로 이어 갑니다. Next.js App Router · Vite SPA(TanStack Router · React Router 7·8) + TypeScript, Tailwind v3/v4 · shadcn/ui를 지원합니다.","twice":"사람이 개입하는 지점은 \"구현할까요?\"와 \"커밋할까요?\" 두 번입니다. 나머지는 전부 자동으로 진행됩니다.","ctaInstall":"설치 명령 보기","ctaGithub":"GitHub에서 보기","installTitle":"설치","installDesc":"Claude Code 안에서 guardrail 통합 마켓으로 설치합니다. fe-rail · self-improvement · parallel-worktree · e2e-rail을 마켓 하나로 받습니다.","installAlt":"fe-rail만 필요하면","prereq":"필요: Claude Code · Node.js 20 이상 · pnpm / npm / yarn / bun · gh CLI(PR 자동 생성 시) · TypeScript strict","copy":"복사","copied":"복사됨","copyFail":"클립보드를 쓸 수 없어 명령을 선택해 두었어요. ⌘C 또는 Ctrl+C 로 복사하세요.","faqTitle":"자주 묻는 질문","footer":"fe-rail · MIT 라이선스","langLabel":"언어"},"en":{"back":"← Home","github":"GitHub","kicker":"Claude Code plugin · MIT","lead":"A frontend-focused Claude Code plugin that carries spec → build → review → PR on its own, for Next.js App Router · Vite SPA (TanStack Router · React Router 7·8) + TypeScript, with Tailwind v3/v4 and shadcn/ui support.","twice":"You are asked two things, \"Implement?\" and \"Commit?\". Everything else runs unattended.","ctaInstall":"See install command","ctaGithub":"View on GitHub","installTitle":"Install","installDesc":"Install inside Claude Code from the guardrail marketplace, which carries fe-rail, self-improvement, parallel-worktree and e2e-rail together.","installAlt":"Only need fe-rail?","prereq":"Needs: Claude Code · Node.js 20+ · pnpm / npm / yarn / bun · gh CLI (for automatic PRs) · TypeScript strict","copy":"Copy","copied":"Copied","copyFail":"The clipboard is unavailable, so the command is selected. Press ⌘C or Ctrl+C.","faqTitle":"FAQ","footer":"fe-rail · MIT License","langLabel":"Language"}},"skills":[{"sym":"Sp","name":"fe-spec","cmd":"/fe-rail:fe-spec","ko":"기능 요구사항을 구조화된 스펙 문서로 만듭니다. 다음 단계(풀 자동 · 구현만 · 스펙 수정)를 고르고, 풀 자동이면 fe-start로 바로 이어집니다.","en":"Turns requirements into a structured spec. Pick the next step (full auto · build only · revise spec); full auto hands off to fe-start."},{"sym":"Bd","name":"fe-build","cmd":"/fe-rail:fe-build","ko":"프론트엔드 구현. 기본 순서는 타입 → 로직 → 컴포넌트 → 테스트이고, 레포의 기존 순서나 TDD가 있으면 그것을 따릅니다.","en":"Frontend implementation: types → logic → components → tests by default; follows the repo's existing order or TDD."},{"sym":"Rv","name":"fe-review","cmd":"/fe-rail:fe-review","ko":"타입 · 성능 · a11y · 품질 4축 코드 리뷰.","en":"4-axis code review: types · performance · a11y · quality."},{"sym":"St","name":"fe-start","cmd":"/fe-rail:fe-start feature.md","ko":"위 셋을 묶어 PR 생성까지 자동화합니다. 구현 여부와 커밋 여부만 묻습니다.","en":"All-in-one through PR creation. Asks only whether to implement and whether to commit."},{"sym":"Dc","name":"fe-doc-sync","cmd":"/fe-rail:fe-doc-sync","ko":"설치된 프로젝트를 훑어(라우트 · 의존성 · 구조 · ENV) 그 프로젝트의 CLAUDE.md · README.md 수정안을 냅니다.","en":"Scans the consumer project (routes · deps · structure · ENV) and proposes updates to its CLAUDE.md · README.md."}],"agents":[{"sym":"An","name":"fe-analyst","phase":"spec","model":"opus","ko":"요구사항 갭 분석 (6갭 / 7섹션)","en":"Requirements gap analysis (6 gaps / 7 sections)"},{"sym":"Dk","name":"fe-deck-reader","phase":"spec","model":"sonnet","ko":"PPT · 기획서를 정책 · 화면 · 흐름으로 분해","en":"Breaks decks into policies · screens · flows"},{"sym":"Vi","name":"fe-vision","phase":"spec","model":"sonnet","ko":"Figma · 스크린샷 · PDF 화면 분석과 시각 충실도 판정","en":"Figma · screenshot · PDF analysis and visual fidelity checks"},{"sym":"Rs","name":"fe-researcher","phase":"spec","model":"sonnet","ko":"외부 문서 · 라이브러리 조사 (Context7 우선)","en":"External docs · library research (Context7 first)"},{"sym":"Ar","name":"fe-architect","phase":"spec","model":"opus","ko":"Next.js(RSC 경계) / Vite SPA 아키텍처 자문","en":"Next.js (RSC boundaries) / Vite SPA architecture"},{"sym":"Ex","name":"fe-explorer","phase":"build","model":"haiku","ko":"코드베이스 탐색 (3쿼리 이상)","en":"Codebase exploration (3+ queries)"},{"sym":"Ta","name":"fe-test-author","phase":"build","model":"sonnet","ko":"BDD 시나리오 + TDD Red-Green-Refactor · 회귀 모드","en":"BDD scenarios + TDD Red-Green-Refactor · regression mode"},{"sym":"Bf","name":"fe-build-fixer","phase":"build","model":"sonnet","ko":"tsc · 린터 오류를 최소 diff 로 수정","en":"Minimal-diff fixes for tsc and linter errors"},{"sym":"Rw","name":"fe-reviewer","phase":"review","model":"opus","ko":"타입 · 성능 · a11y · 품질 4축 리뷰","en":"4-axis review: type · performance · a11y · quality"},{"sym":"Ay","name":"fe-a11y-auditor","phase":"review","model":"sonnet","ko":"a11y 8축 감사 (색 대비 포함)","en":"8-axis a11y audit (color contrast included)"},{"sym":"Pf","name":"fe-perf-auditor","phase":"review","model":"sonnet","ko":"Next.js / Vite SPA / Tailwind 성능 감사","en":"Next.js / Vite SPA / Tailwind performance audit"},{"sym":"Tr","name":"fe-test-runner","phase":"review","model":"sonnet","ko":"테스트 실행 + 실패 분류","en":"Test execution + failure classification"},{"sym":"Rf","name":"fe-refactor-advisor","phase":"review","model":"opus","ko":"6차원 리팩토링 분석 + Before/After","en":"6-dimension refactoring analysis + Before/After"},{"sym":"Gt","name":"fe-git-operator","phase":"pr","model":"sonnet","ko":"커밋 분리 · 미리 스테이징한 인덱스 보존 · push","en":"Commit splitting · keeps your pre-staged index · push"},{"sym":"Pa","name":"fe-pr-author","phase":"pr","model":"sonnet","ko":"검증 결과로 PR 본문 작성 + PR 생성","en":"PR body from verification results + PR creation"}],"hooks":[{"sym":"Gd","name":"guard","event":"PreToolUse · Bash","act":"block","ko":"git add . · force push · --no-verify · rm -rf / · DROP TABLE · git reset --hard","en":"git add . · force push · --no-verify · rm -rf / · DROP TABLE · git reset --hard"},{"sym":"Wg","name":"write-guard","event":"PreToolUse · Write","act":"block","ko":".env* · 인증서 · 시크릿 파일 생성 · 수정","en":"Creating or editing .env*, certificates and secret files"},{"sym":"Cp","name":"config-protection","event":"PreToolUse · Write","act":"block","ko":"strict:false · @ts-nocheck 같은 린터 · TS 설정 약화","en":"Weakening lint or TS config (strict:false, @ts-nocheck)"},{"sym":"Tk","name":"task-guard","event":"PreToolUse · Agent","act":"block","ko":"서브에이전트 프롬프트의 인젝션 · 위험 명령 위임","en":"Injection or risky commands in sub-agent prompts"},{"sym":"Ts","name":"test-verify-stop","event":"Stop","act":"once","ko":"바꾼 코드를 테스트로 실제 대조한 기록이 없으면 종료를 한 번 막음","en":"Stops the turn once when changed code was never checked against a test"},{"sym":"Rg","name":"read-guard","event":"PreToolUse · Read","act":"warn","ko":"민감 파일 읽기 경고","en":"Warns on sensitive file reads"},{"sym":"Nx","name":"nextjs-guard","event":"PostToolUse","act":"warn","ko":"App Router의 'use client' 경계 확인 안내","en":"'use client' boundary hints in App Router"},{"sym":"Dn","name":"design-nudge","event":"PostToolUse","act":"warn","ko":"무거운 그림자 · 기본 보라 그라디언트 같은 흔한 디자인 신호 경고","en":"Warns on generic design signals (heavy shadows, default purple gradients)"},{"sym":"Qg","name":"quality-gate","event":"Stop","act":"warn","ko":"바뀐 파일에 린터 + 타입체크","en":"Linters + type check on changed files"},{"sym":"Ds","name":"doc-sync-check","event":"Stop","act":"warn","ko":"코드 · 설정이 바뀌면 fe-doc-sync 안내","en":"Suggests fe-doc-sync when code or config changed"},{"sym":"Lf","name":"lint-fix","event":"PostToolUse","act":"auto","ko":"Biome · ESLint · oxlint 자동 수정","en":"Biome · ESLint · oxlint auto-fix"},{"sym":"Si","name":"session-init","event":"SessionStart","act":"note","ko":"새 버전 안내 (하루 1회)","en":"New version notice (once a day)"},{"sym":"Tt","name":"test-verify-turn","event":"UserPromptSubmit","act":"note","ko":"턴 시작 상태 기록 (출력 없음)","en":"Records the turn start state (no output)"}],"acts":{"ko":{"block":"차단","once":"한 번 막음","warn":"경고","auto":"자동 수정","note":"기록"},"en":{"block":"BLOCK","once":"ONCE","warn":"WARN","auto":"FIX","note":"LOG"}},"install":{"main":["/plugin marketplace add sh5623/guardrail","/plugin install fe-rail@guardrail","/reload-plugins"],"alt":["/plugin marketplace add sh5623/fe-rail","/plugin install fe-rail@fe-rail-market"]},"faq":{"ko":[{"q":"fe-rail은 어떤 프로젝트에 쓰나요?","a":"Next.js App Router 또는 Vite SPA(TanStack Router · React Router 7·8) + TypeScript 프로젝트입니다. Tailwind v3/v4 와 shadcn/ui를 지원하고, 모노레포에서는 훅이 파일에서 가장 가까운 package.json부터 Git 루트까지 올라가며 설정과 도구를 찾습니다."},{"q":"기존 프로젝트에 설치해도 되나요?","a":"네, 신규 · 기존 프로젝트 모두 됩니다. 플러그인은 프로젝트 파일을 고치지 않고 Claude Code 환경에 스킬 · 에이전트 · 훅을 더하는 방식으로 동작합니다."},{"q":"feature.md를 직접 써야 하나요?","a":"아니요. /fe-rail:fe-spec이 요구사항을 받아 feature.md를 만들고, «풀 자동» 을 고르면 fe-start로 바로 이어집니다. 직접 써서 /fe-rail:fe-start feature.md로 시작해도 됩니다."},{"q":"훅이 작업을 방해하지 않나요?","a":"정책은 «위험은 차단, 품질은 경고» 입니다. git add . · force push · --no-verify 같은 비가역 명령과 설정 약화만 막고, 린트 · 타입 · 문서는 경고나 자동 수정으로 끝납니다. FE_RAIL_HOOK_PROFILE=minimal이면 차단기 넷만 남습니다."},{"q":"테스트는 어떻게 다루나요?","a":"테스트는 프로젝트의 test 스크립트로 돌립니다. 바꾼 동작을 격리본에서 일부러 깨뜨려 테스트가 정말 실패하는지 재는 회귀 테스트 확인(fe-rail verify-test)은 npm · pnpm + Vitest 4 · 5, npm + Jest 30 조합에서 자동으로 켜집니다."}],"en":[{"q":"What projects is fe-rail for?","a":"Next.js App Router or Vite SPA (TanStack Router · React Router 7·8) projects with TypeScript, with Tailwind v3/v4 and shadcn/ui support. In a monorepo, hooks look for configs and tools from the nearest package.json up to the Git root."},{"q":"Can I install it in an existing project?","a":"Yes, new and existing projects both work. The plugin does not modify project files; it adds skills, agents and hooks to the Claude Code environment."},{"q":"Do I need to write feature.md myself?","a":"No. /fe-rail:fe-spec takes your requirements and writes feature.md, and choosing \"Full auto\" hands off straight to fe-start. You can also write it yourself and start with /fe-rail:fe-start feature.md."},{"q":"Will the hooks get in my way?","a":"The policy is \"block what is risky, warn about quality\". Only irreversible commands such as git add . · force push · --no-verify and weakened configs are blocked; lint, types and docs end as warnings or auto-fixes. FE_RAIL_HOOK_PROFILE=minimal keeps only the four blockers."},{"q":"How are tests handled?","a":"Tests run through your project's test script. The regression-test check (fe-rail verify-test) breaks the changed behavior in an isolated copy to see whether the test really fails, and turns on automatically for npm · pnpm + Vitest 4 · 5 and npm + Jest 30."}]}};
+var L = {"ko":{"h1":"누르는 건 두 번, 나머지는 fe-rail이.","termTitle":"claude — your-app","counter":"승인","replay":"처음부터 다시","tryHint":"터미널 안의 선택지를 직접 눌러 보세요. 주황색을 따라가면 PR까지 갑니다.","prTitle":"feat: 상품 검색 자동완성","prMeta":"feat/product-search-autocomplete → main · 커밋 2개","prChecks":"빌드 통과 · E2E 통과","draft":"Draft","pSpec":"스펙","pBuild":"구현","pReview":"리뷰","pPr":"PR","you":"사람","crewTitle":"구간마다 맡는 에이전트","crewDesc":"스킬 다섯 개가 구간을 나누고, 에이전트 15개가 그 안에서 일합니다. fe-start는 스펙 이후를 한 번에 이어 붙이고, fe-doc-sync는 따로 불러 문서를 맞춥니다.","hooksTitle":"위험은 차단, 품질은 경고","hookStop":"멈춰 세움","hookPass":"알리고 지나감","stageAria":"fe-rail 실행 데모","h1a":"누르는 건 두 번,","h1b":"나머지는 fe-rail이.","stopNote":"fe-rail도 실제로 여기서 멈춥니다. PR까지 보려면 다시 골라 보세요.","again":"다시 고르기"},"en":{"h1":"You press twice. fe-rail does the rest.","termTitle":"claude — your-app","counter":"Approvals","replay":"Start over","tryHint":"Press the choices inside the terminal. Follow the orange one to reach the PR.","prTitle":"feat: product search autocomplete","prMeta":"feat/product-search-autocomplete → main · 2 commits","prChecks":"build passed · E2E passed","draft":"Draft","pSpec":"Spec","pBuild":"Build","pReview":"Review","pPr":"PR","you":"You","crewTitle":"Who takes each leg","crewDesc":"Five skills split the route and 15 agents work inside them. fe-start chains everything after the spec, and fe-doc-sync is called on its own to keep docs in step.","hooksTitle":"Block what is risky, warn about quality","hookStop":"Stops the run","hookPass":"Warns and passes","stageAria":"fe-rail run demo","h1a":"You press twice.","h1b":"fe-rail does the rest.","stopNote":"fe-rail really stops here. Choose again to see the PR.","again":"Choose again"}};
+Object.keys(L).forEach(function(k){ Object.assign(DATA.ui[k], L[k]); });
+var LANG = 'ko';
+function t(k){ var v = DATA.ui[LANG][k]; return v == null ? k : v; }
+function pick(v){ return v && typeof v === 'object' ? v[LANG] : v; }
+function reduced(){ return document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function wait(ms){ return new Promise(function(r){ setTimeout(r, reduced() ? 0 : ms); }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function renderFaq(){ var box = document.getElementById('faq-list'); if(!box) return; box.innerHTML = DATA.faq[LANG].map(function(f){ return '<details class="faq"><summary><span>' + esc(f.q) + '</span><i aria-hidden="true"></i></summary><p>' + esc(f.a) + '</p></details>'; }).join(''); }
+function renderInstall(){ var m = document.getElementById('cmd-main'); if(m) m.textContent = DATA.install.main.join('\n'); var a = document.getElementById('cmd-alt'); if(a) a.textContent = DATA.install.alt.join('\n'); }
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(function(el){ el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-i-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.dataset.iAria)); });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); });
+  document.querySelectorAll('[data-copy-label]').forEach(function(el){ el.textContent = t('copy'); });
+  document.querySelectorAll('.copy-msg').forEach(function(el){ el.textContent = ''; });
+  renderFaq();
+  if (window.onLang) window.onLang();
+}
+function copyCmd(btn){
+  var pre = document.getElementById(btn.dataset.copy);
+  var label = btn.querySelector('[data-copy-label]') || btn;
+  var box = btn.closest('.cmd-box');
+  var msg = box && box.nextElementSibling && box.nextElementSibling.classList.contains('copy-msg') ? box.nextElementSibling : null;
+  function done(ok){
+    btn.dataset.state = ok ? 'copied' : 'failed';
+    label.textContent = ok ? t('copied') : t('copy');
+    if (msg) msg.textContent = ok ? '' : t('copyFail');
+    if (!ok){ var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.dataset.state = ''; label.textContent = t('copy'); }, ok ? 2200 : 6000);
+  }
+  if (window.FAIL_COPY || !navigator.clipboard){ done(false); return; }
+  navigator.clipboard.writeText(pre.textContent).then(function(){ done(true); }, function(){ done(false); });
+}
+document.addEventListener('click', function(e){
+  var lb = e.target.closest('[data-lang]'); if (lb){ LANG = lb.dataset.lang; applyLang(); return; }
+  var cb = e.target.closest('[data-copy]'); if (cb){ copyCmd(cb); return; }
+  var rm = e.target.closest('#tool-rm'); if (rm){ var on = document.documentElement.classList.toggle('rm'); rm.setAttribute('aria-pressed', String(on)); if (window.onReduced) window.onReduced(); return; }
+  var tf = e.target.closest('#tool-fail'); if (tf){ window.FAIL_COPY = !window.FAIL_COPY; tf.setAttribute('aria-pressed', String(window.FAIL_COPY)); return; }
+});
+renderInstall();
+
+var BR = {"1":{"1":{"kind":"stop","ko":["> 구현만","[fe-build] 코드만 작성하고 멈춥니다 (리뷰 · 커밋 · PR 없음)"],"en":["> Build only","[fe-build] Writes the code and stops (no review, commit or PR)"]},"2":{"kind":"reask","ko":["> 스펙 수정","[fe-spec] 고칠 부분을 feature.md에 반영하고 다시 묻습니다"],"en":["> Revise spec","[fe-spec] Applies your edits to feature.md and asks again"]}},"2":{"1":{"kind":"stop","ko":["> 아니요","변경은 커밋하지 않은 채 그대로 둡니다 (빌드 · E2E도 돌지 않음)"],"en":["> No","Changes stay uncommitted (build and E2E do not run)"]}}};
+
+var TX = {"ko":[["cmd","$ claude"],["cmd","> /fe-rail:fe-spec"],["info","[fe-spec] 요구사항 분석 중... (fe-analyst, fe-architect)"],["ok","✔ feature.md 생성 완료: 7개 섹션, 미해결 질문 3건 해소"],["ask","다음 단계?",1],["ans","> 풀 자동"],["info","[fe-start] Phase 2: 타입 → 훅 → 컴포넌트 → 테스트 구현 중"],["ok","✔ 12개 파일 생성, tsc 통과, lint 통과, 테스트 8개 통과"],["ask","커밋하고 PR을 열까요?",2],["ans","> 예"],["ok","✔ origin/main 동기화(상류 커밋 2개) · 빌드 통과 · E2E 통과"],["ok","✔ 커밋 2개 생성"],["ok","✔ feat/product-search-autocomplete 브랜치로 푸시"],["ok","✔ 드래프트 PR: https://github.com/you/your-app/pull/42"]],"en":[["cmd","$ claude"],["cmd","> /fe-rail:fe-spec"],["info","[fe-spec] Analyzing requirements... (fe-analyst, fe-architect)"],["ok","✔ feature.md generated: 7 sections, 3 open questions resolved"],["ask","Next step?",1],["ans","> Full auto"],["info","[fe-start] Phase 2: implementing types → hooks → components → tests"],["ok","✔ 12 files created, tsc clean, lint clean, 8 tests passing"],["ask","Commit and open a PR?",2],["ans","> Yes"],["ok","✔ Synced with origin/main (2 upstream commits) · build passed · E2E passed"],["ok","✔ 2 commits created"],["ok","✔ Pushed to feat/product-search-autocomplete"],["ok","✔ Draft PR: https://github.com/you/your-app/pull/42"]]}, OPTS = {"ko":{"1":[["풀 자동 (추천)","fe-start 파이프라인으로 자동 연결"],["구현만","스펙을 먼저 확인할게요"],["스펙 수정",""]],"2":[["예","base 동기화 → 빌드 · E2E 1회 → type별 분리 커밋 → 드래프트 PR"],["아니요","변경을 커밋하지 않고 둡니다"]]},"en":{"1":[["Full auto (recommended)","hand off to fe-start automatically"],["Build only","I'll review the spec first"],["Revise spec",""]],"2":[["Yes","sync with the base, run build + E2E once, commit by type and open a draft PR"],["No","leave changes uncommitted"]]}};
+var NL = String.fromCharCode(10);
+var PH = [['spec', 'pSpec'], ['build', 'pBuild'], ['review', 'pReview'], ['pr', 'pPr']];
+var state = { pressed: 0, phase: 0 };
+var body = document.getElementById('tbody'), pr = document.getElementById('pr');
+function renderStrip(){
+  var html = '';
+  PH.forEach(function(p, i){
+    var cls = i < state.phase ? 'done' : (i === state.phase ? 'on' : '');
+    html += '<span class="seg ' + cls + '" data-p="' + p[0] + '">' + esc(t(p[1])) + '</span>';
+    if (i === 0) html += '<span class="knot' + (state.pressed >= 1 ? ' done' : '') + '" aria-label="' + esc(t('you')) + ' 1">1</span>';
+    if (i === 2) html += '<span class="knot' + (state.pressed >= 2 ? ' done' : '') + '" aria-label="' + esc(t('you')) + ' 2">2</span>';
+  });
+  html += '<span class="counter">' + esc(t('counter')) + ' <b>' + state.pressed + '</b> / 2</span>';
+  document.getElementById('strip').innerHTML = html;
+}
+function line(kind, text, anim){ var d = document.createElement('div'); d.className = 'ln ' + kind + (anim ? ' in' : ''); d.textContent = text; body.appendChild(d); body.scrollTop = body.scrollHeight; return d; }
+var token = 0;
+async function play(from, to, my){
+  for (var i = from; i < to; i++){
+    if (my !== token) return false;
+    var l = TX[LANG][i];
+    line(l[0], l[1], !reduced());
+    await wait(l[0] === 'cmd' ? 480 : 360);
+  }
+  return my === token;
+}
+function ask(idx, group, my){
+  return new Promise(function(res){
+    var q = TX[LANG][idx][1];
+    function options(){
+      if (my !== token) return;
+      line('ask', q, !reduced());
+      var box = document.createElement('div'); box.className = 'opts'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', q);
+      OPTS[LANG][group].forEach(function(o, k){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'opt' + (k === 0 ? ' go' : '');
+        b.innerHTML = (k === 0 ? '❯ ' : '  ') + '<b>' + esc(o[0]) + '</b>' + (o[1] ? ': ' + esc(o[1]) : '');
+        b.addEventListener('click', function(){ if (my !== token) return; box.remove(); if (k === 0) res(); else branch(BR[group][k]); });
+        box.appendChild(b);
+      });
+      body.appendChild(box); body.scrollTop = body.scrollHeight;
+    }
+    async function branch(br){
+      var made = [line('ans', br[LANG][0], !reduced())];
+      await wait(360); if (my !== token) return;
+      made.push(line('info', br[LANG][1], !reduced()));
+      await wait(360); if (my !== token) return;
+      if (br.kind === 'reask'){ options(); return; }
+      var note = document.createElement('div'); note.className = 'stop-note';
+      note.innerHTML = '<span>' + esc(t('stopNote')) + '</span>';
+      var again = document.createElement('button'); again.type = 'button'; again.className = 'again'; again.textContent = t('again');
+      again.addEventListener('click', function(){ if (my !== token) return; made.forEach(function(el){ el.remove(); }); note.remove(); var asks = body.querySelectorAll('.ln.ask'); var last = asks[asks.length - 1]; if (last) last.remove(); options(); });
+      note.appendChild(again); body.appendChild(note); body.scrollTop = body.scrollHeight;
+    }
+    options();
+  });
+}
+async function run(){
+  var my = ++token; state.pressed = 0; state.phase = 0; body.innerHTML = ''; pr.classList.remove('show'); renderStrip();
+  await wait(500);
+  if (!(await play(0, 4, my))) return;
+  await ask(4, 1, my); if (my !== token) return;
+  state.pressed = 1; state.phase = 1; renderStrip();
+  if (!(await play(5, 8, my))) return;
+  state.phase = 2; renderStrip(); await wait(800); if (my !== token) return;
+  await ask(8, 2, my); if (my !== token) return;
+  state.pressed = 2; state.phase = 3; renderStrip();
+  if (!(await play(9, 14, my))) return;
+  state.phase = 4; renderStrip(); pr.classList.add('show');
+  var c = document.createElement('span'); c.className = 'caret'; body.appendChild(c);
+}
+function finalState(){
+  token++; state.pressed = 2; state.phase = 4; body.innerHTML = '';
+  TX[LANG].forEach(function(l){ line(l[0], l[1], false); });
+  pr.classList.add('show'); renderStrip(); body.scrollTop = 0;
+}
+function rng(seed){ return function(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+function cloud(cols, rows, seed){
+  var r = rng(seed), blobs = [], n = 4 + Math.floor(r() * 2);
+  for (var i = 0; i < n; i++) blobs.push({ x: cols * (0.18 + 0.64 * r()), y: rows * (0.5 + 0.22 * r()), rad: rows * (0.3 + 0.26 * r()) });
+  var ramp = '.:-=+*', out = [];
+  for (var y = 0; y < rows; y++){
+    var s = '';
+    for (var x = 0; x < cols; x++){
+      var best = 0;
+      blobs.forEach(function(b){ var dx = (x - b.x) * 0.5, dy = y - b.y; var d = 1 - Math.sqrt(dx * dx + dy * dy) / b.rad; if (d > best) best = d; });
+      if (y > rows * 0.84) best = 0;
+      s += best <= 0 ? ' ' : ramp.charAt(Math.min(ramp.length - 1, Math.floor(best * ramp.length * 1.5)));
+    }
+    out.push(s.replace(/ +$/, ''));
+  }
+  return out.join(NL);
+}
+function renderClouds(){
+  var wide = innerWidth > 960;
+  var spec = wide ? [[54, 4, 64, 11, 7], [-6, 760, 60, 10, 19], [26, 820, 84, 13, 3], [86, 330, 40, 9, 11]] : [[58, 64, 30, 5, 7]];
+  document.getElementById('clouds').innerHTML = spec.map(function(c){ return '<pre class="cloud" style="left:' + c[0] + '%;top:' + c[1] + 'px">' + cloud(c[2], c[3], c[4]) + '</pre>'; }).join('');
+}
+function renderCrew(){
+  var phases = [['spec', 'pSpec', 'fe-spec'], ['build', 'pBuild', 'fe-build'], ['review', 'pReview', 'fe-review'], ['pr', 'pPr', 'fe-start']];
+  document.getElementById('wins').innerHTML = phases.map(function(p){
+    var sk = DATA.skills.filter(function(s){ return s.name === p[2]; })[0];
+    var ags = DATA.agents.filter(function(a){ return a.phase === p[0]; });
+    return '<div class="win" data-p="' + p[0] + '"><div class="bar"><i></i><i></i><i></i><span class="ph">' + esc(t(p[1])) + '</span><span class="cmdn">' + esc(sk.cmd) + '</span></div>' +
+      ags.map(function(a){ return '<div class="agent"><span class="an">' + esc(a.name) + '</span><span class="am">' + a.model + '</span><span class="ad">' + esc(a[LANG]) + '</span></div>'; }).join('') +
+      '<div class="skill-line"><b>' + esc(sk.name) + '</b> · ' + esc(sk[LANG]) + '</div></div>';
+  }).join('');
+  function hk(h){ return '<div class="hk"><span class="hn">' + esc(h.name) + '</span><span class="hd">' + esc(h[LANG]) + '</span></div>'; }
+  document.getElementById('hk-stop').innerHTML = DATA.hooks.filter(function(h){ return h.act === 'block' || h.act === 'once'; }).map(hk).join('');
+  document.getElementById('hk-pass').innerHTML = DATA.hooks.filter(function(h){ return !(h.act === 'block' || h.act === 'once'); }).map(hk).join('');
+}
+document.getElementById('replay').addEventListener('click', function(){ run(); });
+window.onLang = function(){ renderCrew(); if (reduced()) finalState(); else run(); };
+window.onReduced = function(){ if (reduced()) finalState(); };
+renderClouds();
+addEventListener('resize', renderClouds);
+renderCrew();
+setTimeout(function(){ if (reduced()) finalState(); else run(); }, 0);
+
+applyLang();
+</script>
+</body>
+</html>

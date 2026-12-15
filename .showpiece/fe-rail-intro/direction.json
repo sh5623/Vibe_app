@@ -1,0 +1,18 @@
+{
+  "accentColors": [
+    "oklch(0.72 0.19 48)",
+    "oklch(0.52 0.17 45)"
+  ],
+  "headingRatioMin": 4,
+  "headingLineHeightMax": 1.05,
+  "motionMaxMs": 400,
+  "accentAreaWarn": 0.15,
+  "widths": [
+    1440,
+    768,
+    390
+  ],
+  "acceptedPatterns": [],
+  "fixedAxes": [],
+  "primaryScreen": "/fe-rail"
+}

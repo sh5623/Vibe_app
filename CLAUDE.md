@@ -72,6 +72,7 @@ app/                         # RR7 appDirectory (source root)
 ├── routes/
 │   ├── home.tsx             # /
 │   ├── fe-rail.tsx          # /fe-rail
+│   ├── fe-rail/             # /fe-rail 전용 문구(content.ts)·터미널 데모(RunDemo.tsx)·스타일(fe-rail.css — .fr 범위)
 │   ├── self-improvement.tsx # /self-improvement
 │   ├── parallel-worktree.tsx # /parallel-worktree
 │   ├── e2e-rail.tsx         # /e2e-rail
