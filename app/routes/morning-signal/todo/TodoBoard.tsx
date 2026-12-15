@@ -1,9 +1,10 @@
-import { type CSSProperties, useState } from 'react'
-import StarBorder from '@/components/react-bits/StarBorder'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 import { useDoneHistory, useTodoList } from '@/hooks/use-morning-signal-todo'
+import type { Theme } from '../../../../api/morning-signal'
 import type { Todo } from '../../../../api/morning-signal-todo'
-import Card, { Ticks } from '../Card'
-import TodoList, { STAR_ICON, STATUS_CHIP, TodoLoader } from './TodoList'
+import { labelKo, skyGradient } from '../model'
+import Sky, { SkyMessage, SkyWait } from '../Sky'
+import TodoList, { TodoLoader, TodoRow } from './TodoList'
 import {
   doneDays,
   doneGroups,
@@ -18,8 +19,9 @@ import {
   type PendingFilter,
 } from './todo-model'
 
-// TO-DO 보드 — 2026-11-19 B안 §4. 1행 상태 | 중요 | 마감 임박 · 2행 남은 일(2칸) | 완료 기록.
-// 시안 todo.js render() · views.css. 카드 틀은 NEWS 와 같은 Card(.p · 제목 줄 36).
+// TO-DO 보드 — 하늘 띠(날짜 · 상태별 수 · 블록)와 판 넷. 색은 NEWS 와 같은 세 가지를 상태에 쓴다:
+// 진행 중 = 보라(ai) · 할 일 = 살구(gh) · 완료 = 초록(world).
+// 휴대폰은 중요 → 남은 일 → 마감 임박 → 완료 기록, 데스크톱은 왼쪽 남은 일 · 오른쪽 중요와 마감 임박 · 아래 완료 기록.
 
 type CssVars = CSSProperties & Record<`--${string}`, string>
 
@@ -34,27 +36,20 @@ const FILTERS: readonly (readonly [PendingFilter, string])[] = [
   ['progress', '진행 중'],
 ]
 
-// 시안 todo.js CLOCK · PLUS
-const CLOCK = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </svg>
-)
+/** 블록이 이보다 많으면 사이를 좁힌다 */
+const DENSE = 24
+
 const PLUS = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 5v14M5 12h14" />
   </svg>
 )
-/** 완료 기록 타임라인 체크 */
+/** 완료 기록 체크 */
 const CHECK = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="m6 12.5 4 4 8-8.5" />
   </svg>
 )
-
-/** 「중요」 카드 테두리 별빛 색 — 캔버스에 칠하므로 CSS 변수가 아니라 실제 색이어야 한다(--td-imp 와 같은 값) */
-const IMP_STAR = '#8b5cf6'
 
 /** 마감이 가까운 것 → 시각 → 먼저 추가한 것 */
 function byDue(a: Todo, b: Todo): number {
@@ -69,8 +64,40 @@ interface TodoBoardProps {
   /** 방금 만든 할 일 — 남은 일에서 등장 모션 */
   newId?: string | null
   onError: (m: string) => void
-  /** 남은 일 수 — 하단 탭 TO-DO 배지 */
+  /** 남은 일 수 — TO-DO 배지 */
   onPendingCount: (n: number) => void
+}
+
+interface PanelProps {
+  /** 격자 자리 이름 — imp · list · due · done */
+  area: string
+  /** 바탕색 — 상태와 같은 계열(plain 은 무채색) */
+  tone: Theme | 'plain'
+  title: string
+  /** 제목 옆 작은 글자 */
+  small?: ReactNode
+  /** 제목 줄 오른쪽(거르기 · Add) */
+  tools?: ReactNode
+  children: ReactNode
+}
+
+function Panel({ area, tone, title, small, tools, children }: PanelProps) {
+  const id = `td-${area}`
+  return (
+    <section
+      className={`pan ${tone}`}
+      style={{ gridArea: area }}
+      data-area={area}
+      aria-labelledby={id}
+    >
+      <div className={tools ? 'pan-h has-tools' : 'pan-h'}>
+        <h2 id={id}>{title}</h2>
+        {small && <small>{small}</small>}
+        {tools}
+      </div>
+      {children}
+    </section>
+  )
 }
 
 export default function TodoBoard({
@@ -85,22 +112,21 @@ export default function TodoBoard({
   const [filter, setFilter] = useState<PendingFilter>('all')
   /** 완료 기록에서 고른 날(KST `YYYY-MM-DD`, 없으면 전체) */
   const [doneDay, setDoneDay] = useState<string | null>(null)
+  /** 상태 시트를 연 할 일 — 「남은 일」과 「중요」가 같은 시트를 연다 */
+  const [statusFor, setStatusFor] = useState<Todo | null>(null)
 
   if (list.isPending) {
     return (
-      <div className="todo-view">
-        <TodoLoader label="불러오는 중" />
-      </div>
+      <Sky full>
+        <SkyWait label="불러오는 중" />
+      </Sky>
     )
   }
   if (list.isError && !list.data) {
     return (
-      <div className="todo-view">
-        <section className="card state">
-          <b>목록을 불러오지 못했어요</b>
-          <span>잠시 뒤 새로고침해 주세요.</span>
-        </section>
-      </div>
+      <Sky full>
+        <SkyMessage title="목록을 불러오지 못했어요" text="잠시 뒤 새로고침해 주세요." />
+      </Sky>
     )
   }
 
@@ -108,7 +134,7 @@ export default function TodoBoard({
   const pending = (list.data.pages[0]?.pending ?? []).filter((t) => t.status !== 'done')
   const nTodo = pending.filter((t) => t.status === 'todo').length
   const nProg = pending.filter((t) => t.status === 'in_progress').length
-  // 상태 카드는 「오늘 완료」(설계 §4 · 시안 todo.js) — 완료 기록(최근 7일) 중 오늘(KST) 것만
+  // 하늘 띠의 「오늘 완료」 — 완료 기록(최근 7일) 중 오늘(KST) 것만
   const nDone = doneToday(done.data ?? [], today)
   const imp = importantPending(pending)
   const soon = pending.filter((t) => dueWithin(t, today, DUE_DAYS)).sort(byDue)
@@ -121,219 +147,224 @@ export default function TodoBoard({
     (g) => g.date >= (days[0]?.date ?? '') && (!pickedDay || g.date === pickedDay)
   )
 
-  const legend = [
-    { label: '진행 중', n: nProg, c: 'var(--ai)' },
-    { label: '할 일', n: nTodo, c: 'var(--muted)' },
-    { label: '오늘 완료', n: nDone, c: 'var(--ok)' },
+  const states: { label: string; n: number; theme: Theme }[] = [
+    { label: '진행 중', n: nProg, theme: 'ai' },
+    { label: '할 일', n: nTodo, theme: 'gh' },
+    { label: '오늘 완료', n: nDone, theme: 'world' },
   ]
-
-  /** 중요·마감 임박 줄의 제목 — 누르면 상세 */
-  const open = (t: Todo, cls = '') => (
-    <button type="button" className={`lk${cls ? ` ${cls}` : ''}`} onClick={() => onOpen(t.id)}>
-      {t.title}
-    </button>
+  const total = nProg + nTodo
+  const blocks = states.flatMap((s) =>
+    Array.from({ length: s.n }, (_, i) => ({ id: `${s.theme}-${i}`, theme: s.theme }))
   )
+  const color = (theme: Theme): CssVars => ({ '--c': `var(--${theme})` })
 
   return (
-    <div className="ms-grid todo-board">
-      <Card area="stat" title="상태" aux={<span className="cnt">{nTodo + nProg}개 남음</span>}>
-        <Ticks parts={legend.map((l) => [l.n, l.c] as const)} />
-        <ul className="legend">
-          {legend.map((l) => {
-            const dot: CssVars = { '--c': l.c }
-            return (
-              <li key={l.label}>
-                <i style={dot} />
-                {l.label}
-                <b>{l.n}</b>
-              </li>
-            )
-          })}
-        </ul>
-      </Card>
+    <>
+      <Sky sky={skyGradient(states.map((s) => [s.theme, blocks.length ? s.n : 1] as const))}>
+        <p className="dt">{labelKo(today)}</p>
+        <div className="head td">
+          <div className="head-l">
+            {total === 0 ? (
+              <h1 className="h1">남은 일이 없어요</h1>
+            ) : (
+              <h1 className="h1">
+                {/* 넓은 화면은 문장, 휴대폰은 색 이름표를 겸한 두 조각 — 한쪽만 보인다(CSS) */}
+                <span className="wide">
+                  남은 일 {total}개 — 진행 중 {nProg} · 할 일 {nTodo}
+                </span>
+                <span className="slim">
+                  {states.slice(0, 2).map((s) => (
+                    <span key={s.theme}>
+                      <i style={color(s.theme)} />
+                      {s.label} {s.n}
+                    </span>
+                  ))}
+                </span>
+              </h1>
+            )}
+            <p className="sub">
+              {nDone > 0 && <i style={color('world')} />}
+              오늘 완료 {nDone} · {DUE_DAYS}일 안 마감 {soon.length}
+            </p>
+          </div>
+          <p className="tot">
+            <b>{total}</b>
+            <span>남은 일</span>
+          </p>
+        </div>
+        {blocks.length > 0 && (
+          <>
+            <ul className="lg">
+              {states.map((s) => (
+                <li key={s.theme}>
+                  <i style={color(s.theme)} />
+                  {s.label} {s.n}
+                </li>
+              ))}
+            </ul>
+            <div className={blocks.length > DENSE ? 'bar dense' : 'bar'} aria-hidden="true">
+              {blocks.map((b) => (
+                <i key={b.id} style={color(b.theme)} />
+              ))}
+            </div>
+          </>
+        )}
+      </Sky>
 
-      <Card
-        area="imp"
-        title="중요"
-        aux={imp.length > 0 ? <span className="cnt">{imp.length}</span> : null}
-      >
-        {imp.length === 0 ? (
-          <p className="empty">중요 표시한 일이 없어요</p>
-        ) : (
-          // 중요 효과 — 목록 둘레를 별빛 하나가 돈다(react-bits StarBorder, 화면 밖·동작 줄이기면 멈춤). 제목 글자색은 흐른다(CSS imp-flow)
-          <StarBorder
-            as="div"
-            className="imp-star"
-            theme="light"
-            color={IMP_STAR}
-            backgroundColor="var(--td-imp-bg)"
-            borderColor="var(--td-imp-line)"
-            textColor="inherit"
-            radius={14}
-            duration={6}
-            trailLength={0.35}
-            glow={0.5}
-            hover="none"
-            clickPulse={false}
-          >
-            <ul className="rows">
+      <main className="ms-in mosaic todo-board">
+        <Panel area="imp" tone="gh" title="중요" small={imp.length || undefined}>
+          {imp.length === 0 ? (
+            <p className="empty">중요 표시한 일이 없어요</p>
+          ) : (
+            <ul className="tasks">
               {imp.map((t) => {
-                const chip = STATUS_CHIP[t.status]
                 const due = dueText(t)
                 return (
-                  <li key={t.id}>
-                    <span className="ico star-ico">{STAR_ICON}</span>
-                    <strong>
-                      {open(t, 'imp-flow')}
-                      <span className={chip.cls}>{chip.label}</span>
-                    </strong>
-                    <span className="s">
-                      {due ? `마감 ${due} · ${dueLeft(t, today)}` : '마감 없음'}
-                    </span>
-                  </li>
+                  <TodoRow
+                    key={t.id}
+                    t={t}
+                    className="imp"
+                    meta={<span>{due ? `마감 ${due} · ${dueLeft(t, today)}` : '마감 없음'}</span>}
+                    onStatus={setStatusFor}
+                    onOpen={onOpen}
+                  />
                 )
               })}
             </ul>
-          </StarBorder>
-        )}
-      </Card>
+          )}
+        </Panel>
 
-      <Card area="due" title="마감 임박" aux={<span className="aux">{DUE_DAYS}일 안</span>}>
-        {soon.length === 0 ? (
-          <p className="empty">{DUE_DAYS}일 안에 마감인 일이 없어요</p>
-        ) : (
-          <ul className="rows">
-            {soon.map((t) => (
-              <li key={t.id}>
-                <span className="ico">{CLOCK}</span>
-                <strong>
-                  {open(t)}
-                  <span className="chip due">{dueLeft(t, today)}</span>
-                </strong>
-                <span className="s">마감 {dueText(t)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <Card
-        area="list"
-        title="남은 일"
-        className="top-r"
-        aux={
-          <>
-            <fieldset className="seg" aria-label="상태로 거르기">
-              {FILTERS.map(([k, label]) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={filter === k}
-                  onClick={() => setFilter(k)}
-                >
-                  {label}
-                </button>
-              ))}
-            </fieldset>
-            {/* id 는 시안 그대로(#tAdd) — 휴대폰 순서 규칙(todo.css)이 쓴다. 보드는 화면에 하나뿐이다 */}
-            <button
-              type="button"
-              className="btn"
-              id="tAdd"
-              aria-label="새 할 일 추가"
-              onClick={onCreate}
-            >
-              {PLUS}
-              Add
-            </button>
-          </>
-        }
-      >
-        <TodoList
-          onOpen={onOpen}
-          filter={filter}
-          newId={newId}
-          onError={onError}
-          onPendingCount={onPendingCount}
-        />
-      </Card>
-
-      <Card
-        area="done"
-        title="완료 기록"
-        className="ms-sticky"
-        aux={
-          !done.isPending && !done.isError && doneTotal > 0 ? (
-            <span className="cnt">
-              {DONE_DAYS}일 {doneTotal}건
-            </span>
-          ) : undefined
-        }
-      >
-        {done.isPending ? (
-          <TodoLoader label="완료 기록 불러오는 중" />
-        ) : done.isError ? (
-          <p className="empty">완료 기록을 불러오지 못했어요</p>
-        ) : (
-          <>
-            {/* 날짜 막대 — 그날 완료 수 · 누르면 그날만, 다시 누르면 전체 · 0건은 막힘(이름 있는 group = fieldset, 거르기와 같다) */}
-            <fieldset className={pickedDay ? 'dbars picked' : 'dbars'} aria-label="날짜별 완료 수">
-              {days.map((d) => {
-                const [, m, dd] = d.date.split('-').map(Number)
-                const h = d.count ? Math.max(12, Math.round((d.count / doneMax) * 100)) : 0
-                const bar: CssVars = { '--h': `${h}%` }
-                return (
+        <Panel
+          area="list"
+          tone="ai"
+          title="남은 일"
+          tools={
+            <>
+              <fieldset className="flt" aria-label="상태로 거르기">
+                {FILTERS.map(([k, label]) => (
                   <button
-                    key={d.date}
+                    key={k}
                     type="button"
-                    className={d.isToday ? 'dbar is-today' : 'dbar'}
-                    data-day={d.date}
-                    aria-pressed={pickedDay === d.date}
-                    aria-label={`${m}월 ${dd}일 완료 ${d.count}건`}
-                    title={`${m}월 ${dd}일 · ${d.count}건`}
-                    disabled={d.count === 0}
-                    onClick={() => setDoneDay(pickedDay === d.date ? null : d.date)}
+                    aria-pressed={filter === k}
+                    onClick={() => setFilter(k)}
                   >
-                    <span className="dbar-col">
-                      <i style={bar} />
-                    </span>
-                    <span className="dbar-d">{d.md}</span>
+                    {label}
                   </button>
-                )
-              })}
-            </fieldset>
-            {groups.length === 0 ? (
-              <p className="empty">최근 {DONE_DAYS}일 완료한 일이 없어요</p>
-            ) : (
-              groups.map((g) => (
-                <section key={g.date} className="dgrp" data-day={g.date}>
-                  <h3 className="dgrp-h">
-                    <span className="lb">{g.label}</span>
-                    <b>{g.items.length}</b>
-                  </h3>
-                  <ol className="dtl">
-                    {g.items.map((t) => {
-                      const span = doneSpan(t)
-                      return (
-                        <li key={t.id}>
-                          <span className="dtl-ck" aria-hidden="true">
-                            {CHECK}
-                          </span>
-                          {open(t)}
-                          <time className="dtl-t" dateTime={t.doneAt ?? undefined}>
-                            {doneTime(t)}
-                          </time>
-                          {span ? <span className="dtl-s">{span}</span> : null}
-                        </li>
-                      )
-                    })}
-                  </ol>
-                </section>
-              ))
-            )}
-          </>
-        )}
-      </Card>
-    </div>
+                ))}
+              </fieldset>
+              <button type="button" className="add" aria-label="Add — 새 할 일" onClick={onCreate}>
+                {PLUS}
+                Add
+              </button>
+            </>
+          }
+        >
+          <TodoList
+            onOpen={onOpen}
+            filter={filter}
+            statusFor={statusFor}
+            onStatusFor={setStatusFor}
+            newId={newId}
+            onError={onError}
+            onPendingCount={onPendingCount}
+          />
+        </Panel>
+
+        <Panel area="due" tone="world" title="마감 임박" small={`${DUE_DAYS}일 안`}>
+          {soon.length === 0 ? (
+            <p className="empty">{DUE_DAYS}일 안에 마감인 일이 없어요</p>
+          ) : (
+            <ul className="tasks">
+              {soon.map((t) => (
+                <li key={t.id} className="trow no-ck">
+                  <button type="button" className="trow-tx" onClick={() => onOpen(t.id)}>
+                    <span className="trow-tt">{t.title}</span>
+                    <span className="trow-mt">마감 {dueText(t)}</span>
+                  </button>
+                  <span className="pill soon">{dueLeft(t, today)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel
+          area="done"
+          tone="plain"
+          title="완료 기록"
+          small={
+            !done.isPending && !done.isError && doneTotal > 0
+              ? `${DONE_DAYS}일 ${doneTotal}건`
+              : undefined
+          }
+        >
+          {done.isPending ? (
+            <TodoLoader label="완료 기록 불러오는 중" />
+          ) : done.isError ? (
+            <p className="empty">완료 기록을 불러오지 못했어요</p>
+          ) : groups.length === 0 ? (
+            <p className="empty">최근 {DONE_DAYS}일 완료한 일이 없어요</p>
+          ) : (
+            <div className="done-in">
+              {/* 날짜 막대 — 그날 완료 수 · 누르면 그날만, 다시 누르면 전체 · 0건은 막힘(이름 있는 group = fieldset, 거르기와 같다) */}
+              <fieldset
+                className={pickedDay ? 'dbars picked' : 'dbars'}
+                aria-label="날짜별 완료 수"
+              >
+                {days.map((d) => {
+                  const [, m, dd] = d.date.split('-').map(Number)
+                  const h = d.count ? Math.max(12, Math.round((d.count / doneMax) * 100)) : 0
+                  const bar: CssVars = { '--h': `${h}%` }
+                  return (
+                    <button
+                      key={d.date}
+                      type="button"
+                      className={d.isToday ? 'dbar is-today' : 'dbar'}
+                      data-day={d.date}
+                      aria-pressed={pickedDay === d.date}
+                      aria-label={`${m}월 ${dd}일 완료 ${d.count}건`}
+                      title={`${m}월 ${dd}일 · ${d.count}건`}
+                      disabled={d.count === 0}
+                      onClick={() => setDoneDay(pickedDay === d.date ? null : d.date)}
+                    >
+                      <span className="dbar-col">
+                        <i style={bar} />
+                      </span>
+                      <span className="dbar-d">{d.md}</span>
+                    </button>
+                  )
+                })}
+              </fieldset>
+              <div className="dlog">
+                {groups.map((g) => (
+                  <section key={g.date} className="dgrp" data-day={g.date}>
+                    <h3 className="dgrp-h">
+                      {g.label} <b>{g.items.length}</b>
+                    </h3>
+                    <ol>
+                      {g.items.map((t) => {
+                        const span = doneSpan(t)
+                        return (
+                          <li key={t.id} className="dn">
+                            <span className="dn-ck" aria-hidden="true">
+                              {CHECK}
+                            </span>
+                            <button type="button" className="dn-tx" onClick={() => onOpen(t.id)}>
+                              <span className="dn-tt">{t.title}</span>
+                              {span && <span className="dn-s">{span}</span>}
+                            </button>
+                            <time dateTime={t.doneAt ?? undefined}>{doneTime(t)}</time>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  </section>
+                ))}
+              </div>
+            </div>
+          )}
+        </Panel>
+      </main>
+    </>
   )
 }

@@ -88,7 +88,7 @@ app/                         # RR7 appDirectory (source root)
 │   ├── ahram.tsx            # /ahram
 │   ├── morning-signal.tsx   # /morning-signal
 │   ├── morning-signal-todo.tsx # /morning-signal/todo
-│   ├── morning-signal-layout.tsx # 두 라우트 공통 레이아웃(레일·탭 바·배경)
+│   ├── morning-signal-layout.tsx # 두 라우트 공통 레이아웃(글꼴·테마·하단 탭 바)
 │   └── morning-signal/      # 라우트 전용 컴포넌트(Shell·Nav·Header 공용, todo/ = TO-DO)
 ├── components/
 │   ├── ui/                  # shadcn/ui — 손대지 말 것

@@ -60,6 +60,9 @@ export async function mockApi(
     route.fulfill({ contentType: 'text/css', body: '' })
   )
   await page.route('https://fonts.gstatic.com/**', (route) => route.fulfill({ body: '' }))
+  await page.route('https://cdn.jsdelivr.net/**', (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' })
+  )
   await page.route('**/api/morning-signal**', async (route) => {
     // 첫 로딩 표시(LatticeLoader) 검증용 — 응답을 늦춘다
     if (opts.delayMs) await new Promise((r) => setTimeout(r, opts.delayMs))

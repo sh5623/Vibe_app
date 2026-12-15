@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Morning Signal 웹판 시안 보기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9e7ec;color:#2c2430;font:15px/1.5 "Apple SD Gothic Neo",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#e9e7ec;padding:14px 28px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header b{margin-right:4px}header div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:999px;padding:7px 14px;background:#fff;cursor:pointer}button[aria-pressed=true]{background:#2c2430;color:#fff}
+main{padding:10px 28px 60px}h2{font-size:15px;margin:22px 0 10px}
+.ph{display:flex;gap:28px;flex-wrap:wrap}figure{margin:0}figcaption{font-weight:700;margin:0 0 8px}
+.p{width:410px;height:864px;padding:10px;border-radius:54px;background:#2c2430}.p iframe{width:390px;height:844px;border:0;border-radius:44px;background:#fff}
+.d{width:1152px;height:800px;overflow:hidden;border-radius:14px}.d iframe{width:1440px;height:1000px;border:0;transform:scale(.8);transform-origin:0 0;background:#fff}
+</style></head><body>
+<header><div id="n"><b>NEWS</b></div><div id="t"><b>TO-DO</b></div><div id="p"><b>잠금</b></div></header>
+<main><h2>휴대폰 390px — NEWS 색 블록을 누른 채 좌우로 훑고 떼어 보세요</h2>
+<div class="ph"><figure><figcaption>NEWS</figcaption><div class="p"><iframe data-v="news"></iframe></div></figure><figure><figcaption>TO-DO</figcaption><div class="p"><iframe data-v="todo"></iframe></div></figure><figure><figcaption>잠금</figcaption><div class="p"><iframe data-v="pin"></iframe></div></figure></div>
+<h2>데스크톱 1440px — NEWS</h2><div class="d"><iframe data-v="news"></iframe></div>
+<h2>데스크톱 1440px — TO-DO</h2><div class="d"><iframe data-v="todo"></iframe></div></main>
+<script>
+const S={n:["news",[["normal","평소(12/15)"],["many","소식 많은 날"],["alerts","챙길 것 + 수집 실패"],["noai","AI 0건"],["empty","저장된 뉴스 없음"],["error","연결 오류"],["loading","불러오는 중"]]],t:["todo",[["normal","할 일 5개"],["todoempty","할 일 없음"],["sheet","할 일 만들기"]]],p:["pin",[["normal","입력 전"],["pinerror","틀림"],["pinlock","잠시 잠김"]]]};
+for(const id in S){const[v,l]=S[id],box=document.getElementById(id);const set=s=>{document.querySelectorAll('iframe[data-v="'+v+'"]').forEach(f=>{f.src="concepts/c-web/index.html?view="+v+"&state="+s});box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s))};
+for(const[s,t]of l){const b=document.createElement("button");b.textContent=t;b.dataset.s=s;b.onclick=()=>set(s);box.append(b)}set("normal")}
+</script></body></html>

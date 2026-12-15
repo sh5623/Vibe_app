@@ -457,7 +457,7 @@ export function CreateSheet({ open, onClose, onCreated, notify }: CreateSheetPro
             <ClearableInput
               type="time"
               label="시간"
-              placeholder="시간 선택"
+              placeholder={d.date ? '시간 선택' : '시간 · 날짜 먼저'}
               value={d.time}
               onChange={set('time')}
               onClear={() => setD((x) => ({ ...x, time: '' }))}
@@ -469,7 +469,7 @@ export function CreateSheet({ open, onClose, onCreated, notify }: CreateSheetPro
           <div className="todo-xf">
             <ClearableInput
               label="링크"
-              placeholder="https://"
+              placeholder="링크 주소"
               value={d.link}
               onChange={set('link')}
               onClear={() => setD((x) => ({ ...x, link: '' }))}
@@ -711,7 +711,7 @@ function EditForm({ t, notify, onDone }: { t: Todo; notify: Notify; onDone: () =
         <ClearableInput
           type="time"
           label="시간"
-          placeholder="시간 선택"
+          placeholder={d.date ? '시간 선택' : '시간 · 날짜 먼저'}
           value={d.time}
           onChange={set('time')}
           onClear={() => setD((x) => ({ ...x, time: '' }))}
@@ -721,7 +721,7 @@ function EditForm({ t, notify, onDone }: { t: Todo; notify: Notify; onDone: () =
       <div className="todo-xf">
         <ClearableInput
           label="링크"
-          placeholder="https://"
+          placeholder="링크 주소"
           value={d.link}
           onChange={set('link')}
           onClear={() => setD((x) => ({ ...x, link: '' }))}
