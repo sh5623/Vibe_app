@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTodoSession } from '@/hooks/use-morning-signal-todo'
 import type { Route } from './+types/morning-signal-todo'
+import { DEFAULT_SKY } from './morning-signal/model'
+import { TopBar } from './morning-signal/Nav'
 import { useMsRoot } from './morning-signal/Shell'
 import PinGate from './morning-signal/todo/PinGate'
 import TodoBoard from './morning-signal/todo/TodoBoard'
@@ -45,9 +47,13 @@ export default function MorningSignalTodo() {
       setPending(null)
     }
   }, [unlocked])
-  // 하단 탭 TO-DO 배지(레이아웃이 그린다)
-  const { setTodoCount } = useMsLayout()
+  // TO-DO 배지(하늘 띠의 보기 전환 · 하단 탭 바)
+  const { setTodoCount, setSky } = useMsLayout()
   useEffect(() => setTodoCount(unlocked ? pending : null), [unlocked, pending, setTodoCount])
+  // 잠금 화면에는 하늘 띠가 없다 — 고른 탭의 색을 기본값으로 돌린다
+  useLayoutEffect(() => {
+    if (!unlocked) setSky(DEFAULT_SKY)
+  }, [unlocked, setSky])
 
   // 토스트는 시트 위에 떠야 한다 — 시트와 같은 .ms 루트로 포털
   const toastEl = (
@@ -58,7 +64,7 @@ export default function MorningSignalTodo() {
 
   return (
     <>
-      {session.isPending ? null : unlocked ? (
+      {unlocked ? (
         <>
           <TodoBoard
             onOpen={setDetailId}
@@ -76,10 +82,21 @@ export default function MorningSignalTodo() {
           <DetailSheet id={detailId} onClose={() => setDetailId(null)} notify={notify} />
         </>
       ) : (
-        <PinGate
-          lockedUntil={session.data?.lockedUntil ?? null}
-          configError={session.error?.code === 'TODO_NOT_CONFIGURED'}
-        />
+        // PIN 화면은 개편 전 모습(옅은 배경 · 카드)을 그대로 둔다 — 로고·보기 전환만 새 모양(2026-12-15 사용자 결정)
+        <div className="ms-lock">
+          <div className="aurora" aria-hidden="true" />
+          <header className="ms-in">
+            <TopBar view="todo" todoCount={null} heading />
+          </header>
+          <main>
+            {!session.isPending && (
+              <PinGate
+                lockedUntil={session.data?.lockedUntil ?? null}
+                configError={session.error?.code === 'TODO_NOT_CONFIGURED'}
+              />
+            )}
+          </main>
+        </div>
       )}
       {root ? createPortal(toastEl, root) : toastEl}
     </>

@@ -1,32 +1,64 @@
-/* /morning-signal/todo 전용 스타일 — 시안 docs/morning-signal/todo-mockups/{pin-gate,todo-list}.html 이식.
-   토큰은 morning-signal.css 의 html[data-ms-theme] 값을 쓰고, TO-DO 전용 값만 여기서 더한다. 선택자는 .ms 아래. */
-:root[data-ms-theme] {
-  /* 상태 색 — 상태 카드 범례·칩과 같은 토큰(morning-signal.css). 할 일 회색 · 진행 중 파랑 · 완료 진초록(2026-11-23 통일, 상태 표시 전용) */
-  --st-todo: var(--muted);
-  --st-prog: var(--ai);
-  --st-done: var(--ok);
+/* /morning-signal/todo 전용 스타일 — 2026-12-15 개편. 토큰은 morning-signal.css 의 html[data-ms-theme] 값을 쓴다.
+   차례: PIN 잠금(개편 전 모습 그대로) → 하늘 띠의 요약 · 판 넷 → 시트. 선택자는 .ms 아래. */
+
+/* ── PIN 잠금 ─────────────────────────────────────────────────────────
+   개편(2026-12-15)에서 사용자가 「기존 화면 유지」를 골랐다 — 옛 색·글꼴·배경을 이 화면(카드 · NEWS 의 PIN 창)에만 묶어 둔다.
+   바깥 토큰이 바뀌어도 여기는 움직이지 않는다 */
+.ms .pin,
+.ms .pin-dlg {
+  --card: #ffffff;
+  --surface-muted: #e8eef8;
+  --muted-fg: #52607a;
+  --ink: #0f172a;
+  --border: #dbe5f6;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 6px 12px -6px rgb(30 64 175 / 0.14);
+  --f: "Gothic A1", "Apple SD Gothic Neo", sans-serif;
+  --fm: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --td-done: #22c55e;
   --td-red: #ef4444;
   --td-b1: #6366f1;
   --td-b2: #8b5cf6;
-  --td-tint: #eef2fb;
-  --td-line: #e3e8f2;
-  /* 중요(IMPORTANT) — 보라. 별빛 색은 TodoList.tsx IMP_STAR 와 같은 값 */
-  --td-imp: #8b5cf6;
-  --td-imp-3: #c026d3;
-  --td-imp-bg: #f4f1fd;
-  --td-imp-line: color-mix(in srgb, var(--td-imp) 22%, transparent);
+  color: var(--ink);
+  font: 14px / 1.6 var(--f);
+  word-break: normal;
+  overflow-wrap: normal;
 }
-
-.ms .todo-view {
-  display: grid;
-  gap: 18px;
-  max-width: 640px;
-  width: 100%;
-  margin: 0 auto;
+/* 정적 배경 — 움직임·blur 없음(iPhone 부담 방지) */
+.ms .ms-lock .aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46vmax 40vmax at 8% 0%, rgb(37 99 235 / 0.14), transparent 70%),
+    radial-gradient(40vmax 36vmax at 96% 30%, rgb(8 145 178 / 0.12), transparent 70%),
+    radial-gradient(48vmax 34vmax at 42% 104%, rgb(217 119 6 / 0.1), transparent 70%), #f6f8fc;
 }
-
-/* ── PIN 잠금(시안 D) ─────────────────────────────────────────────── */
+:root[data-ms-theme]:has(.ms-lock) {
+  background: #f6f8fc;
+}
+.ms .ms-lock {
+  min-height: 100dvh;
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+}
+/* 카드 위끝이 개편 전과 같은 높이(휴대폰 100 · 데스크톱 128px)에 오는 여백 */
+.ms .ms-lock main {
+  position: relative;
+  z-index: 1;
+  padding: 16px 16px calc(var(--tabbar) + 24px);
+}
+/* 하늘이 없는 밝은 바탕이라 고른 보기는 흰 알약 대신 하늘색으로 채운다 */
+.ms .ms-lock .views a[aria-current="page"] {
+  background: var(--sky);
+}
+@media (min-width: 761px) {
+  .ms .ms-lock {
+    padding-top: 12px;
+  }
+  .ms .ms-lock main {
+    padding-top: 40px;
+  }
+}
 .ms .pin {
   --td-soft: color-mix(in srgb, var(--td-b1) 12%, transparent);
   --td-slot: color-mix(in srgb, var(--td-b1) 38%, var(--border));
@@ -555,294 +587,194 @@
 .ms .pin .cta.ok .fill {
   background: linear-gradient(90deg, #22c55e, #16a34a);
 }
-/* 모션 줄이기는 morning-signal.css 의 `.ms *` 규칙이 TO-DO 까지 덮는다 */
 
-/* ── 보드(B안 2026-11-19) — 시안 grid.css(TO-DO 격자) · views.css(.tasks · .task · .tick-btn · .star · .done) ── */
-.ms .ms-grid.todo-board {
-  grid-template-areas: "stat imp due" "list list done";
-}
-@media (min-width: 1181px) {
-  .ms .ms-sticky {
-    align-self: start;
-    position: sticky;
-    top: 84px;
-  }
-}
-@media (max-width: 1180px) {
-  /* 시안 grid.css 82행 — 중요 | 마감 임박 / 남은 일 / 상태 | 완료 기록 */
-  .ms .ms-grid.todo-board {
-    grid-template-areas: "imp due" "list list" "stat done";
-  }
-}
-@media (max-width: 760px) {
-  /* 휴대폰 카드 순서(설계 §4): 중요 → 남은 일 → 마감 임박 → 상태 → 완료 기록 */
-  .ms .ms-grid.todo-board {
-    grid-template-areas: "imp" "list" "due" "stat" "done";
-  }
-  /* 「남은 일」 제목과 같은 줄 오른쪽에 Add, 거르기는 그 아래 한 줄(시안 views.css 104-106행) */
-  .ms .todo-board .ph #tAdd {
-    order: 2;
-    margin-left: auto;
-    min-height: 44px;
-  }
-  .ms .todo-board .ph .seg {
-    order: 3;
-  }
-}
-.ms .chip.ok {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-/* 중요 별(제목 옆 · 중요 카드 아이콘) */
-.ms .star,
-.ms .star-ico {
-  color: var(--gh);
-}
-.ms .star {
-  display: inline-flex;
-  vertical-align: -2px;
-  margin-left: 6px;
-}
-.ms .p .star svg,
-.ms .p .star-ico svg {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-  stroke: none;
-}
-/* 중요·마감 임박·완료 기록 줄의 제목 — 누르면 상세 */
-.ms .todo-board .lk {
-  all: unset;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.ms .todo-board .lk:hover {
-  color: var(--ai-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ms .todo-board .lk:focus-visible {
-  outline: 2px solid var(--ai);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-/* 완료 기록(2026-11-23) — 7일 날짜 막대(그날 완료 수 · 누르면 그날만) + 날짜별 타임라인. 아티팩트판 ms.css 와 같은 규칙.
-   막대: 바닥에 붙은 가는 기둥 · 위 끝 4px 둥글게 · 칸 사이 간격 · 0건은 바닥 눈금만. 날짜 글자는 글자 색(막대 색 아님) */
-.ms .dbars {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  min-inline-size: 0;
-  margin: 0 0 18px;
-  padding: 0 0 14px;
+/* NEWS 의 PIN 창 — 최상위 레이어라 하단 탭 바까지 덮는다 */
+.ms .pin-dlg {
   border: 0;
-  border-bottom: 1px solid var(--line2);
+  border-radius: 16px;
+  /* Tailwind preflight 의 margin:0 이 UA 기본 margin:auto 를 덮는다 — 가운데로 되돌린다 */
+  margin: auto;
+  padding: 0;
+  width: min(360px, calc(100vw - 32px));
+  background: var(--card);
+  box-shadow: 0 20px 40px -16px rgb(15 23 42 / 0.35);
 }
-.ms .dbar {
-  all: unset;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-rows: 56px auto;
-  gap: 6px;
-  justify-items: center;
-  padding: 4px 0;
-  border-radius: var(--r-sm);
-  cursor: pointer;
+.ms .pin-dlg::backdrop {
+  background: rgb(15 23 42 / 0.45);
 }
-.ms .dbar:disabled {
-  cursor: default;
+.ms .pin-dlg .pin-in {
+  padding: 24px;
 }
-.ms .dbar:focus-visible {
-  outline: 2px solid var(--ai);
-  outline-offset: 1px;
-}
-.ms .dbar-col {
-  position: relative;
-  width: 100%;
-  max-width: 22px;
-  height: 56px;
-  border-bottom: 2px solid var(--tick);
-}
-.ms .dbars .dbar-col i {
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--h, 0%);
-  border-radius: 4px 4px 0 0;
-  background: var(--ok);
-  transition: opacity 0.2s var(--ease);
-}
-.ms .dbar-d {
-  font: 600 11px / 1 var(--fm);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.ms .dbar.is-today .dbar-d {
-  color: var(--fg);
+.ms .pin-dlg h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
   font-weight: 800;
 }
-.ms .dbars.picked .dbar:not([aria-pressed="true"]) .dbar-col i {
-  opacity: 0.35;
+.ms .pin-dlg .pin-in > p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted-fg);
 }
-.ms .dbar[aria-pressed="true"] {
-  background: var(--ok-soft);
-}
-.ms .dbar[aria-pressed="true"] .dbar-d {
-  color: var(--ok);
-  font-weight: 800;
-}
-@media (hover: hover) {
-  .ms .dbar:not(:disabled):hover {
-    background: var(--hover);
-  }
-  .ms .dbar[aria-pressed="true"]:hover {
-    background: var(--ok-soft);
-  }
-}
-.ms .dgrp + .dgrp {
+.ms .pin-dlg .acts {
+  display: flex;
+  justify-content: flex-end;
   margin-top: 16px;
 }
-.ms .dgrp-h {
-  display: flex;
+.ms .pin-dlg .btn {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 800;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 13px var(--f);
 }
-.ms .dgrp-h b {
-  font: 700 12px var(--fm);
-  color: var(--muted);
-}
-.ms .dtl {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-.ms .dtl::before {
-  content: "";
-  position: absolute;
-  left: 10px;
-  top: 12px;
-  bottom: 12px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--line2);
-}
-.ms .dtl > li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  column-gap: 10px;
-  align-items: start;
-  font-size: 14px;
-  line-height: 1.45;
-}
-.ms .dtl-ck {
-  grid-row: span 2;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--ok-soft);
-  color: var(--ok);
-  box-shadow: 0 0 0 2px var(--panel);
-}
-.ms .dtl .dtl-ck svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ms .dtl .lk {
-  padding-top: 1px;
-  font-weight: 600;
-}
-.ms .dtl-t {
-  padding-top: 2px;
-  font: 600 12px var(--fm);
-  color: var(--muted);
-}
-.ms .dtl-s {
-  grid-column: 2 / -1;
-  font-size: 12.5px;
-  color: var(--muted);
+.ms .pin-dlg .btn:focus-visible {
+  outline: 3px solid rgb(30 58 138 / 0.45);
+  outline-offset: 2px;
 }
 
+/* 모션 줄이기는 morning-signal.css 의 `.ms *` 규칙이 TO-DO 까지 덮는다 */
+
+/* ── 하늘 띠의 TO-DO 요약 ─────────────────────────────────────────── */
+.ms .h1 {
+  margin: 0;
+  font: 800 24px / 1.3 var(--f);
+  letter-spacing: -0.02em;
+}
+.ms .h1 .wide {
+  display: none;
+}
+.ms :is(.h1, .sub) i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 4px;
+  background: var(--c);
+}
+.ms .sub i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.ms .slim span + span {
+  margin-left: 12px;
+}
+.ms .sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.ms .head.td {
+  padding-bottom: 12px;
+}
+.ms .head.td .head-l {
+  grid-column: auto;
+}
+.ms .head.td .tot {
+  padding: 0;
+}
+.ms .lg {
+  display: none;
+  gap: 14px;
+  margin: 0;
+  padding: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ms .lg li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* 할 일 하나가 블록 하나 — 진행 중 · 할 일 · 오늘 완료 순서 */
+.ms .bar {
+  display: flex;
+  gap: 4px;
+  height: 40px;
+}
+.ms .bar.dense {
+  gap: 2px;
+}
+.ms .bar i {
+  flex: 1;
+  border-radius: 8px 8px 0 0;
+  background: var(--c);
+}
+
+/* ── 판 넷 ────────────────────────────────────────────────────────── */
+.ms .todo-board {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "imp" "list" "due" "done";
+}
+.ms .pan-h.has-tools {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ms .add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 800 14px var(--f);
+}
+.ms .add svg {
+  width: 16px;
+  height: 16px;
+}
 /* 거르기 묶음은 fieldset(이름 있는 group) — 기본 테두리·여백을 걷는다 */
-.ms fieldset.seg {
-  margin-block: 0;
-  margin-right: 0;
+.ms .flt {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 0;
   padding: 0;
   border: 0;
-  min-inline-size: 0;
 }
-/* 남은 일 목록 — 별빛 상자의 번짐(48px)을 가로로만 자른다(휴대폰 가로 스크롤 방지). 상자가 -8px 로 나가므로 그만큼 안쪽 여백을 둔다 */
-.ms .todo-pending {
-  margin-inline: -8px;
-  padding-inline: 8px;
-  overflow-x: clip;
+.ms .flt button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--w62);
+  color: var(--ink);
+  font: 700 13.5px var(--f);
+}
+.ms .flt button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
 .ms .tasks {
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
-  list-style: none;
 }
-/* ── 중요 카드 효과 — 목록 둘레 별빛 + 제목 글자색 흐름 ─────────────────
-   테두리 별빛은 react-bits StarBorder(캔버스, 화면 밖·동작 줄이기면 스스로 멈춤).
-   제목 글자색은 react-bits GradientText 의 linear·yoyo 를 CSS 키프레임으로 옮겼다 —
-   원본은 줄마다 requestAnimationFrame 으로 그라데이션 문자열을 다시 쓰므로, 휴대폰 부담을 줄이려고 JS 없이 돌린다.
-   「남은 일」의 중요 줄은 정적 ★ 표시뿐이다. */
-.ms .imp-star.star-border {
-  display: block;
-  margin: 0;
-  padding: 8px;
-  font-weight: inherit;
-  line-height: inherit;
-  text-align: start;
-}
-.ms .todo-board .lk.imp-flow {
-  background-image: linear-gradient(
-    90deg,
-    var(--td-b1),
-    var(--td-imp),
-    var(--td-imp-3),
-    var(--td-imp),
-    var(--td-b1)
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: td-imp-flow 8s ease-in-out infinite alternate;
-}
-.ms .todo-board .lk.imp-flow:hover {
-  -webkit-text-fill-color: transparent;
-}
-.ms .todo-dt-imp {
-  margin: 0 0 4px;
-  font: 600 10px var(--fm);
-  letter-spacing: 0.1em;
-  color: var(--td-imp);
-}
-
-/* 줄 — 시안 views.css .task: 동그라미(44 누름 칸) | 제목 + 작은 정보 한 줄 | 상태 칩. 줄 사이 가는 선 */
+/* 줄 — 상태 동그라미(44 누름 칸) | 제목 + 작은 정보 | 상태 알약 */
 .ms .trow {
-  position: relative;
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  gap: 12px;
+  display: flex;
   align-items: center;
-  padding: 8px 0;
+  min-height: 60px;
+  padding: 6px 14px 6px 4px;
+  border-radius: 14px;
+  background: oklch(1 0 0 / 0.66);
 }
-.ms .tasks > .trow + .trow {
-  border-top: 1px solid var(--line2);
+.ms .trow.no-ck {
+  padding-left: 14px;
+}
+.ms .trow.imp {
+  box-shadow: inset 0 0 0 2px oklch(0.82 0.11 85);
 }
 .ms .trow.enter {
   animation: td-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
@@ -863,38 +795,103 @@
     opacity: 1;
   }
   to {
+    min-height: 0;
     max-height: 0;
     opacity: 0;
     padding-block: 0;
   }
 }
 .ms .trow-ck {
-  all: unset;
-  width: 44px;
-  height: 44px;
+  flex: none;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
 }
-.ms .trow-ck:focus-visible {
-  outline: 2px solid var(--td-b1);
-  outline-offset: 3px;
+.ms .trow-tx {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-right: 10px;
+  text-align: left;
 }
+.ms .trow-h {
+  display: block;
+}
+.ms .trow-tt {
+  font: 700 15px / 1.45 var(--f);
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0 1.2px;
+  transition:
+    background-size 0.4s var(--ease),
+    color 0.3s;
+}
+.ms .s-done .trow-tt {
+  background-size: 100% 1.2px;
+  color: var(--mute);
+}
+.ms .trow-mt {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.ms .trow-mt .soon {
+  color: var(--hot);
+}
+.ms .star {
+  display: inline-flex;
+  margin-left: 5px;
+  vertical-align: -2px;
+  color: var(--gh-i);
+}
+.ms .star svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.ms .pill {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font: 800 12px / 1 var(--f);
+}
+.ms .pill.s-progress {
+  color: var(--ai-i);
+}
+.ms .pill.s-todo {
+  color: var(--gh-i);
+}
+.ms .pill.s-done {
+  color: var(--world-i);
+}
+.ms .pill.soon {
+  color: var(--hot);
+}
+
+/* 상태 동그라미 — 할 일(빈 원) → 진행 중(반 찬 원) → 완료(체크). 목록과 상태 시트가 같은 모양을 쓴다 */
 .ms .si {
   display: block;
   overflow: visible;
 }
+.ms .trow-ck .si {
+  width: 26px;
+  height: 26px;
+}
 .ms .si-ring {
-  fill: none;
+  fill: #fff;
+  stroke: var(--mute);
   stroke-width: 1.8;
   transition: stroke 0.25s;
 }
 .ms .si-pie {
+  fill: var(--ai-i);
   opacity: 0;
   transition: opacity 0.25s;
 }
 .ms .si-disc {
+  fill: var(--world-i);
   transform-origin: 10px 10px;
   transform: scale(0);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -909,113 +906,227 @@
   stroke-dashoffset: 13;
   transition: stroke-dashoffset 0.3s 0.1s var(--ease);
 }
-.ms .s-todo .si-ring {
-  stroke: var(--st-todo);
-}
 .ms .s-progress .si-ring {
-  stroke: var(--st-prog);
+  stroke: var(--ai-i);
 }
 .ms .s-progress .si-pie {
   opacity: 1;
-  fill: var(--st-prog);
 }
 .ms .s-done .si-ring {
-  stroke: var(--st-done);
+  stroke: var(--world-i);
 }
 .ms .s-done .si-disc {
   transform: scale(1);
-  fill: var(--st-done);
 }
 .ms .s-done .si-chk {
   stroke-dashoffset: 0;
 }
-/* 목록의 동그라미 — 시안 .tick-btn 크기(26px). 할 일은 같은 회색 계열의 가는 선(칩 「할 일」과 같은 계열 · 시트보다 옅게), 진행 중·완료는 상태 시트의 아이콘과 같은 모양·색(반 찬 원 · 체크 원).
-   누를 수 있는 할 일 줄에 마우스를 올리면 체크가 비친다 */
-.ms .tasks .trow-ck .si {
-  width: 26px;
-  height: 26px;
+
+/* 완료 기록 — 7일 막대(그날 완료 수 · 누르면 그날만) + 날짜별 목록 */
+.ms .dbars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-inline-size: 0;
+  margin: 0 -3px 14px;
+  padding: 0;
+  border: 0;
 }
-.ms .tasks .s-todo .si-ring {
-  stroke-width: 1.6;
-  /* 흰 바탕 대비 약 3.5:1(컨트롤 테두리 3:1 이상) */
-  stroke: color-mix(in srgb, var(--st-todo) 70%, var(--line));
+.ms .dbar {
+  display: grid;
+  gap: 6px;
+  padding: 2px 0;
+  border-radius: 8px;
 }
-@media (hover: hover) {
-  .ms .tasks .trow.s-todo .trow-ck:hover .si-chk {
-    stroke: var(--muted);
-    stroke-dashoffset: 0;
-  }
-}
-.ms .trow-tx {
-  all: unset;
-  min-width: 0;
-  cursor: pointer;
-  display: block;
-}
-.ms .trow-h {
-  display: block;
-}
-.ms .trow-tx:focus-visible {
-  outline: 2px solid var(--td-b1);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-.ms .trow-tt {
-  font: 700 15px / 1.45 var(--f);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0 1.2px;
-  transition:
-    background-size 0.4s var(--ease),
-    color 0.3s;
-}
-.ms .s-done .trow-tt {
-  background-size: 100% 1.2px;
-  color: var(--muted-fg);
-}
-@keyframes td-imp-flow {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 100% 50%;
-  }
-}
-.ms .trow-mt {
+.ms .dbar-col {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
+  /* 막대 사이 틈도 누르는 자리 안에 둔다(휴대폰에서 한 칸 44px) */
+  padding: 0 3px;
+  height: var(--dbar-h, 84px);
+}
+.ms .dbar-col i {
+  width: 100%;
+  height: var(--h);
+  border-radius: 8px 8px 0 0;
+  background: var(--world);
+  transition: opacity 0.2s var(--ease);
+}
+.ms .dbar:disabled .dbar-col i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.ms .dbar-d {
+  font: 700 11.5px / 1.4 var(--f);
+  color: var(--mute);
+  white-space: nowrap;
+}
+.ms .dbar:is(.is-today, [aria-pressed="true"]) .dbar-d {
+  color: var(--ink);
+}
+.ms .dbar[aria-pressed="true"] .dbar-d {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.ms .dbars.picked .dbar:not([aria-pressed="true"]) .dbar-col i {
+  opacity: 0.35;
+}
+.ms .dgrp + .dgrp {
+  margin-top: 12px;
+}
+.ms .dgrp-h {
+  margin: 0 2px 6px;
+  font: 800 13px / 1.5 var(--f);
+}
+.ms .dgrp-h b {
+  color: var(--mute);
+}
+.ms .dgrp ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.ms .dn {
+  display: flex;
   align-items: center;
-  gap: 2px 6px;
-  margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #fff;
 }
-.ms .trow-mt .tx + .tx::before {
-  content: "·";
-  margin-right: 6px;
-  color: var(--muted);
-  font-weight: 400;
-}
-.ms .trow .trow-mt svg {
-  width: 13px;
-  height: 13px;
-  display: block;
-}
-.ms .trow-due.soon {
-  color: var(--td-red);
-  font-weight: 600;
-}
-.ms .todo-loader {
-  display: block;
-  margin: 16px auto;
+.ms .dn-ck {
+  flex: none;
+  display: grid;
+  place-items: center;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid var(--td-line);
-  border-top-color: var(--td-b1);
-  animation: td-rot 0.8s linear infinite;
+  background: var(--world-i);
+  color: #fff;
+}
+.ms .dn-ck svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms .dn-tx {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+.ms :is(.dn-tt, .dn-s) {
+  display: block;
+}
+.ms .dn-tt {
+  font: 700 14.5px / 1.4 var(--f);
+}
+.ms .dn-s {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.ms .dn time {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mute);
+}
+@media (hover: hover) {
+  .ms .trow:has(.trow-tx:hover),
+  .ms .flt button:not([aria-pressed="true"]):hover {
+    background: #fff;
+  }
+  .ms .trow.s-todo .trow-ck:hover .si-chk {
+    stroke: var(--mute);
+    stroke-dashoffset: 0;
+  }
+  .ms .dn-tx:hover .dn-tt {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ms .dbar:not(:disabled):hover {
+    background: #fff;
+  }
+}
+@media (min-width: 761px) {
+  .ms .h1 {
+    margin-top: 4px;
+    font-size: 30px;
+  }
+  .ms .h1 .wide {
+    display: inline;
+  }
+  .ms .h1 .slim,
+  .ms .sub i {
+    display: none;
+  }
+  .ms .head.td {
+    padding-bottom: 20px;
+  }
+  .ms .head.td .tot b {
+    font-size: 80px;
+  }
+  .ms .lg {
+    display: flex;
+  }
+  .ms .bar {
+    gap: 5px;
+    height: 44px;
+  }
+  .ms .bar i {
+    border-radius: 10px 10px 0 0;
+  }
+  .ms .flt {
+    order: 0;
+    flex-basis: auto;
+    margin-left: auto;
+  }
+  .ms .add {
+    margin-left: 4px;
+  }
+  .ms .add,
+  .ms .flt button {
+    min-height: 36px;
+  }
+}
+@media (min-width: 981px) {
+  .ms .h1 {
+    font-size: 34px;
+  }
+  .ms .head.td .tot {
+    margin-top: -48px;
+  }
+  .ms .head.td .tot b {
+    font-size: 96px;
+  }
+  /* 왼쪽 목록이 오른쪽 두 판만큼 늘고, 짧은 쪽 마지막 판이 남는 높이를 받는다 */
+  .ms .todo-board {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: "list imp" "list due" "done done";
+  }
+  .ms .done-in {
+    --dbar-h: 130px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 0 60px;
+    align-items: end;
+  }
+  .ms .dbars {
+    order: 2;
+    margin: 0 -3px;
+  }
+  .ms .dlog {
+    align-self: start;
+  }
 }
 
 /* ── 시트 ─────────────────────────────────────────────────────────── */
@@ -1028,7 +1139,7 @@
   all: unset;
   position: absolute;
   inset: 0;
-  background: rgba(2, 6, 23, 0.35);
+  background: oklch(0.27 0.04 320 / 0.38);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -1043,10 +1154,9 @@
   max-height: 86vh;
   overflow-y: auto;
   box-sizing: border-box;
-  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-  border-radius: 28px 28px 0 0;
-  background: var(--card);
-  box-shadow: 0 -12px 40px -12px rgba(2, 6, 23, 0.35);
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-radius: 26px 26px 0 0;
+  background: #fff;
   transform: translate(-50%, 105%);
   transition: transform 0.32s var(--ease);
 }
@@ -1054,16 +1164,16 @@
   transform: translate(-50%, 0);
 }
 .ms .todo-handle {
-  width: 38px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--td-line);
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: oklch(0.88 0.015 320);
   margin: 0 auto 12px;
 }
 .ms .todo-opts-t {
   margin: 0 4px 6px;
-  font: 600 14px var(--f);
-  color: var(--muted-fg);
+  font: 700 14px var(--f);
+  color: var(--mute);
   overflow-wrap: anywhere;
 }
 .ms .todo-opt {
@@ -1073,9 +1183,10 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 13px 4px;
-  border-bottom: 1px solid var(--td-line);
-  font: 600 14px var(--f-body);
+  min-height: 52px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  font: 700 15px var(--f);
   color: var(--ink);
   cursor: pointer;
 }
@@ -1083,28 +1194,50 @@
   border-bottom: 0;
 }
 .ms .todo-opt:focus-visible {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--ink);
   outline-offset: -2px;
   border-radius: 10px;
 }
 .ms .todo-opt em {
   margin-left: auto;
-  font: 500 12px var(--f);
+  font: 700 12.5px var(--f);
   font-style: normal;
-  color: var(--td-b1);
+  color: var(--mute);
+}
+
+@media (min-width: 761px) {
+  .ms .todo-panel {
+    top: 50%;
+    bottom: auto;
+    padding: 22px 24px 24px;
+    border-radius: 26px;
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 24px));
+    transition:
+      transform 0.32s var(--ease),
+      opacity 0.2s;
+  }
+  .ms .todo-sheet.on .todo-panel {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  .ms .todo-handle {
+    display: none;
+  }
 }
 
 /* ── 만들기·수정 ─────────────────────────────────────────────────────── */
 .ms .todo-new {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 .ms .todo-new-t {
   all: unset;
   box-sizing: border-box;
   width: 100%;
-  padding: 4px 0;
-  font: 600 19px / 1.4 var(--f);
+  padding: 8px 2px;
+  font: 800 20px / 1.4 var(--f);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -1117,19 +1250,23 @@
   max-height: 50vh;
   overflow-y: auto;
   /* iOS Safari 는 16px 미만 입력칸에 포커스하면 화면을 확대한다 — 입력칸은 전부 16px 이상 */
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--plain-p);
   font: 400 16px / 1.5 var(--f);
-  color: var(--muted-fg);
+  color: var(--ink);
   white-space: pre-wrap;
   /* all: unset 이 textarea 기본 줄바꿈까지 지워 긴 URL 에서 가로 스크롤이 생겼다(2026-11-02) */
   overflow-wrap: anywhere;
 }
 .ms .todo-new-t::placeholder,
 .ms .todo-new-b::placeholder {
-  color: var(--muted-fg);
-  opacity: 0.7;
+  color: var(--mute);
+  opacity: 1;
 }
 .ms .todo-edit .todo-new-t {
-  border-bottom: 1px solid var(--td-line);
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 8px;
 }
 .ms .todo-pills {
@@ -1143,27 +1280,27 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 11px;
-  border: 1px solid var(--td-line);
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 999px;
-  font: 500 12.5px var(--f);
-  color: var(--muted-fg);
+  background: var(--plain-p);
+  /* 줄 높이를 못 박지 않으면 이모지가 든 알약만 글자가 내려앉는다 */
+  font: 700 14px / 1.4 var(--f);
+  color: var(--ink);
   cursor: pointer;
 }
 .ms .todo-pill.on {
-  color: var(--td-b1);
-  border-color: color-mix(in srgb, var(--td-b1) 40%, transparent);
-  background: color-mix(in srgb, var(--td-b1) 8%, transparent);
+  background: var(--ai-p);
+  color: var(--ai-i);
 }
 .ms .todo-pill.imp.on {
-  color: var(--td-imp);
-  border-color: color-mix(in srgb, var(--td-imp) 45%, transparent);
-  background: color-mix(in srgb, var(--td-imp) 10%, transparent);
-  font-weight: 600;
+  background: var(--gh-p);
+  color: var(--gh-i);
 }
 .ms .todo-pill:focus-visible,
 .ms .todo-pill:focus-within {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .ms .todo-xf {
@@ -1180,12 +1317,12 @@
 }
 .ms .todo-xf-ph {
   position: absolute;
-  inset: 0 34px 0 11px;
+  inset: 0 34px 0 14px;
   display: flex;
   align-items: center;
   pointer-events: none;
   font: 500 16px var(--f);
-  color: var(--muted-fg);
+  color: var(--mute);
 }
 .ms .todo-xf-f:focus-within .todo-xf-ph {
   display: none;
@@ -1207,35 +1344,43 @@
   transform: translateY(-50%);
   border-radius: 50%;
   font-size: 13px;
-  color: var(--muted-fg);
+  color: var(--mute);
   cursor: pointer;
 }
 .ms .todo-xf-x:focus-visible {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--ink);
 }
 .ms .todo-xf input {
   all: unset;
   box-sizing: border-box;
   flex: 1;
   min-width: 0;
-  min-height: 40px;
-  padding: 9px 34px 9px 11px;
-  border-radius: 10px;
-  background: var(--td-tint);
+  min-height: 44px;
+  padding: 9px 34px 9px 14px;
+  border-radius: 14px;
+  background: var(--plain-p);
   font: 500 16px var(--f);
   color: var(--ink);
+}
+.ms .todo-xf input::placeholder {
+  color: var(--mute);
+  opacity: 1;
+}
+/* 비어 있으면 지우기 버튼이 없다 — 달력 아이콘을 오른쪽 끝에 붙인다 */
+.ms .todo-xf input[data-empty="true"] {
+  padding-right: 14px;
 }
 .ms .todo-xf input:disabled {
   opacity: 0.45;
 }
 .ms .todo-xf input:focus-visible {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 
 /* 첨부 미리보기 */
 .ms .todo-wait {
-  color: var(--muted-fg);
+  color: var(--mute);
   font-size: 13px;
 }
 .ms .todo-thumbs {
@@ -1252,8 +1397,8 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: var(--td-tint);
-  border: 1px solid var(--td-line);
+  background: var(--plain-p);
+  border: 1px solid var(--line);
   text-decoration: none;
 }
 .ms .todo-file img {
@@ -1264,7 +1409,7 @@
 .ms .todo-file em {
   font: 500 9.5px / 1.2 var(--f);
   font-style: normal;
-  color: var(--muted-fg);
+  color: var(--mute);
   padding: 3px;
   text-align: center;
   overflow-wrap: anywhere;
@@ -1277,8 +1422,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid var(--td-line);
-  border-top-color: var(--td-b1);
+  border: 2px solid var(--line);
+  border-top-color: var(--ink);
   animation: td-rot 0.8s linear infinite;
 }
 .ms .todo-file button {
@@ -1314,35 +1459,63 @@
 }
 .ms .todo-btn {
   all: unset;
-  padding: 10px 18px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: 999px;
-  font: 700 14px var(--f);
+  font: 800 14px var(--f);
   color: var(--ink);
-  background: var(--td-tint);
+  background: var(--plain-p);
   cursor: pointer;
 }
 .ms .todo-btn.primary {
   color: #fff;
-  background: var(--td-b1);
+  background: var(--ink);
+}
+/* 만들기의 「추가」는 한 줄을 다 쓴다 */
+.ms .todo-new:not(.todo-edit) .todo-btn.primary {
+  flex: 1;
+  min-height: 52px;
+  font-size: 16px;
 }
 .ms .todo-btn.danger {
   color: #fff;
-  background: var(--td-red);
+  background: var(--hot);
+}
+/* 수정 화면은 한 줄에 네 개 — 좁은 휴대폰(360px)까지 한 줄에 들어가게 */
+@media (max-width: 420px) {
+  .ms .todo-edit .todo-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ms .todo-edit .todo-actions .todo-pill {
+    padding: 0 10px;
+  }
+  .ms .todo-edit .todo-btn {
+    padding: 0 13px;
+  }
 }
 .ms .todo-btn:disabled {
   opacity: 0.35;
   cursor: default;
 }
 .ms .todo-btn:focus-visible {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 /* ── 상세 ───────────────────────────────────────────────────────────── */
+.ms .todo-dt-imp {
+  margin: 0 0 2px;
+  font: 800 12px / 1.5 var(--f);
+  color: var(--gh-i);
+}
 .ms .todo-dt h3 {
   margin: 0;
-  font: 700 20px / 1.35 var(--f);
-  letter-spacing: -0.025em;
+  font: 800 20px / 1.35 var(--f);
+  letter-spacing: -0.02em;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -1352,8 +1525,8 @@
   padding: 3px;
   border: 0;
   min-width: 0;
-  border-radius: 12px;
-  background: var(--td-tint);
+  border-radius: 999px;
+  background: var(--plain-p);
 }
 /* 라디오는 라벨 전체에 투명하게 겹쳐 둔다 — 누르는 곳이 곧 입력칸 */
 .ms .todo-segs input {
@@ -1368,11 +1541,13 @@
 .ms .todo-segs label {
   position: relative;
   flex: 1;
-  padding: 8px 0;
-  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 999px;
   text-align: center;
-  font: 600 12.5px var(--f-body);
-  color: var(--muted-fg);
+  font: 700 13.5px var(--f);
+  color: var(--mute);
   cursor: pointer;
   transition:
     background 0.25s,
@@ -1382,16 +1557,16 @@
   color: #fff;
 }
 .ms .todo-segs .seg-todo.on {
-  background: var(--st-todo);
+  background: var(--gh-i);
 }
 .ms .todo-segs .seg-progress.on {
-  background: var(--st-prog);
+  background: var(--ai-i);
 }
 .ms .todo-segs .seg-done.on {
-  background: var(--st-done);
+  background: var(--world-i);
 }
 .ms .todo-segs label:has(:focus-visible) {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 .ms .todo-kv {
@@ -1401,13 +1576,13 @@
   display: flex;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--td-line);
+  border-bottom: 1px solid var(--line);
   font-size: 13.5px;
 }
 .ms .todo-kv dt {
   flex: none;
   width: 44px;
-  color: var(--muted-fg);
+  color: var(--mute);
 }
 .ms .todo-kv dd {
   margin: 0;
@@ -1418,13 +1593,13 @@
   margin-top: 0;
 }
 .ms .todo-kv a {
-  color: var(--td-b1);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .ms .todo-note {
   margin: 12px 0 0;
   font-size: 14px;
-  color: var(--muted-fg);
+  color: var(--mute);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1432,7 +1607,7 @@
   margin-top: 16px;
   padding: 14px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--td-red) 8%, transparent);
+  background: color-mix(in srgb, var(--hot) 8%, transparent);
 }
 .ms .todo-confirm p {
   margin: 0;
@@ -1447,15 +1622,14 @@
 .ms .todo-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tabbar) + 24px);
   z-index: 60;
   max-width: calc(100% - 32px);
   padding: 10px 16px;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--ink);
-  color: var(--card);
-  font: 600 13px var(--f);
-  box-shadow: var(--shadow);
+  color: #fff;
+  font: 700 14px var(--f);
   transform: translate(-50%, 12px);
   opacity: 0;
   pointer-events: none;
@@ -1506,20 +1680,20 @@
 .ms .todo-md blockquote {
   padding: 6px 10px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--muted-fg) 8%, transparent);
-  color: var(--muted-fg);
+  background: color-mix(in srgb, var(--mute) 8%, transparent);
+  color: var(--mute);
 }
 .ms .todo-md code {
   padding: 1px 5px;
   border-radius: 5px;
   font-size: 0.92em;
-  background: color-mix(in srgb, var(--muted-fg) 15%, transparent);
+  background: color-mix(in srgb, var(--mute) 15%, transparent);
 }
 .ms .todo-md pre {
   padding: 10px 12px;
   overflow-x: auto;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--muted-fg) 15%, transparent);
+  background: color-mix(in srgb, var(--mute) 15%, transparent);
 }
 .ms .todo-md pre code {
   padding: 0;
@@ -1527,21 +1701,21 @@
   white-space: pre;
 }
 .ms .todo-md a {
-  color: var(--td-b1);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .ms .todo-md-preview {
   margin-top: 6px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: var(--td-tint);
+  background: var(--plain-p);
 }
 .ms .todo-md-preview > span {
   display: block;
   margin-bottom: 4px;
   font: 600 11px var(--f);
   letter-spacing: 0.06em;
-  color: var(--muted-fg);
+  color: var(--mute);
 }
 .ms .todo-md-preview .todo-note {
   margin: 0;

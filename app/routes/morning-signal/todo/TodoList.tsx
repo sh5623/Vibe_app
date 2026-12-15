@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import LatticeLoader from '@/components/react-bits/LatticeLoader'
 import { springDone } from '@/components/react-bits/SpringCheck'
 import { useTodoList, useUpdateTodo } from '@/hooks/use-morning-signal-todo'
@@ -15,21 +15,21 @@ import {
   splitPending,
 } from './todo-model'
 
-// 「남은 일」 목록 — 보드(TodoBoard)의 남은 일 카드 본문. 시안 todo.js listHTML · views.css .tasks/.task/.tick-btn/.star.
-// 중요 표시는 제목 옆 별(★)뿐 — 진행 중 → 할 일 묶음에 섞여 들어가고, 별빛 상자는 「중요」 카드(TodoBoard)에 있다. 줄마다 상태 칩, 거르기(전체·할 일·진행 중)는 보드가 정한다.
+// 「남은 일」 목록 — 보드(TodoBoard)의 남은 일 판 본문.
+// 중요 표시는 제목 옆 별(★)뿐 — 진행 중 → 할 일 묶음에 섞여 들어가고, 따로 모은 목록은 「중요」 판에 있다.
+// 거르기(전체·할 일·진행 중)와 상태 시트를 열 할 일은 보드가 정한다(「중요」 판에서도 상태를 바꾸므로).
 
 /** DONE 이 된 줄이 「남은 일」에서 빠지기까지 — 체크 모션(~0.45s) + 접힘(0.36s) + 여유 */
 const LEAVE_MS = 850
 const ENTER_MS = 900
-/** 줄 끝 상태 칩 — 글자는 STATUS_LABEL, 색은 상태 카드 범례와 같은 계열(할 일 회색 · 진행 중 파랑 · 완료 진초록). 빠지는 동안의 DONE 은 완료 */
-export const STATUS_CHIP: Record<TodoStatus, { label: string; cls: string }> = {
-  todo: { label: STATUS_LABEL.todo, cls: 'chip' },
-  in_progress: { label: STATUS_LABEL.in_progress, cls: 'chip ai' },
-  done: { label: STATUS_LABEL.done, cls: 'chip ok' },
+/** 줄 끝 상태 알약 색 — 하늘 띠의 블록과 같은 계열(진행 중 보라 · 할 일 살구 · 완료 초록). 빠지는 동안의 DONE 은 완료 */
+const STATUS_PILL: Record<TodoStatus, string> = {
+  todo: 'pill s-todo',
+  in_progress: 'pill s-progress',
+  done: 'pill s-done',
 }
 
-/** 시안 todo.js STAR — 중요 표시 */
-export const STAR_ICON = (
+const STAR_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
   </svg>
@@ -45,77 +45,47 @@ interface Leaving {
   index: number
 }
 
-const ICON = {
-  note: (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 6h14M5 12h14M5 18h9"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  link: (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  clip: (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-}
-
 /** `YYYY-MM-DD` → `M/D` */
 function md(date: string): string {
   const [, m = '', d = ''] = date.split('-')
   return `${Number(m)}/${Number(d)}`
 }
 
-interface RowProps {
+/** 남은 일 줄의 작은 정보 — 등록일 · 마감 · 딸린 것 */
+function rowMeta(t: Todo, today: string): ReactNode {
+  const due = dueText(t)
+  return (
+    <>
+      <span>{md(t.createdDate)} 등록</span>
+      {due && <span className={isDueSoon(t, today) ? 'soon' : undefined}>마감 {due}</span>}
+      {t.body && <span>메모</span>}
+      {t.link && <span>링크</span>}
+      {t.attachments.length > 0 && <span>첨부</span>}
+    </>
+  )
+}
+
+interface TodoRowProps {
   t: Todo
-  today: string
-  leaving?: boolean
-  entering?: boolean
+  /** 제목 아래 작은 정보 — span 을 나란히 두면 가운뎃점으로 이어진다 */
+  meta: ReactNode
+  /** 제목 옆 별 */
+  star?: boolean
+  className?: string
   onStatus: (t: Todo) => void
   onOpen: (id: string) => void
 }
 
-function Row({ t, today, leaving, entering, onStatus, onOpen }: RowProps) {
-  const due = dueText(t)
-  const chip = STATUS_CHIP[t.status]
-  const cls = [
-    'task',
-    'trow',
-    `s-${statusClass(t.status)}`,
-    leaving ? 'leaving' : '',
-    entering ? 'enter' : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
+/** 할 일 한 줄 — 상태 동그라미 | 제목 + 작은 정보 | 상태 알약. 「남은 일」과 「중요」가 같이 쓴다 */
+export function TodoRow({ t, meta, star, className, onStatus, onOpen }: TodoRowProps) {
   return (
-    <li className={cls} data-id={t.id}>
+    <li
+      className={`trow s-${statusClass(t.status)}${className ? ` ${className}` : ''}`}
+      data-id={t.id}
+    >
       <button
         type="button"
-        className="trow-ck tick-btn"
+        className="trow-ck"
         aria-label="상태 바꾸기"
         onClick={() => onStatus(t)}
       >
@@ -124,23 +94,15 @@ function Row({ t, today, leaving, entering, onStatus, onOpen }: RowProps) {
       <button type="button" className="trow-tx" onClick={() => onOpen(t.id)}>
         <span className="trow-h">
           <span className="trow-tt">{t.title}</span>
-          {t.important && (
+          {star && (
             <span className="star" role="img" aria-label="중요">
               {STAR_ICON}
             </span>
           )}
         </span>
-        <span className="trow-mt">
-          <span className="tx">{md(t.createdDate)} 등록</span>
-          {due && (
-            <span className={`tx trow-due${isDueSoon(t, today) ? ' soon' : ''}`}>마감 {due}</span>
-          )}
-          {t.body && <span title="메모">{ICON.note}</span>}
-          {t.link && <span title="링크">{ICON.link}</span>}
-          {t.attachments.length > 0 && <span title="첨부">{ICON.clip}</span>}
-        </span>
+        <span className="trow-mt">{meta}</span>
       </button>
-      <span className={chip.cls}>{chip.label}</span>
+      <span className={STATUS_PILL[t.status]}>{STATUS_LABEL[t.status]}</span>
     </li>
   )
 }
@@ -150,6 +112,7 @@ export function TodoLoader({ label }: { label: string }) {
   return (
     <span className="todo-loader">
       <LatticeLoader
+        idleOpacity={0.45}
         label={label}
         grid={4}
         pattern="sweep"
@@ -165,6 +128,9 @@ interface TodoListProps {
   onOpen: (id: string) => void
   /** 상태 거르기 — 전체 · 할 일 · 진행 중 */
   filter: PendingFilter
+  /** 상태 시트를 연 할 일 */
+  statusFor: Todo | null
+  onStatusFor: (t: Todo | null) => void
   /** 방금 만든 할 일 — 등장 모션을 준다 */
   newId?: string | null
   onError?: (message: string) => void
@@ -175,13 +141,14 @@ interface TodoListProps {
 export default function TodoList({
   onOpen,
   filter,
+  statusFor,
+  onStatusFor,
   newId,
   onError,
   onPendingCount,
 }: TodoListProps) {
   const list = useTodoList(true)
   const update = useUpdateTodo()
-  const [statusFor, setStatusFor] = useState<Todo | null>(null)
   const [leaving, setLeaving] = useState<Map<string, Leaving>>(new Map())
   const [entering, setEntering] = useState<Set<string>>(new Set())
 
@@ -220,7 +187,7 @@ export default function TodoList({
 
   const pick = (s: TodoStatus) => {
     const t = statusFor
-    setStatusFor(null)
+    onStatusFor(null)
     if (!t || t.status === s) return
     if (s === 'done' && t.status !== 'done') {
       const group: Group = pendingGroup(t)
@@ -258,29 +225,32 @@ export default function TodoList({
   if (list.isError && !list.data) return <p className="empty">목록을 불러오지 못했어요</p>
 
   const row = (t: Todo) => (
-    <Row
+    <TodoRow
       key={t.id}
       t={t}
-      today={today}
-      leaving={leaving.has(t.id)}
-      entering={entering.has(t.id) || t.id === newId}
-      onStatus={setStatusFor}
+      meta={rowMeta(t, today)}
+      star={t.important}
+      className={
+        leaving.has(t.id) ? 'leaving' : entering.has(t.id) || t.id === newId ? 'enter' : undefined
+      }
+      onStatus={onStatusFor}
       onOpen={onOpen}
     />
   )
 
   return (
     <div className="todo-pending">
-      {pendingAll.length === 0 && items.length === 0 ? (
-        <p className="empty">아직 할 일이 없어요. Add로 첫 할 일을 만들어 보세요.</p>
-      ) : live.length === 0 && leaving.size === 0 ? (
-        <p className="empty">남은 일이 없어요</p>
+      {live.length === 0 && leaving.size === 0 ? (
+        <p className="empty">
+          남은 일이 없어요.{' '}
+          {items.length === 0 ? 'Add로 첫 할 일을 넣어 보세요.' : 'Add로 다음 할 일을 넣어 보세요.'}
+        </p>
       ) : rest.length === 0 ? (
         <p className="empty">이 상태의 할 일이 없어요.</p>
       ) : (
-        <>{rest.length > 0 && <ul className="tasks">{rest.map(row)}</ul>}</>
+        <ul className="tasks">{rest.map(row)}</ul>
       )}
-      <StatusSheet todo={statusFor} onPick={pick} onClose={() => setStatusFor(null)} />
+      <StatusSheet todo={statusFor} onPick={pick} onClose={() => onStatusFor(null)} />
     </div>
   )
 }

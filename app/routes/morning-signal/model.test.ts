@@ -11,18 +11,15 @@ import day1119 from '../../../e2e/fixtures/day-1119.json'
 import {
   alertItems,
   calendarCells,
-  deriveTops,
-  domain,
-  feedRows,
   fePicks,
   headlineParts,
   kstTime,
   labelKo,
-  mixModel,
   pickInitialDate,
   safeUrl,
+  skyGradient,
+  storiesOf,
   TAB_LABEL,
-  tabCount,
   WD_KO,
 } from './model'
 
@@ -47,8 +44,8 @@ describe('WD_KO', () => {
 })
 
 describe('labelKo', () => {
-  it('월 일 (요일)', () => expect(labelKo('2026-10-19')).toBe('10월 19일 (월)'))
-  it('한 자리 날짜', () => expect(labelKo('2026-11-05')).toBe('11월 5일 (목)'))
+  it('월 일 요일', () => expect(labelKo('2026-10-19')).toBe('10월 19일 월요일'))
+  it('한 자리 날짜', () => expect(labelKo('2026-11-05')).toBe('11월 5일 목요일'))
 })
 
 describe('kstTime', () => {
@@ -151,31 +148,9 @@ describe('headlineParts', () => {
   })
 })
 
-describe('deriveTops', () => {
-  it('takes the first ai/world title and the FE pick (else most stars today)', () => {
-    const tops = deriveTops({
-      ai: feedOf('ai', [{ ...aiItem('high'), title: 'A1' }]),
-      world: feedOf('world', [{ ...worldItem('경제'), title: 'W1' }]),
-      gh: feedOf('gh', [
-        ghItem('a/top', 900, { starsToday: '+900' }),
-        ghItem('b/pick', 10, { starsToday: '+10', fePick: true }),
-      ]),
-    })
-    expect(tops).toEqual([
-      { theme: 'ai', text: 'A1' },
-      { theme: 'world', text: 'W1' },
-      { theme: 'gh', text: 'b/pick · 오늘 +10' },
-    ])
-    expect(deriveTops({ gh: feedOf('gh', [ghItem('a/x', null), ghItem('b/y', 5)]) })).toEqual([
-      { theme: 'gh', text: 'b/y · 오늘' },
-    ])
-    expect(deriveTops({})).toEqual([])
-  })
-})
+// ---------- 소식 한 건 ----------
 
-// ---------- 피드 ----------
-
-describe('safeUrl / domain', () => {
+describe('safeUrl', () => {
   it('passes only http(s)', () => {
     expect(safeUrl('https://a.com/x')).toBe('https://a.com/x')
     expect(safeUrl('HTTP://a.com')).toBe('HTTP://a.com')
@@ -183,10 +158,6 @@ describe('safeUrl / domain', () => {
     expect(safeUrl('')).toBeNull()
     expect(safeUrl(null)).toBeNull()
     expect(safeUrl(5)).toBeNull()
-  })
-  it('strips www and falls back to raw on parse failure', () => {
-    expect(domain('https://www.fourweekmba.com/a')).toBe('fourweekmba.com')
-    expect(domain('not a url')).toBe('not a url')
   })
 })
 
@@ -201,74 +172,107 @@ const ai1 = (o: Partial<AiItem> = {}): AiItem => ({
   ...o,
 })
 
-describe('feedRows', () => {
-  it('ai maps chip, tags, meta, link', () => {
-    const [r] = feedRows('ai', feedOf('ai', [ai1()]))
-    expect(r?.chip).toEqual({ cls: 'h', text: 'FE 높음' })
-    expect(r?.tags).toEqual(['루머'])
-    expect(r?.meta).toBe('게재 2026-10-18')
-    expect(r?.link).toEqual({ href: 'https://www.fourweekmba.com/x', label: 'fourweekmba.com ↗' })
-    expect(r?.impactNote).toBe('N')
-    expect(r?.grade).toBe('A')
+describe('storiesOf', () => {
+  const w: WorldItem = { ...worldItem('경제'), url: 'https://a.com', grade: 'B' }
+  const g = ghItem('a/b', 2213, {
+    url: 'https://github.com/a/b',
+    description: 'D',
+    impactNote: 'G',
+    language: 'TypeScript',
+    stars: '52,971',
+    starsToday: '+2,213',
+    impact: 'high',
   })
-  it('drops non-http urls', () => {
-    const rows = feedRows(
-      'ai',
-      feedOf('ai', [ai1({ url: 'javascript:alert(1)' }), ai1({ url: '' })])
-    )
-    expect(rows.map((r) => r.link)).toEqual([null, null])
-  })
-  it('world uses category chip and no impact note', () => {
-    const w: WorldItem = {
-      title: 'W',
-      summary: 'S',
-      publishedAt: null,
-      category: '경제',
-      url: 'https://a.com',
-      grade: 'B',
-    }
-    const [r] = feedRows('world', feedOf('world', [w]))
-    expect(r?.chip).toEqual({ cls: 'c', text: '경제' })
-    expect(r?.meta).toBe('')
-    expect(r?.impactNote).toBeNull()
-  })
-  it('gh meta and fePick chip', () => {
-    const g = ghItem('a/b', 2213, {
-      url: 'https://github.com/a/b',
-      description: 'D',
-      language: 'TypeScript',
-      stars: '52,971',
-      starsToday: '+2,213',
-      fePick: true,
-      grade: null as unknown as GhItem['grade'],
+
+  it('AI → World → GitHub 순서로 순번을 잇는다', () => {
+    const r = storiesOf({
+      gh: feedOf('gh', [g]),
+      world: feedOf('world', [w, w]),
+      ai: feedOf('ai', [ai1()]),
     })
-    const [r] = feedRows('gh', feedOf('gh', [g]))
+    expect(r.map((s) => [s.k, s.theme])).toEqual([
+      [0, 'ai'],
+      [1, 'world'],
+      [2, 'world'],
+      [3, 'gh'],
+    ])
+  })
+  it('AI 는 FE 영향 · 예정 · FE 메모 · 게재일을 싣는다', () => {
+    const [r] = storiesOf({ ai: feedOf('ai', [ai1({ tags: ['예정'] })]) })
+    expect(r?.facts).toEqual([
+      { text: 'FE 높음', kind: 'hot' },
+      { text: '예정', kind: 'hot' },
+    ])
+    expect(r?.note).toEqual({ label: 'FE', text: 'N' })
+    expect(r?.detail).toBe('게재 2026-10-18 · 검증 A')
+    expect(r?.link).toEqual({ href: 'https://www.fourweekmba.com/x', label: '원문 보기' })
+    const [low] = storiesOf({ ai: feedOf('ai', [ai1({ impact: 'low', tags: undefined })]) })
+    expect(low?.facts).toEqual([{ text: 'FE 낮음' }])
+  })
+  it('http 가 아닌 주소는 링크로 만들지 않는다', () => {
+    const r = storiesOf({
+      ai: feedOf('ai', [ai1({ url: 'javascript:alert(1)' }), ai1({ url: '' })]),
+    })
+    expect(r.map((s) => s.link)).toEqual([null, null])
+  })
+  it('World 는 분야만, 게재일을 모르면 검증 등급만', () => {
+    const [r] = storiesOf({ world: feedOf('world', [w]) })
+    expect(r?.facts).toEqual([{ text: '경제' }])
+    expect(r?.note).toBeNull()
+    expect(r?.detail).toBe('검증 B')
+  })
+  it('GitHub 는 레포 이름 · 언어 · 오늘 늘어난 별', () => {
+    const [r] = storiesOf({ gh: feedOf('gh', [g]) })
     expect(r?.title).toBe('a/b')
-    expect(r?.meta).toBe('TypeScript · ★ 52,971 · +2,213')
-    expect(r?.chip).toEqual({ cls: 'h', text: 'FE 주목' })
-    expect(r?.link?.label).toBe('github.com/a/b ↗')
-    expect(r?.summary).toBe('D')
-    expect(r?.grade).toBeNull()
-    const [r2] = feedRows('gh', feedOf('gh', [{ ...g, fePick: false }]))
-    expect(r2?.chip).toEqual({ cls: 'l', text: 'FE 낮음' })
+    expect(r?.facts).toEqual([
+      { text: 'FE 높음', kind: 'hot' },
+      { text: 'TypeScript', kind: 'lang' },
+      { text: '+2,213', kind: 'stars' },
+    ])
+    expect(r?.note).toEqual({ label: 'FE에 쓸 곳', text: 'G' })
+    expect(r?.detail).toBe('TypeScript · ★ 52,971 · 오늘 +2,213')
+    expect(r?.link?.label).toBe('GitHub에서 보기')
+    const [bare] = storiesOf({ gh: feedOf('gh', [ghItem('c/d', null)]) })
+    expect(bare?.facts).toEqual([])
+    expect(bare?.detail).toBe('')
   })
-  it('missing feed gives no rows', () => {
-    expect(feedRows('ai', undefined)).toEqual([])
-  })
-})
-
-describe('tabCount', () => {
-  it('maps missing, empty and filled', () => {
-    expect(tabCount(undefined)).toEqual({ text: '수집 실패', bad: true })
-    expect(tabCount(feedOf('ai', []))).toEqual({ text: '0건', bad: true })
-    expect(tabCount(feedOf('ai', [ai1(), ai1(), ai1(), ai1(), ai1()]))).toEqual({
-      text: '5',
-      bad: false,
+  it('무거운 소식일수록 블록이 높고 24–74px 를 벗어나지 않는다', () => {
+    const r = storiesOf({
+      ai: feedOf('ai', [ai1(), ai1({ impact: 'mid' }), ai1({ impact: 'low', grade: 'B' })]),
+      world: feedOf('world', [w]),
+      gh: feedOf('gh', [g, ghItem('c/d', 3)]),
     })
+    const h = r.map((s) => s.height)
+    expect(h).toEqual([72, 54, 35, 46, 74, 46])
+    expect(Math.max(...h)).toBeLessThanOrEqual(74)
+    expect(Math.min(...h)).toBeGreaterThanOrEqual(24)
+  })
+  it('받은 피드가 없으면 빈 배열', () => {
+    expect(storiesOf({})).toEqual([])
   })
 })
 
-// ---------- NEWS 계산 함수 ----------
+describe('skyGradient', () => {
+  it('제곱근 비율로 자리를 나누고 색을 가운데에 찍는다', () => {
+    expect(
+      skyGradient([
+        ['ai', 1],
+        ['world', 4],
+        ['gh', 9],
+      ])
+    ).toBe('linear-gradient(100deg, var(--ai-p) 8.3%, var(--world-p) 33.3%, var(--gh-p) 75.0%)')
+  })
+  it('0건인 테마도 최소 자리를 받는다', () => {
+    expect(
+      skyGradient([
+        ['ai', 0],
+        ['world', 0],
+      ])
+    ).toBe('linear-gradient(100deg, var(--ai-p) 25.0%, var(--world-p) 75.0%)')
+  })
+})
+
+// ---------- 챙길 것 · FE 추천 ----------
 // fixture: 시안 data.js 의 11월 19일 데이터(AI 3 · World 5 · GitHub 15), `{ day, feeds }` 응답 모양 그대로.
 const fx = day1119.feeds as unknown as Feeds
 const due = (title: string, dueDate: string, dueTime: string | null = null) => ({
@@ -278,24 +282,23 @@ const due = (title: string, dueDate: string, dueTime: string | null = null) => (
 })
 
 describe('TAB_LABEL', () => {
-  it('소식 탭 이름', () => expect(TAB_LABEL).toEqual({ ai: 'AI', world: 'World', gh: 'GitHub' }))
+  it('테마 이름', () => expect(TAB_LABEL).toEqual({ ai: 'AI', world: 'World', gh: 'GitHub' }))
 })
 
 describe('alertItems', () => {
   it('World 제목의 「오늘」 → 오늘, AI 태그 「예정」 → 예정 순서', () => {
     expect(alertItems(fx).map((a) => a.kind)).toEqual(['today', 'planned'])
   })
-  it('칩과 부제', () => {
+  it('앞머리 글자와 제목', () => {
     const [today, planned] = alertItems(fx)
     expect(today).toMatchObject({ chip: '오늘' })
     expect(today?.title).toContain('수능')
-    expect(today?.sub).toBe(fx.world?.items[3]?.summary)
     expect(planned).toMatchObject({ chip: '예정' })
     expect(planned?.title).toContain('Anthropic')
   })
-  it('due 는 마감 문구와 TO-DO 부제', () => {
+  it('마감 임박 할 일은 마감 날짜를 앞머리에 둔다', () => {
     const a = alertItems({}, [due('보험 갱신', '2026-11-21', '10:00')])
-    expect(a).toEqual([{ kind: 'due', title: '보험 갱신', sub: 'TO-DO', chip: '11/21 (토) 10:00' }])
+    expect(a).toEqual([{ kind: 'due', title: '보험 갱신', chip: '마감 11/21 (토) 10:00' }])
   })
   it('최대 4개', () => {
     const many = [due('a', '2026-11-20'), due('b', '2026-11-21'), due('c', '2026-11-22')]
@@ -305,29 +308,6 @@ describe('alertItems', () => {
   })
   it('해당 없으면 빈 배열', () => {
     expect(alertItems({})).toEqual([])
-  })
-})
-
-describe('mixModel', () => {
-  it('GitHub 집계 전이면 AI·World만 센다', () => {
-    const m = mixModel({ ai: fx.ai, world: fx.world })
-    expect(m.parts.map((p) => p.theme)).toEqual(['ai', 'world'])
-    expect(m.total).toBe(8)
-  })
-  it('전체 합계', () => {
-    const m = mixModel(fx)
-    expect(m.parts).toEqual([
-      { theme: 'ai', count: 3 },
-      { theme: 'world', count: 5 },
-      { theme: 'gh', count: 15 },
-    ])
-    expect(m.total).toBe(23)
-  })
-  it('impact 는 AI+GitHub 기준', () => {
-    expect(mixModel(fx).impact).toEqual({ high: 3, mid: 8, low: 7 })
-  })
-  it('빈 입력', () => {
-    expect(mixModel({})).toEqual({ total: 0, parts: [], impact: { high: 0, mid: 0, low: 0 } })
   })
 })
 

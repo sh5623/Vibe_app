@@ -1,11 +1,7 @@
-import { useEffect, useState } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
 
-/**
- * 상단 막대(데스크톱 가운데 탭 · 오른쪽 날짜 칸) · 휴대폰 하단 탭 바 — 2026-11-19 B안 설계 §4.
- * 시안(second-brain `.wiki-automation/specs/2026-11-19-morning-signal-redesign-mockup/base.css`)의
- * .top·.top-in·.brand·.views 와 ≤760px 탭 바 규칙을 React 로 옮겼다.
- */
+/** 로고·보기 전환 줄(하늘 띠 맨 위)과 휴대폰 하단 탭 바 — 2026-12-15 개편(.showpiece/morning-signal-web). */
 
 export type MsView = 'news' | 'todo'
 
@@ -18,7 +14,7 @@ const ICONS = {
   ),
   todo: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <rect x="4" y="4" width="16" height="16" rx="5" />
       <path d="m8 12 3 3 5-6" />
     </svg>
   ),
@@ -29,84 +25,46 @@ const VIEWS = [
   { key: 'todo', label: 'TO-DO', to: '/morning-signal/todo' },
 ] as const
 
-/** 「동작 줄이기」면 보기 전환을 View Transition 없이 바로 바꾼다(설계 §6.1-3) */
-const reduceMotion = () =>
+/** 「동작 줄이기」를 켰는지 — 보기 전환·스크롤을 바로 옮긴다 */
+export const reduceMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 시안 B 로고 — 남색 바탕에 눈금 세 줄(노랑 · 흰색 · 반투명 흰색) */
+/** 로고 — 세 테마 색 블록(AI · World · GitHub). 첫 화면의 블록 띠와 같은 모양이다 */
 export function Logo() {
   return (
-    <span className="logo" aria-hidden="true">
-      {/* biome-ignore lint/a11y/noSvgWithoutTitle: 장식 — 부모 span 이 aria-hidden 이다 */}
-      <svg viewBox="0 0 32 32">
-        <rect width="32" height="32" rx="9" fill="#1e3a8a" />
-        <rect x="7.5" y="8.5" width="7" height="3" rx="1.5" fill="#fbbf24" />
-        <rect x="7.5" y="14.5" width="17" height="4.2" rx="2.1" fill="#ffffff" />
-        <rect x="7.5" y="21.5" width="11" height="3" rx="1.5" fill="#ffffff" fillOpacity=".5" />
-      </svg>
-    </span>
+    <svg className="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="3" y="15" width="7.6" height="14" rx="3.2" fill="var(--ai)" />
+      <rect x="12.2" y="6" width="7.6" height="23" rx="3.2" fill="var(--world)" />
+      <rect x="21.4" y="11" width="7.6" height="18" rx="3.2" fill="var(--gh)" />
+    </svg>
   )
 }
 
-/** 스크롤이 40px 를 넘으면 true — 상단 막대에 배경·선이 붙는다 */
-function useScrolled() {
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
-  return scrolled
+/** 남은 일 수 — TO-DO 목록을 받은 뒤에만(0 이하·모름이면 숨김) */
+function Badge({ n }: { n: number | null }) {
+  return n && n > 0 ? <em className="bdg">{n > 99 ? '99+' : n}</em> : null
 }
 
 interface TopBarProps {
   view: MsView
-  /** 오른쪽 칸(.top-slot) — 날짜 이동 등을 포털로 넣는다 */
-  slotRef: (el: HTMLElement | null) => void
+  todoCount: number | null
+  /** 화면에 다른 큰 제목이 없을 때(PIN·빈 화면) 이름이 h1 이 된다 */
+  heading?: boolean
+  /** 오른쪽 — 날짜 앞뒤 버튼 */
+  children?: ReactNode
 }
 
-/** 3칸 격자 — 오른쪽 칸이 비어도(TO-DO) 가운데 탭 자리는 그대로다. 휴대폰에서는 가운데 탭이 숨고 하단 탭 바가 대신한다. */
-export function TopBar({ view, slotRef }: TopBarProps) {
-  const scrolled = useScrolled()
+/** 하늘 띠 맨 윗줄. 휴대폰에서는 보기 전환이 숨고 하단 탭 바가 대신한다. */
+export function TopBar({ view, todoCount, heading, children }: TopBarProps) {
   const reduce = reduceMotion()
+  const Name = heading ? 'h1' : 'span'
   return (
-    <header className={scrolled ? 'top scrolled' : 'top'}>
-      <div className="top-in">
-        <span className="brand">
-          <Logo />
-          <h1 className="bn">Morning Signal</h1>
-        </span>
-        <nav className="views" aria-label="보기 전환">
-          {VIEWS.map((v) => (
-            <Link
-              key={v.key}
-              to={v.to}
-              viewTransition={!reduce}
-              aria-current={view === v.key ? 'page' : undefined}
-            >
-              {v.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="top-slot" ref={slotRef} />
-      </div>
-    </header>
-  )
-}
-
-interface MobileTabBarProps {
-  view: MsView
-  /** 남은 일 수 — TO-DO 목록을 받은 뒤에만(0 이하·모름이면 배지 숨김) */
-  todoCount?: number | null
-}
-
-/** 760px 이하에서만 보인다(CSS). 터치 높이 48px 이상, 홈 표시줄만큼 아래 여백. */
-export function MobileTabBar({ view, todoCount }: MobileTabBarProps) {
-  const reduce = reduceMotion()
-  return (
-    <div className="tabbar">
-      <nav aria-label="보기 전환">
+    <div className="top">
+      <Name className="brand">
+        <Logo />
+        Morning Signal
+      </Name>
+      <nav className="views" aria-label="보기 전환">
         {VIEWS.map((v) => (
           <Link
             key={v.key}
@@ -114,14 +72,43 @@ export function MobileTabBar({ view, todoCount }: MobileTabBarProps) {
             viewTransition={!reduce}
             aria-current={view === v.key ? 'page' : undefined}
           >
-            {ICONS[v.key]}
-            <span>{v.label}</span>
-            {v.key === 'todo' && todoCount !== undefined && todoCount !== null && todoCount > 0 && (
-              <em className="tab-badge">{todoCount > 99 ? '99+' : todoCount}</em>
-            )}
+            {v.label}
+            {v.key === 'todo' && <Badge n={todoCount} />}
           </Link>
         ))}
       </nav>
+      {children}
     </div>
+  )
+}
+
+interface MobileTabBarProps {
+  view: MsView
+  todoCount: number | null
+}
+
+/** 760px 이하에서만 보인다(CSS). 이미 보고 있는 탭을 누르면 맨 위로 올라간다. */
+export function MobileTabBar({ view, todoCount }: MobileTabBarProps) {
+  const reduce = reduceMotion()
+  const toTop = (e: MouseEvent) => {
+    e.preventDefault()
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })
+  }
+  return (
+    <nav className="tabbar" aria-label="보기 전환">
+      {VIEWS.map((v) => (
+        <Link
+          key={v.key}
+          to={v.to}
+          viewTransition={!reduce}
+          aria-current={view === v.key ? 'page' : undefined}
+          onClick={view === v.key ? toTop : undefined}
+        >
+          {ICONS[v.key]}
+          <span>{v.label}</span>
+          {v.key === 'todo' && <Badge n={todoCount} />}
+        </Link>
+      ))}
+    </nav>
   )
 }

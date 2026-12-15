@@ -19,7 +19,7 @@
 | `/stock` | 주식 대시보드 | 야후 파이낸스 API 연동 실시간 주식 차트 |
 | `/otp` | OTP 뷰어 | OTP 코드 조회 |
 | `/ahram` | 면접 준비 | 면접 Q&A 열람 (noindex) |
-| `/morning-signal` | Morning Signal | 뉴스 대시보드(보기 전용) — KPI·벤토·피드, Supabase 조회 |
+| `/morning-signal` | Morning Signal | 뉴스 대시보드(보기 전용) — 하늘 띠·소식 블록 띠·테마 판 셋, Supabase 조회 |
 | `/morning-signal/todo` | Morning Signal TO-DO | 할 일 목록 — PIN 4자리 잠금·만들기·상태·첨부, Supabase 저장 (noindex) |
 
 ## 기술 스택
@@ -83,7 +83,7 @@ app/
 │   ├── ahram.tsx            # /ahram
 │   ├── morning-signal.tsx   # /morning-signal
 │   ├── morning-signal-todo.tsx # /morning-signal/todo
-│   ├── morning-signal-layout.tsx # 두 라우트 공통 레이아웃(왼쪽 레일·휴대폰 하단 탭 바·배경)
+│   ├── morning-signal-layout.tsx # 두 라우트 공통 레이아웃(글꼴·테마·휴대폰 하단 탭 바)
 │   └── morning-signal/      # 전용 컴포넌트·model·CSS (Shell·Nav·Header 공용, todo/ = TO-DO)
 ├── components/
 │   ├── ui/                  # shadcn/ui — 수동 수정 금지

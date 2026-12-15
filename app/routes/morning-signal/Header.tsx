@@ -50,7 +50,7 @@ function Calendar({ days, cur, onPick, ref }: CalendarProps) {
     })
 
   return (
-    <div className="card cal" role="dialog" aria-label="날짜 선택" ref={ref}>
+    <div className="cal" role="dialog" aria-label="날짜 선택" ref={ref}>
       <div className="hd">
         <button
           type="button"
@@ -58,7 +58,9 @@ function Calendar({ days, cur, onPick, ref }: CalendarProps) {
           disabled={!firstK || firstK.slice(0, 7) >= ym}
           onClick={() => shift(-1)}
         >
-          ‹
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m15 6-6 6 6 6" />
+          </svg>
         </button>
         <span>{`${month.y}년 ${month.m}월`}</span>
         <button
@@ -67,7 +69,9 @@ function Calendar({ days, cur, onPick, ref }: CalendarProps) {
           disabled={!lastK || lastK.slice(0, 7) <= ym}
           onClick={() => shift(1)}
         >
-          ›
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
         </button>
       </div>
       <div className="wk">
@@ -84,7 +88,7 @@ function Calendar({ days, cur, onPick, ref }: CalendarProps) {
           const date = c.date
           // biome-ignore lint/suspicious/noArrayIndexKey: 빈칸은 내용이 없어 순번이 곧 정체성이다
           if (date === null) return <span key={`lead-${i}`} />
-          const style: CssVars = { '--d': `${i * 14}ms`, '--dot': c.has ? 1 : 0 }
+          const style: CssVars = { '--dot': c.has ? 1 : 0 }
           return (
             <button
               key={date}
@@ -100,26 +104,54 @@ function Calendar({ days, cur, onPick, ref }: CalendarProps) {
           )
         })}
       </div>
-      <p>점이 있는 날에 뉴스가 있어요.</p>
     </div>
   )
 }
 
-interface DateNavProps {
+interface DateProps {
   days: DaySummary[]
-  cur: string | null
-  /** 직전 이동 방향: -1 과거로, 1 최근으로, 0 이동 아님(넘김 없음) */
-  dir: number
+  cur: string
   onGo: (date: string) => void
 }
 
-/** 날짜 이동(‹ 날짜 › + 달력) — 상단 막대 오른쪽 칸(.top-slot)에 포털로 들어간다. */
-export function DateNav({ days, cur, onGo }: DateNavProps) {
+/** 앞뒤 날짜 버튼 — 하늘 띠 맨 윗줄 오른쪽 */
+export function DateStep({ days, cur, onGo }: DateProps) {
+  const i = days.findIndex((d) => d.date === cur)
+  const prev = i > 0 ? days[i - 1] : undefined
+  const next = i >= 0 ? days[i + 1] : undefined
+  return (
+    <div className="step">
+      <button
+        type="button"
+        aria-label="이전 날짜"
+        disabled={!prev}
+        onClick={() => prev && onGo(prev.date)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 6-6 6 6 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        aria-label="다음 날짜"
+        disabled={!next}
+        onClick={() => next && onGo(next.date)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
+/** 날짜 — 누르면 달력이 열린다 */
+export function DateButton({ days, cur, onGo }: DateProps) {
   const [calOpen, setCalOpen] = useState(false)
   const curBtnRef = useRef<HTMLButtonElement>(null)
   const calRef = useRef<HTMLDivElement>(null)
 
-  // 날짜 버튼·달력 바깥을 누르거나 Escape 를 누르면 닫는다(레퍼런스는 둘만 stopPropagation)
+  // 날짜 버튼·달력 바깥을 누르거나 Escape 를 누르면 닫는다
   useEffect(() => {
     if (!calOpen) return
     const onClick = (e: MouseEvent) => {
@@ -129,7 +161,9 @@ export function DateNav({ days, cur, onGo }: DateNavProps) {
       setCalOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCalOpen(false)
+      if (e.key !== 'Escape') return
+      setCalOpen(false)
+      curBtnRef.current?.focus()
     }
     document.addEventListener('click', onClick)
     document.addEventListener('keydown', onKey)
@@ -139,43 +173,19 @@ export function DateNav({ days, cur, onGo }: DateNavProps) {
     }
   }, [calOpen])
 
-  const i = cur ? days.findIndex((d) => d.date === cur) : -1
-  const prev = i > 0 ? days[i - 1] : undefined
-  const next = i >= 0 && i < days.length - 1 ? days[i + 1] : undefined
-  const latest = i >= 0 && i === days.length - 1
-
   return (
-    <div className="datenav">
+    <div className="dt-w">
       <button
         type="button"
-        aria-label="이전 날짜"
-        disabled={!prev}
-        onClick={() => prev && onGo(prev.date)}
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        className="cur"
+        className="dt"
         aria-haspopup="dialog"
         aria-expanded={calOpen}
         ref={curBtnRef}
-        onClick={() => {
-          if (cur) setCalOpen((o) => !o)
-        }}
+        onClick={() => setCalOpen((o) => !o)}
       >
-        <span className="t">{cur ? labelKo(cur) : '—'}</span>
-        {latest && <em>최신</em>}
+        {labelKo(cur)}
       </button>
-      <button
-        type="button"
-        aria-label="다음 날짜"
-        disabled={!next}
-        onClick={() => next && onGo(next.date)}
-      >
-        ›
-      </button>
-      {calOpen && cur && (
+      {calOpen && (
         <Calendar
           ref={calRef}
           days={days}

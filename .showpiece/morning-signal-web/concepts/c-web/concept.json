@@ -1,0 +1,35 @@
+{
+  "id": "c-web",
+  "name": "아침 색 조각 — 웹판",
+  "oneLiner": "아티팩트에서 고른 방향 그대로, 휴대폰에서는 색 조각 띠를 손가락으로 훑어 소식을 고른다.",
+  "axes": {
+    "layout": "전폭 하늘 띠 + 아래 색 판(데스크톱 2단, 휴대폰 1단 + 아래 탭 바 2칸)",
+    "typeVoice": "두툼하고 친근한 표시체(Do Hyeon) + Pretendard",
+    "colorAnchor": "세 테마 파스텔(라벤더·민트·살구)이 바탕 면을 채움",
+    "wowType": "material",
+    "density": "여유",
+    "motionLevel": "M1"
+  },
+  "wow": "하늘 색 배합이 그날 AI·World·GitHub 건수로 정해지고, 소식 1건 = 블록 1개인 띠가 목차가 된다. 마우스는 올리면 제목 · 누르면 그 소식이 열리고, 휴대폰은 손가락을 댄 채 훑으면 제목이 바뀌고 떼면 그 소식이 열린다.",
+  "references": [],
+  "borrowed": "새 레퍼런스 없음 — 이미 고른 방향(아침 색 조각)을 넓히는 작업.",
+  "invented": "손가락으로 훑는 블록 띠와 그 위 제목 자리, 테마 바로가기 칩 3개, TO-DO 하늘의 제목 겸 범례, 하늘색이 채워진 아래 탭.",
+  "tradeoff": {
+    "gain": "휴대폰에서도 같은 색과 같은 움직임을 쓰고, 첫 화면에서 헤드라인과 첫 소식이 함께 보인다.",
+    "cost": "휴대폰 첫 화면의 약 45%를 하늘 띠가 쓴다. 소식 목록은 지금 화면보다 한 건쯤 아래에서 시작한다."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": []
+  },
+  "fonts": {
+    "display": "Do Hyeon 400 (Google Fonts, OFL-1.1)",
+    "body": "Pretendard Variable (cdn.jsdelivr.net/npm, OFL-1.1)"
+  },
+  "colors": {
+    "base": "oklch(0.99 0.004 60)",
+    "support": "oklch(0.92 0.07 65)",
+    "accent": "oklch(0.5 0.19 25)"
+  },
+  "commonPatterns": []
+}
