@@ -1,0 +1,33 @@
+{
+  "id": "a",
+  "name": "출발 안내판 (Departure board)",
+  "oneLiner": "기능 하나의 운행을 역 안내판처럼 보여 준다. 구간마다 칸이 넘어가며 대기 → 진행 → 통과로 바뀌고, 사람이 끼는 두 곳에서만 멈춘다.",
+  "axes": {
+    "layout": "왼쪽 제목 + 오른쪽 벽걸이 안내판 (2단)",
+    "typeVoice": "안내판 모노 (Martian Mono + Orbit)",
+    "colorAnchor": "콘크리트 벽 위 검은 보드 + 신호 호박색",
+    "wowType": "type-led",
+    "density": "보통",
+    "motionLevel": "M2"
+  },
+  "wow": "첫 화면의 안내판 칸이 한 글자씩 넘어가며 SPEC → 사람 1 → BUILD → REVIEW → 사람 2 → SYNC → PR 구간이 차례로 «통과»로 바뀐다. 사람 구간에서는 «멈춤»이 깜박이다 «승인»으로 넘어간다. «다시 운행»으로 다시 볼 수 있다.",
+  "references": [
+    "Vestaboard",
+    "Mergify"
+  ],
+  "borrowed": "Vestaboard — 고정된 칸 격자에서 글자 자체가 바뀌며 소식을 전한다. Mergify — 대기열의 줄마다 상태 칩을 달아 어디까지 왔는지 한눈에 보인다.",
+  "invented": "안내판 한 장이 fe-rail의 실제 실행 기록(README 예시)을 구간 · 담당 · 상태로 옮기고, 사람이 끼는 두 구간만 다른 색으로 멈춰 세운다. 같은 칸 문법으로 훅을 «멈춰 세우는 훅 / 알려 주고 지나가는 훅» 두 판으로 보여 준다.",
+  "fonts": {
+    "display": "Martian Mono 500 (라틴) + Orbit 400 (한글)",
+    "body": "Pretendard Variable",
+    "label": "Martian Mono (안내판 칸 · 명령)"
+  },
+  "colors": {
+    "base": "oklch(0.94 0.006 85)",
+    "support": "oklch(0.205 0.008 255)",
+    "accent": "oklch(0.83 0.165 85)"
+  },
+  "commonPatterns": [
+    "cream-terracotta"
+  ]
+}

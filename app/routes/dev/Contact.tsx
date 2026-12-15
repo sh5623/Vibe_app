@@ -29,9 +29,7 @@ export default function Contact() {
         </div>
       </section>
       <footer className="dv-foot">
-        <span>© 2026 이승호</span>
-        <span>Built with React Router 7 + Tailwind</span>
-        <span>커서 연출은 미리 짠 장면입니다 · 요소를 누르면 잠시 멈춰요</span>
+        <span>SeungHo Lee</span>
       </footer>
     </>
   )

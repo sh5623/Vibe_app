@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build && node scripts/social-shells.mjs",
-    "check": "biome check --write . && pnpm run check:tw && pnpm run check:e2e-waits",
+    "check": "biome check --write . && pnpm run check:tw && pnpm run check:e2e-waits && pnpm run check:css-scope",
+    "check:css-scope": "! grep -rnE '^\\.[a-z]{2,3} (a|p|h[1-6]|ul|ol|li|dl|dt|dd|pre|code|button|img|input|table)([ ,:{.[]|$)' app/routes --include='*.css' || { echo '↑ 라우트 CSS 에서 범위 클래스 바로 아래 요소 선택자(.fr p · .sp a 등)는 우선순위 (0,1,1)이라 같은 요소에 붙인 .fr-xxx 클래스(0,1,0)의 여백·색을 덮는다. :where(.fr) p 처럼 :where() 로 감싼다.'; exit 1; }",
     "check:e2e-waits": "! grep -rn 'waitForTimeout(' e2e/ --include='*.ts' | grep -v '// 고정 대기:' || { echo '↑ 이유 없는 e2e 고정 대기. 일어나야 하는 상태(애니메이션·전환·스크롤이 끝난 모습)는 expect.poll 이나 자동 재시도 단언으로 기다린다. 고정 대기는 부재 확인(정해진 시간 안에 일어나지 않음)과 연타 간격에만 쓰고, 같은 줄에 // 고정 대기: <이유> 를 단다.'; exit 1; }",
     "check:tw": "! grep -rE 'bg-gradient-to-|flex-shrink-0|flex-grow-0|@tailwind base|@tailwind components|@tailwind utilities' app/ --include='*.tsx' --include='*.ts' --include='*.css' 2>/dev/null && pnpm run check:tw-names",
     "check:tw-names": "! grep -rnE '\\.(ring|static|fixed|absolute|relative|sticky|hidden|block|inline|flex|grid|table|contents|container|truncate|border|shadow|rounded|outline|transform|transition|visible|invisible|isolate|grow|shrink|italic|underline|uppercase|lowercase|capitalize|collapse|filter|blur|invert|sr-only)([^-a-zA-Z0-9_]|$)' app/ --include='*.css' --exclude='globals.css'",

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fe-rail — 시안 B · 한 장의 표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
+img,svg{max-width:100%}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tools{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:999;display:flex;gap:6px;align-items:center;padding:6px 8px 6px 12px;border-radius:999px;background:oklch(0.2 0 0 / .9);color:oklch(0.97 0 0);font:500 12px/1 system-ui,sans-serif;box-shadow:0 6px 24px oklch(0 0 0 / .25);white-space:nowrap}
+.tools button{font:inherit;color:inherit;background:oklch(1 0 0 / .12);border:0;border-radius:999px;padding:8px 10px;cursor:pointer}
+.tools button[aria-pressed="true"]{background:oklch(0.88 0.12 95);color:oklch(0.2 0 0)}
+details.faq summary{cursor:pointer;list-style:none}details.faq summary::-webkit-details-marker{display:none}
+pre.cmd{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+:root{
+  --paper:oklch(0.975 0.006 95);--ink:oklch(0.25 0.03 265);--ink-2:oklch(0.42 0.025 265);--rule:oklch(0.25 0.03 265 / .16);
+  --acc:oklch(0.62 0.2 33);--acc-ink:oklch(0.5 0.19 33);
+  --g-skill:oklch(0.925 0.035 85);--g-spec:oklch(0.925 0.04 240);--g-build:oklch(0.925 0.045 145);--g-review:oklch(0.925 0.04 305);--g-pr:oklch(0.925 0.04 195);
+  --sans:'IBM Plex Sans KR',system-ui,sans-serif;--sym:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65}
+a{color:inherit}
+.nav{display:flex;align-items:center;gap:18px;padding:16px clamp(20px,3.4vw,48px);font-size:14px;border-bottom:1px solid var(--rule)}
+.nav .home{text-decoration:none;color:var(--ink-2)}
+.nav .mark{font-family:var(--sym);font-weight:800;font-stretch:125%;font-size:18px;margin-right:auto;letter-spacing:-0.01em}
+.langs{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.langs button{font:500 13px var(--sans);border:0;background:none;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.nav .gh{font-weight:600;text-decoration:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.story{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(28px,4vw,64px);padding:0 clamp(20px,3.4vw,48px);max-width:1440px;margin:0 auto}
+.intro{grid-column:1;grid-row:1;padding:clamp(36px,5vw,64px) 0 24px}
+.steps{grid-column:1;grid-row:2;padding-bottom:30vh}
+.tcol{grid-column:2;grid-row:1 / span 2;align-self:start;position:sticky;top:0;padding:clamp(20px,2.6vw,36px) 0 24px}
+.kicker{margin:0 0 16px;font-size:14px;color:var(--ink-2)}
+h1{font-weight:700;font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.14;letter-spacing:-0.025em;margin:0 0 20px;word-break:keep-all}
+.lead{margin:0 0 22px;color:var(--ink-2)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;padding:11px 16px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);font-size:15px;transition:background .15s,color .15s}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:oklch(0.99 0.005 95)}
+.btn.primary:hover{background:var(--acc-ink);border-color:var(--acc-ink)}
+.btn:not(.primary):hover{background:var(--ink);color:var(--paper)}
+.hint{font-size:14px;color:var(--ink-2);margin:0;padding-left:12px;border-left:3px solid var(--acc)}
+.step{min-height:68vh;padding:28px 0;display:flex;flex-direction:column;justify-content:center}
+.step .n{font:600 13px var(--mono);color:var(--ink-2)}
+.step h2{font-size:clamp(1.35rem,2vw,1.75rem);line-height:1.25;margin:6px 0 10px;letter-spacing:-0.015em;word-break:keep-all}
+.step.human h2{color:var(--acc-ink)}
+.step p{margin:0 0 14px;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12.5px var(--mono);padding:3px 8px;border-radius:4px;background:oklch(0.25 0.03 265 / .07)}
+.step{opacity:.42;transition:opacity .3s}
+.step.cur{opacity:1}
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:12px;font:500 13px var(--mono);color:var(--ink-2)}
+.prog .bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;flex:1;max-width:280px}
+.prog .bar i{height:4px;border-radius:2px;background:var(--rule)}
+.prog .bar i.on{background:var(--acc)}
+.prog .run{margin-right:auto;color:var(--ink)}
+.tbl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.55fr);grid-template-rows:repeat(7,auto);gap:5px}
+.glabel{align-self:end;font:600 12px var(--sans);color:var(--ink-2);padding:0 2px 2px}
+.el{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:76px;padding:6px 8px 7px;border-radius:5px;transition:opacity .3s,transform .3s,box-shadow .3s}
+.el .no{font:500 10.5px var(--mono);opacity:.7}
+.el .tier{position:absolute;right:7px;top:5px;font:600 10.5px var(--mono);opacity:.75}
+.el .sym{font-family:var(--sym);font-weight:700;font-stretch:118%;font-size:25px;line-height:1;letter-spacing:-0.01em}
+.el .nm{font:500 10.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el.g-you{background:var(--paper);box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc-ink)}
+.el.g-skill{background:var(--g-skill)}.el.g-spec{background:var(--g-spec)}.el.g-build{background:var(--g-build)}.el.g-review{background:var(--g-review)}.el.g-pr{background:var(--g-pr)}
+.el.h-stop{background:var(--ink);color:var(--paper)}
+.el.h-note{background:var(--paper);box-shadow:inset 0 0 0 1.5px oklch(0.25 0.03 265 / .5)}
+.el.h-note.a-note{box-shadow:inset 0 0 0 1.5px oklch(0.25 0.03 265 / .28)}
+.el:hover{transform:translateY(-2px)}
+.el[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.el.g-you[aria-pressed="true"],.el.h-stop[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--acc)}
+.tbl.lighting .el,.hk.lighting .el{opacity:.28}
+.tbl.lighting .el.lit,.hk.lighting .el.lit{opacity:1;box-shadow:0 0 0 2.5px var(--acc);transform:translateY(-2px)}
+.detail{grid-column:6;grid-row:1 / span 7;border-left:1px solid var(--rule);padding:4px 0 4px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.detail .dsym{font-family:var(--sym);font-weight:800;font-stretch:125%;font-size:54px;line-height:1;color:var(--acc-ink)}
+.detail .dname{font:600 15px var(--mono);overflow-wrap:anywhere}
+.detail .dgroup{font-size:13px;color:var(--ink-2)}
+.detail p{margin:0;font-size:14.5px}
+.detail dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px}
+.detail dt{color:var(--ink-2)}.detail dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.detail .x{display:none}
+.hk{display:grid;grid-template-columns:5.6em repeat(8,minmax(0,1fr));gap:5px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--rule)}
+.hk .glabel{align-self:center}
+.hk .el{min-height:64px}
+.hk .el .sym{font-size:20px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font:500 12px var(--mono);color:var(--ink-2)}
+.sec{max-width:1440px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,3.4vw,48px);display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);column-gap:clamp(28px,4vw,64px);border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(1.5rem,2.2vw,2rem);margin:0 0 12px;letter-spacing:-0.02em}
+.sec .side p{color:var(--ink-2);margin:0}
+.cmd-box{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--ink);border-radius:6px;padding:16px 16px 16px 18px;background:oklch(1 0 0)}
+.cmd-box pre{flex:1;font:500 14px/1.85 var(--mono);min-width:0}
+.copy{flex:none;font:600 13px var(--sans);color:oklch(0.99 0.005 95);background:var(--ink);border:0;border-radius:5px;padding:8px 12px;cursor:pointer;min-width:5.5em}
+.copy[data-state="copied"]{background:oklch(0.52 0.13 150)}
+.copy[data-state="failed"]{background:var(--acc)}
+.copy-msg{min-height:1.4em;margin:6px 0 16px;font-size:14px;color:var(--acc-ink)}
+.alt-label{font-weight:600;margin:6px 0 8px}
+.prereq{font-size:14px;color:var(--ink-2);margin:0}
+#faq-list{border-top:2px solid var(--ink)}
+details.faq{border-bottom:1px solid var(--rule)}
+details.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;font-weight:600;font-size:16.5px}
+details.faq summary i{flex:none;font:600 15px var(--mono);font-style:normal;color:var(--acc-ink)}
+details.faq summary i::before{content:'+'}
+details.faq[open] summary i::before{content:'−'}
+details.faq p{margin:0 0 18px;color:var(--ink-2);max-width:46em}
+footer{border-top:1px solid var(--rule);padding:24px clamp(20px,3.4vw,48px) 84px;font-size:14px;color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap}
+@media (max-width:1100px){
+  .tbl{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .detail{grid-column:1 / -1;grid-row:auto;border-left:0;border-top:1px solid var(--rule);padding:12px 0 0}
+}
+@media (max-width:900px){
+  .story{display:flex;flex-direction:column;padding:0 16px}
+  .intro{order:1;padding:28px 0 18px}
+  .tcol{order:2;align-self:stretch;position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 0 10px;border-bottom:1px solid var(--rule)}
+  .steps{order:3;padding-bottom:20vh}
+  .step{min-height:56vh}
+  .prog{margin-bottom:8px;font-size:11.5px}.prog .bar{max-width:120px}
+  .tbl{gap:3px}
+  .glabel{font-size:10.5px}
+  .el{min-height:34px;padding:3px 5px;justify-content:center}
+  .el .no,.el .tier,.el .nm{display:none}
+  .el .sym{font-size:15px}
+  .hk{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:8px;padding-top:8px}
+  .hk .glabel{display:none}
+  .hk .el{min-height:30px}.hk .el .sym{font-size:13px}
+  .legend{display:none}
+  .detail{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:14px 16px;box-shadow:0 12px 32px oklch(0.25 0.03 265 / .25);display:none}
+  .detail.open{display:flex}
+  .detail .x{display:block;position:absolute;right:10px;top:8px;font:600 13px var(--sans);background:none;border:1px solid var(--rule);border-radius:6px;padding:5px 9px;cursor:pointer;color:var(--ink)}
+  .detail .dsym{font-size:36px}
+  .sec{grid-template-columns:1fr;padding:56px 16px}
+  .sec .side{margin-bottom:18px}
+  .cmd-box{flex-direction:column}
+  .cmd-box pre{font-size:12.5px}
+  .nav .home{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="home" href="#" data-i="back">← Home</a>
+  <span class="mark">fe-rail</span>
+  <div class="langs" role="group" data-i-aria="langLabel"><button type="button" data-lang="ko" aria-pressed="true">한</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <a class="gh" href="https://github.com/sh5623/fe-rail" data-i="github">GitHub</a>
+</header>
+<main>
+  <section class="story">
+    <div class="intro" data-step="0">
+      <p class="kicker" data-i="kicker"></p>
+      <h1 data-i="h1"></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="ctas"><a class="btn primary" href="#install" data-i="ctaInstall"></a><a class="btn" href="https://github.com/sh5623/fe-rail" data-i="ctaGithub"></a></div>
+      <p class="hint" data-i="hint"></p>
+    </div>
+    <div class="tcol">
+      <div class="prog" aria-live="polite"><span class="run" data-i="run"></span><span id="prog-label"></span><span class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="tbl" id="tbl" role="group" data-i-aria="tableAria"></div>
+      <div class="hk" id="hk"></div>
+      <div class="legend"><span data-i="lgOpus"></span><span data-i="lgSonnet"></span><span data-i="lgHaiku"></span><span data-i="lgStop"></span><span data-i="lgNote"></span></div>
+    </div>
+    <div class="steps" id="steps"></div>
+  </section>
+  <section class="sec" id="install">
+    <div class="side"><h2 data-i="installTitle"></h2><p data-i="installDesc"></p></div>
+    <div>
+      <div class="cmd-box"><pre class="cmd" id="cmd-main"></pre><button type="button" class="copy" data-copy="cmd-main"><span data-copy-label>복사</span></button></div>
+      <p class="copy-msg" role="status" aria-live="polite"></p>
+      <p class="alt-label" data-i="installAlt"></p>
+      <div class="cmd-box"><pre class="cmd" id="cmd-alt"></pre><button type="button" class="copy" data-copy="cmd-alt"><span data-copy-label>복사</span></button></div>
+      <p class="copy-msg" role="status" aria-live="polite"></p>
+      <p class="prereq" data-i="prereq"></p>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="side"><h2 data-i="faqTitle"></h2></div>
+    <div id="faq-list"></div>
+  </section>
+</main>
+<footer><span data-i="footer"></span><a href="https://github.com/sh5623/fe-rail">github.com/sh5623/fe-rail</a></footer>
+
+<div class="tools" role="group" aria-label="시안 도구"><span>시안 도구</span><button type="button" id="tool-rm" aria-pressed="false">모션 줄이기</button><button type="button" id="tool-fail" aria-pressed="false">복사 실패 보기</button></div>
+<script>
+
+var DATA = {"ui":{"ko":{"back":"← Home","github":"GitHub","kicker":"Claude Code 플러그인 · MIT","lead":"프론트엔드 프로젝트 전용 Claude Code 플러그인. 스펙 → 구현 → 리뷰 → PR을 자동으로 이어 갑니다. Next.js App Router · Vite SPA(TanStack Router · React Router 7·8) + TypeScript, Tailwind v3/v4 · shadcn/ui를 지원합니다.","twice":"사람이 개입하는 지점은 \"구현할까요?\"와 \"커밋할까요?\" 두 번입니다. 나머지는 전부 자동으로 진행됩니다.","ctaInstall":"설치 명령 보기","ctaGithub":"GitHub에서 보기","installTitle":"설치","installDesc":"Claude Code 안에서 guardrail 통합 마켓으로 설치합니다. fe-rail · self-improvement · parallel-worktree · e2e-rail을 마켓 하나로 받습니다.","installAlt":"fe-rail만 필요하면","prereq":"필요: Claude Code · Node.js 20 이상 · pnpm / npm / yarn / bun · gh CLI(PR 자동 생성 시) · TypeScript strict","copy":"복사","copied":"복사됨","copyFail":"클립보드를 쓸 수 없어 명령을 선택해 두었어요. ⌘C 또는 Ctrl+C 로 복사하세요.","faqTitle":"자주 묻는 질문","footer":"fe-rail · MIT 라이선스","langLabel":"언어"},"en":{"back":"← Home","github":"GitHub","kicker":"Claude Code plugin · MIT","lead":"A frontend-focused Claude Code plugin that carries spec → build → review → PR on its own, for Next.js App Router · Vite SPA (TanStack Router · React Router 7·8) + TypeScript, with Tailwind v3/v4 and shadcn/ui support.","twice":"You are asked two things, \"Implement?\" and \"Commit?\". Everything else runs unattended.","ctaInstall":"See install command","ctaGithub":"View on GitHub","installTitle":"Install","installDesc":"Install inside Claude Code from the guardrail marketplace, which carries fe-rail, self-improvement, parallel-worktree and e2e-rail together.","installAlt":"Only need fe-rail?","prereq":"Needs: Claude Code · Node.js 20+ · pnpm / npm / yarn / bun · gh CLI (for automatic PRs) · TypeScript strict","copy":"Copy","copied":"Copied","copyFail":"The clipboard is unavailable, so the command is selected. Press ⌘C or Ctrl+C.","faqTitle":"FAQ","footer":"fe-rail · MIT License","langLabel":"Language"}},"skills":[{"sym":"Sp","name":"fe-spec","cmd":"/fe-rail:fe-spec","ko":"기능 요구사항을 구조화된 스펙 문서로 만듭니다. 다음 단계(풀 자동 · 구현만 · 스펙 수정)를 고르고, 풀 자동이면 fe-start로 바로 이어집니다.","en":"Turns requirements into a structured spec. Pick the next step (full auto · build only · revise spec); full auto hands off to fe-start."},{"sym":"Bd","name":"fe-build","cmd":"/fe-rail:fe-build","ko":"프론트엔드 구현. 기본 순서는 타입 → 로직 → 컴포넌트 → 테스트이고, 레포의 기존 순서나 TDD가 있으면 그것을 따릅니다.","en":"Frontend implementation: types → logic → components → tests by default; follows the repo's existing order or TDD."},{"sym":"Rv","name":"fe-review","cmd":"/fe-rail:fe-review","ko":"타입 · 성능 · a11y · 품질 4축 코드 리뷰.","en":"4-axis code review: types · performance · a11y · quality."},{"sym":"St","name":"fe-start","cmd":"/fe-rail:fe-start feature.md","ko":"위 셋을 묶어 PR 생성까지 자동화합니다. 구현 여부와 커밋 여부만 묻습니다.","en":"All-in-one through PR creation. Asks only whether to implement and whether to commit."},{"sym":"Dc","name":"fe-doc-sync","cmd":"/fe-rail:fe-doc-sync","ko":"설치된 프로젝트를 훑어(라우트 · 의존성 · 구조 · ENV) 그 프로젝트의 CLAUDE.md · README.md 수정안을 냅니다.","en":"Scans the consumer project (routes · deps · structure · ENV) and proposes updates to its CLAUDE.md · README.md."}],"agents":[{"sym":"An","name":"fe-analyst","phase":"spec","model":"opus","ko":"요구사항 갭 분석 (6갭 / 7섹션)","en":"Requirements gap analysis (6 gaps / 7 sections)"},{"sym":"Dk","name":"fe-deck-reader","phase":"spec","model":"sonnet","ko":"PPT · 기획서를 정책 · 화면 · 흐름으로 분해","en":"Breaks decks into policies · screens · flows"},{"sym":"Vi","name":"fe-vision","phase":"spec","model":"sonnet","ko":"Figma · 스크린샷 · PDF 화면 분석과 시각 충실도 판정","en":"Figma · screenshot · PDF analysis and visual fidelity checks"},{"sym":"Rs","name":"fe-researcher","phase":"spec","model":"sonnet","ko":"외부 문서 · 라이브러리 조사 (Context7 우선)","en":"External docs · library research (Context7 first)"},{"sym":"Ar","name":"fe-architect","phase":"spec","model":"opus","ko":"Next.js(RSC 경계) / Vite SPA 아키텍처 자문","en":"Next.js (RSC boundaries) / Vite SPA architecture"},{"sym":"Ex","name":"fe-explorer","phase":"build","model":"haiku","ko":"코드베이스 탐색 (3쿼리 이상)","en":"Codebase exploration (3+ queries)"},{"sym":"Ta","name":"fe-test-author","phase":"build","model":"sonnet","ko":"BDD 시나리오 + TDD Red-Green-Refactor · 회귀 모드","en":"BDD scenarios + TDD Red-Green-Refactor · regression mode"},{"sym":"Bf","name":"fe-build-fixer","phase":"build","model":"sonnet","ko":"tsc · 린터 오류를 최소 diff 로 수정","en":"Minimal-diff fixes for tsc and linter errors"},{"sym":"Rw","name":"fe-reviewer","phase":"review","model":"opus","ko":"타입 · 성능 · a11y · 품질 4축 리뷰","en":"4-axis review: type · performance · a11y · quality"},{"sym":"Ay","name":"fe-a11y-auditor","phase":"review","model":"sonnet","ko":"a11y 8축 감사 (색 대비 포함)","en":"8-axis a11y audit (color contrast included)"},{"sym":"Pf","name":"fe-perf-auditor","phase":"review","model":"sonnet","ko":"Next.js / Vite SPA / Tailwind 성능 감사","en":"Next.js / Vite SPA / Tailwind performance audit"},{"sym":"Tr","name":"fe-test-runner","phase":"review","model":"sonnet","ko":"테스트 실행 + 실패 분류","en":"Test execution + failure classification"},{"sym":"Rf","name":"fe-refactor-advisor","phase":"review","model":"opus","ko":"6차원 리팩토링 분석 + Before/After","en":"6-dimension refactoring analysis + Before/After"},{"sym":"Gt","name":"fe-git-operator","phase":"pr","model":"sonnet","ko":"커밋 분리 · 미리 스테이징한 인덱스 보존 · push","en":"Commit splitting · keeps your pre-staged index · push"},{"sym":"Pa","name":"fe-pr-author","phase":"pr","model":"sonnet","ko":"검증 결과로 PR 본문 작성 + PR 생성","en":"PR body from verification results + PR creation"}],"hooks":[{"sym":"Gd","name":"guard","event":"PreToolUse · Bash","act":"block","ko":"git add . · force push · --no-verify · rm -rf / · DROP TABLE · git reset --hard","en":"git add . · force push · --no-verify · rm -rf / · DROP TABLE · git reset --hard"},{"sym":"Wg","name":"write-guard","event":"PreToolUse · Write","act":"block","ko":".env* · 인증서 · 시크릿 파일 생성 · 수정","en":"Creating or editing .env*, certificates and secret files"},{"sym":"Cp","name":"config-protection","event":"PreToolUse · Write","act":"block","ko":"strict:false · @ts-nocheck 같은 린터 · TS 설정 약화","en":"Weakening lint or TS config (strict:false, @ts-nocheck)"},{"sym":"Tk","name":"task-guard","event":"PreToolUse · Agent","act":"block","ko":"서브에이전트 프롬프트의 인젝션 · 위험 명령 위임","en":"Injection or risky commands in sub-agent prompts"},{"sym":"Ts","name":"test-verify-stop","event":"Stop","act":"once","ko":"바꾼 코드를 테스트로 실제 대조한 기록이 없으면 종료를 한 번 막음","en":"Stops the turn once when changed code was never checked against a test"},{"sym":"Rg","name":"read-guard","event":"PreToolUse · Read","act":"warn","ko":"민감 파일 읽기 경고","en":"Warns on sensitive file reads"},{"sym":"Nx","name":"nextjs-guard","event":"PostToolUse","act":"warn","ko":"App Router의 'use client' 경계 확인 안내","en":"'use client' boundary hints in App Router"},{"sym":"Dn","name":"design-nudge","event":"PostToolUse","act":"warn","ko":"무거운 그림자 · 기본 보라 그라디언트 같은 흔한 디자인 신호 경고","en":"Warns on generic design signals (heavy shadows, default purple gradients)"},{"sym":"Qg","name":"quality-gate","event":"Stop","act":"warn","ko":"바뀐 파일에 린터 + 타입체크","en":"Linters + type check on changed files"},{"sym":"Ds","name":"doc-sync-check","event":"Stop","act":"warn","ko":"코드 · 설정이 바뀌면 fe-doc-sync 안내","en":"Suggests fe-doc-sync when code or config changed"},{"sym":"Lf","name":"lint-fix","event":"PostToolUse","act":"auto","ko":"Biome · ESLint · oxlint 자동 수정","en":"Biome · ESLint · oxlint auto-fix"},{"sym":"Si","name":"session-init","event":"SessionStart","act":"note","ko":"새 버전 안내 (하루 1회)","en":"New version notice (once a day)"},{"sym":"Tt","name":"test-verify-turn","event":"UserPromptSubmit","act":"note","ko":"턴 시작 상태 기록 (출력 없음)","en":"Records the turn start state (no output)"}],"acts":{"ko":{"block":"차단","once":"한 번 막음","warn":"경고","auto":"자동 수정","note":"기록"},"en":{"block":"BLOCK","once":"ONCE","warn":"WARN","auto":"FIX","note":"LOG"}},"install":{"main":["/plugin marketplace add sh5623/guardrail","/plugin install fe-rail@guardrail","/reload-plugins"],"alt":["/plugin marketplace add sh5623/fe-rail","/plugin install fe-rail@fe-rail-market"]},"faq":{"ko":[{"q":"fe-rail은 어떤 프로젝트에 쓰나요?","a":"Next.js App Router 또는 Vite SPA(TanStack Router · React Router 7·8) + TypeScript 프로젝트입니다. Tailwind v3/v4 와 shadcn/ui를 지원하고, 모노레포에서는 훅이 파일에서 가장 가까운 package.json부터 Git 루트까지 올라가며 설정과 도구를 찾습니다."},{"q":"기존 프로젝트에 설치해도 되나요?","a":"네, 신규 · 기존 프로젝트 모두 됩니다. 플러그인은 프로젝트 파일을 고치지 않고 Claude Code 환경에 스킬 · 에이전트 · 훅을 더하는 방식으로 동작합니다."},{"q":"feature.md를 직접 써야 하나요?","a":"아니요. /fe-rail:fe-spec이 요구사항을 받아 feature.md를 만들고, «풀 자동» 을 고르면 fe-start로 바로 이어집니다. 직접 써서 /fe-rail:fe-start feature.md로 시작해도 됩니다."},{"q":"훅이 작업을 방해하지 않나요?","a":"정책은 «위험은 차단, 품질은 경고» 입니다. git add . · force push · --no-verify 같은 비가역 명령과 설정 약화만 막고, 린트 · 타입 · 문서는 경고나 자동 수정으로 끝납니다. FE_RAIL_HOOK_PROFILE=minimal이면 차단기 넷만 남습니다."},{"q":"테스트는 어떻게 다루나요?","a":"테스트는 프로젝트의 test 스크립트로 돌립니다. 바꾼 동작을 격리본에서 일부러 깨뜨려 테스트가 정말 실패하는지 재는 회귀 테스트 확인(fe-rail verify-test)은 npm · pnpm + Vitest 4 · 5, npm + Jest 30 조합에서 자동으로 켜집니다."}],"en":[{"q":"What projects is fe-rail for?","a":"Next.js App Router or Vite SPA (TanStack Router · React Router 7·8) projects with TypeScript, with Tailwind v3/v4 and shadcn/ui support. In a monorepo, hooks look for configs and tools from the nearest package.json up to the Git root."},{"q":"Can I install it in an existing project?","a":"Yes, new and existing projects both work. The plugin does not modify project files; it adds skills, agents and hooks to the Claude Code environment."},{"q":"Do I need to write feature.md myself?","a":"No. /fe-rail:fe-spec takes your requirements and writes feature.md, and choosing \"Full auto\" hands off straight to fe-start. You can also write it yourself and start with /fe-rail:fe-start feature.md."},{"q":"Will the hooks get in my way?","a":"The policy is \"block what is risky, warn about quality\". Only irreversible commands such as git add . · force push · --no-verify and weakened configs are blocked; lint, types and docs end as warnings or auto-fixes. FE_RAIL_HOOK_PROFILE=minimal keeps only the four blockers."},{"q":"How are tests handled?","a":"Tests run through your project's test script. The regression-test check (fe-rail verify-test) breaks the changed behavior in an isolated copy to see whether the test really fails, and turns on automatically for npm · pnpm + Vitest 4 · 5 and npm + Jest 30."}]}};
+var L = {"ko":{"h1":"기능 하나가 PR이 되기까지, 표 한 장으로.","hint":"아래로 내리면 요청 하나가 표를 지나갑니다. 칸을 누르면 설명이 열립니다.","run":"요청 #42 · 상품 검색 자동완성","stepOf":"단계","intro":"처음","gYou":"사람 · 스킬","gSpec":"스펙","gBuild":"구현","gReview":"리뷰","gPr":"PR","gStop":"훅 · 멈춤","gNote":"훅 · 알림","tableAria":"fe-rail의 사람 · 스킬 · 에이전트 · 훅 표","close":"닫기","youName":"사람","youDesc":"\"구현할까요?\"와 \"커밋할까요?\" 두 번만 답합니다. 나머지는 전부 자동으로 진행됩니다.","lgOpus":"O · opus","lgSonnet":"S · sonnet","lgHaiku":"H · haiku","lgStop":"진한 칸 · 멈춰 세움","lgNote":"테두리 칸 · 알리고 지나감","model":"모델","event":"시점","command":"명령","phase":"자리"},"en":{"h1":"One feature on its way to a PR, on a single table.","hint":"Scroll and one request travels across the table. Press any cell to open its details.","run":"Request #42 · product search autocomplete","stepOf":"Step","intro":"Start","gYou":"You · Skills","gSpec":"Spec","gBuild":"Build","gReview":"Review","gPr":"PR","gStop":"Hooks · stop","gNote":"Hooks · notice","tableAria":"fe-rail table of you, skills, agents and hooks","close":"Close","youName":"You","youDesc":"You answer two questions, \"Implement?\" and \"Commit?\". Everything else runs unattended.","lgOpus":"O · opus","lgSonnet":"S · sonnet","lgHaiku":"H · haiku","lgStop":"Solid cell · stops the run","lgNote":"Outlined cell · warns and passes","model":"Model","event":"When","command":"Command","phase":"Place"}};
+Object.keys(L).forEach(function(k){ Object.assign(DATA.ui[k], L[k]); });
+var LANG = 'ko';
+function t(k){ var v = DATA.ui[LANG][k]; return v == null ? k : v; }
+function pick(v){ return v && typeof v === 'object' ? v[LANG] : v; }
+function reduced(){ return document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function wait(ms){ return new Promise(function(r){ setTimeout(r, reduced() ? 0 : ms); }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function renderFaq(){ var box = document.getElementById('faq-list'); if(!box) return; box.innerHTML = DATA.faq[LANG].map(function(f){ return '<details class="faq"><summary><span>' + esc(f.q) + '</span><i aria-hidden="true"></i></summary><p>' + esc(f.a) + '</p></details>'; }).join(''); }
+function renderInstall(){ var m = document.getElementById('cmd-main'); if(m) m.textContent = DATA.install.main.join('\n'); var a = document.getElementById('cmd-alt'); if(a) a.textContent = DATA.install.alt.join('\n'); }
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(function(el){ el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-i-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.dataset.iAria)); });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); });
+  document.querySelectorAll('[data-copy-label]').forEach(function(el){ el.textContent = t('copy'); });
+  document.querySelectorAll('.copy-msg').forEach(function(el){ el.textContent = ''; });
+  renderFaq();
+  if (window.onLang) window.onLang();
+}
+function copyCmd(btn){
+  var pre = document.getElementById(btn.dataset.copy);
+  var label = btn.querySelector('[data-copy-label]') || btn;
+  var box = btn.closest('.cmd-box');
+  var msg = box && box.nextElementSibling && box.nextElementSibling.classList.contains('copy-msg') ? box.nextElementSibling : null;
+  function done(ok){
+    btn.dataset.state = ok ? 'copied' : 'failed';
+    label.textContent = ok ? t('copied') : t('copy');
+    if (msg) msg.textContent = ok ? '' : t('copyFail');
+    if (!ok){ var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.dataset.state = ''; label.textContent = t('copy'); }, ok ? 2200 : 6000);
+  }
+  if (window.FAIL_COPY || !navigator.clipboard){ done(false); return; }
+  navigator.clipboard.writeText(pre.textContent).then(function(){ done(true); }, function(){ done(false); });
+}
+document.addEventListener('click', function(e){
+  var lb = e.target.closest('[data-lang]'); if (lb){ LANG = lb.dataset.lang; applyLang(); return; }
+  var cb = e.target.closest('[data-copy]'); if (cb){ copyCmd(cb); return; }
+  var rm = e.target.closest('#tool-rm'); if (rm){ var on = document.documentElement.classList.toggle('rm'); rm.setAttribute('aria-pressed', String(on)); if (window.onReduced) window.onReduced(); return; }
+  var tf = e.target.closest('#tool-fail'); if (tf){ window.FAIL_COPY = !window.FAIL_COPY; tf.setAttribute('aria-pressed', String(window.FAIL_COPY)); return; }
+});
+renderInstall();
+
+
+var STEPS = [{"lit":["Sp","An","Dk","Vi","Rs","Ar"],"ko":["요청을 스펙으로","/fe-rail:fe-spec이 요구사항의 빈칸을 찾고 feature.md를 7개 섹션으로 씁니다. 기획서 · Figma · 스크린샷이 있으면 같이 읽습니다."],"en":["Request to spec","/fe-rail:fe-spec finds the gaps in your requirements and writes feature.md in 7 sections, reading decks, Figma files and screenshots when you have them."]},{"lit":["Yo","Sp"],"human":true,"ko":["사람 1 · 구현할까요?","처음 끼어드는 곳입니다. 풀 자동 · 구현만 · 스펙 수정 중 하나를 고릅니다. 풀 자동을 고르면 이 선택이 첫 번째 승인이 됩니다."],"en":["You, once · Implement?","The first time you step in: full auto, build only, or revise the spec. Choosing full auto counts as the first approval."]},{"lit":["St","Ex","Ta","Bf","Wg","Cp","Lf","Nx","Dn"],"ko":["구현","타입 → 로직 → 컴포넌트 → 테스트 순서로 짓고, 레포에 순서나 TDD가 있으면 그것을 따릅니다. 파일을 쓸 때마다 훅이 시크릿 · 설정 약화를 막고 린트를 고칩니다."],"en":["Build","Types → logic → components → tests, or your repo's own order or TDD. On every write, hooks block secrets and weakened configs and fix lint."]},{"lit":["St","Rw","Ay","Pf","Tr","Rf","Qg","Ts"],"ko":["리뷰","리뷰 단계의 에이전트가 타입 · 성능 · a11y · 품질을 나눠 봅니다. 바꾼 코드를 테스트로 대조한 기록이 없으면 종료를 한 번 막습니다."],"en":["Review","The review-stage agents split types, performance, a11y and quality between them. If changed code was never checked against a test, the turn is stopped once."]},{"lit":["Yo","St"],"human":true,"ko":["사람 2 · 커밋할까요?","두 번째이자 마지막 질문입니다. 여기서 바뀐 내용을 보고 수정을 몇 번이든 요청할 수 있습니다."],"en":["You, twice · Commit?","The second and last question. Look at the change here and ask for fixes as often as you like."]},{"lit":["St","Gt","Pa","Gd"],"ko":["PR","base에 맞춰 빌드 · E2E를 한 번 돌리고, type별로 커밋을 나눠 드래프트 PR을 엽니다. guard가 git add . · force push · --no-verify를 막습니다."],"en":["PR","Syncs with the base, runs build and E2E once, splits commits by type and opens a draft PR. guard blocks git add ., force push and --no-verify."]}];
+var GROUP_COL = { you: 1, skill: 1, spec: 2, build: 3, review: 4, pr: 5 };
+var EVT = { 'PreToolUse · Bash': 'Pre', 'PreToolUse · Write': 'Pre', 'PreToolUse · Agent': 'Pre', 'PreToolUse · Read': 'Pre', 'PostToolUse': 'Post', 'Stop': 'Stop', 'SessionStart': 'Start', 'UserPromptSubmit': 'Prmt' };
+var ELS = [];
+function build(){
+  ELS = [{ sym: 'Yo', name: null, g: 'you', row: 2 }];
+  DATA.skills.forEach(function(s, i){ ELS.push({ sym: s.sym, name: s.name, g: 'skill', row: 3 + i, src: s }); });
+  var start = { spec: 3, build: 5, review: 3, pr: 6 }, seen = { spec: 0, build: 0, review: 0, pr: 0 };
+  DATA.agents.forEach(function(a){ ELS.push({ sym: a.sym, name: a.name, g: a.phase, row: start[a.phase] + seen[a.phase]++, src: a, tier: a.model.charAt(0).toUpperCase() }); });
+  DATA.hooks.forEach(function(h){ ELS.push({ sym: h.sym, name: h.name, g: 'hook', stop: h.act === 'block' || h.act === 'once', src: h, tier: EVT[h.event] || '' }); });
+  ELS.forEach(function(e, i){ e.no = i + 1; });
+}
+function tile(e){
+  var cls = e.g === 'hook' ? ('h-' + (e.stop ? 'stop' : 'note') + ' a-' + e.src.act) : ('g-' + e.g);
+  var style = e.g === 'hook' ? '' : ' style="grid-column:' + GROUP_COL[e.g] + ';grid-row:' + e.row + '"';
+  var name = e.name || t('youName');
+  return '<button type="button" class="el ' + cls + '" data-sym="' + e.sym + '" aria-pressed="false" aria-label="' + esc(name) + '"' + style + '><span class="no">' + e.no + '</span>' + (e.tier ? '<span class="tier">' + e.tier + '</span>' : '') + '<span class="sym">' + e.sym + '</span><span class="nm">' + esc(name) + '</span></button>';
+}
+function renderTable(){
+  var labels = [['gYou', 1, 1], ['gSpec', 2, 2], ['gBuild', 3, 4], ['gReview', 4, 2], ['gPr', 5, 5]];
+  var html = labels.map(function(l){ return '<span class="glabel" style="grid-column:' + l[1] + ';grid-row:' + l[2] + '">' + esc(t(l[0])) + '</span>'; }).join('');
+  html += ELS.filter(function(e){ return e.g !== 'hook'; }).map(tile).join('');
+  html += '<aside class="detail" id="detail" aria-live="polite"></aside>';
+  document.getElementById('tbl').innerHTML = html;
+  var hs = ELS.filter(function(e){ return e.g === 'hook'; });
+  var stop = hs.filter(function(e){ return e.stop; }), note = hs.filter(function(e){ return !e.stop; });
+  document.getElementById('hk').innerHTML = '<span class="glabel">' + esc(t('gStop')) + '</span>' + stop.map(tile).join('') + '<span style="grid-column:span ' + (8 - stop.length) + '"></span><span class="glabel">' + esc(t('gNote')) + '</span>' + note.map(tile).join('');
+  select(current || 'St', false);
+  light(step);
+}
+var current = null, step = 0;
+function groupName(e){ return e.g === 'hook' ? t(e.stop ? 'gStop' : 'gNote') : t({ you: 'gYou', skill: 'gYou', spec: 'gSpec', build: 'gBuild', review: 'gReview', pr: 'gPr' }[e.g]); }
+function select(sym, open){
+  current = sym;
+  var e = ELS.filter(function(x){ return x.sym === sym; })[0]; if (!e) return;
+  document.querySelectorAll('.el').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.sym === sym)); });
+  var rows = '';
+  if (e.g === 'skill') rows = '<dt>' + t('command') + '</dt><dd>' + esc(e.src.cmd) + '</dd>';
+  else if (e.g === 'hook') rows = '<dt>' + t('event') + '</dt><dd>' + esc(e.src.event) + '</dd><dt>' + t('phase') + '</dt><dd>' + esc(DATA.acts[LANG][e.src.act]) + '</dd>';
+  else if (e.g !== 'you') rows = '<dt>' + t('model') + '</dt><dd>' + esc(e.src.model) + '</dd>';
+  var desc = e.g === 'you' ? t('youDesc') : e.src[LANG];
+  var d = document.getElementById('detail');
+  d.innerHTML = '<button type="button" class="x">' + esc(t('close')) + '</button><div class="dsym">' + e.sym + '</div><div class="dname">' + esc(e.name || t('youName')) + '</div><div class="dgroup">' + e.no + ' · ' + esc(groupName(e)) + '</div><p>' + esc(desc) + '</p>' + (rows ? '<dl>' + rows + '</dl>' : '');
+  if (open) d.classList.add('open');
+}
+function light(i){
+  step = i;
+  var lit = i > 0 ? STEPS[i - 1].lit : [];
+  ['tbl', 'hk'].forEach(function(id){ document.getElementById(id).classList.toggle('lighting', i > 0); });
+  document.querySelectorAll('.el').forEach(function(b){ b.classList.toggle('lit', lit.indexOf(b.dataset.sym) >= 0); });
+  document.querySelectorAll('.prog .bar i').forEach(function(b, k){ b.classList.toggle('on', k < i); });
+  document.getElementById('prog-label').textContent = i > 0 ? t('stepOf') + ' ' + i + ' / 6' : t('intro');
+  document.querySelectorAll('.step').forEach(function(s){ s.classList.toggle('cur', Number(s.dataset.step) === i); });
+}
+function renderSteps(){
+  document.getElementById('steps').innerHTML = STEPS.map(function(s, i){
+    var names = s.lit.map(function(sym){ var e = ELS.filter(function(x){ return x.sym === sym; })[0]; return e.name || t('youName'); });
+    return '<article class="step' + (s.human ? ' human' : '') + '" data-step="' + (i + 1) + '"><span class="n">' + String(i + 1).padStart(2, '0') + ' / 06</span><h2>' + esc(s[LANG][0]) + '</h2><p>' + esc(s[LANG][1]) + '</p><div class="chips">' + names.map(function(n){ return '<span class="chip">' + esc(n) + '</span>'; }).join('') + '</div></article>';
+  }).join('');
+  observe();
+}
+var io;
+function observe(){
+  if (io) io.disconnect();
+  io = new IntersectionObserver(function(entries){ entries.forEach(function(en){ if (en.isIntersecting) light(Number(en.target.dataset.step)); }); }, { rootMargin: '-48% 0px -48% 0px' });
+  document.querySelectorAll('[data-step]').forEach(function(el){ io.observe(el); });
+}
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest('.el'); if (b){ select(b.dataset.sym, true); return; }
+  if (ev.target.closest('.detail .x')) document.getElementById('detail').classList.remove('open');
+});
+window.onLang = function(){ renderTable(); renderSteps(); light(step); };
+build();
+
+applyLang();
+</script>
+</body>
+</html>

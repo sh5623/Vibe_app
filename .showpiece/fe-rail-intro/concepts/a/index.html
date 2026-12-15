@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fe-rail — 시안 A · 출발 안내판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&family=Orbit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
+img,svg{max-width:100%}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tools{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:999;display:flex;gap:6px;align-items:center;padding:6px 8px 6px 12px;border-radius:999px;background:oklch(0.2 0 0 / .9);color:oklch(0.97 0 0);font:500 12px/1 system-ui,sans-serif;box-shadow:0 6px 24px oklch(0 0 0 / .25);white-space:nowrap}
+.tools button{font:inherit;color:inherit;background:oklch(1 0 0 / .12);border:0;border-radius:999px;padding:8px 10px;cursor:pointer}
+.tools button[aria-pressed="true"]{background:oklch(0.88 0.12 95);color:oklch(0.2 0 0)}
+details.faq summary{cursor:pointer;list-style:none}details.faq summary::-webkit-details-marker{display:none}
+pre.cmd{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+:root{
+  --wall:oklch(0.94 0.006 85);--wall-2:oklch(0.905 0.008 85);
+  --board:oklch(0.205 0.008 255);--tile:oklch(0.275 0.01 255);--seam:oklch(0.16 0.008 255);
+  --ivory:oklch(0.95 0.015 90);--ink:oklch(0.21 0.008 255);--muted:oklch(0.43 0.01 255);
+  --amber:oklch(0.83 0.165 85);--pass:oklch(0.79 0.15 150);--stop:oklch(0.66 0.19 30);--warn:oklch(0.88 0.13 98);--gray:oklch(0.62 0.01 255);
+  --mono:'Martian Mono','Orbit',ui-monospace,monospace;--sans:'Pretendard Variable',Pretendard,system-ui,sans-serif;
+}
+body{background:var(--wall);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;overflow-x:hidden}
+a{color:inherit}
+.nav{display:flex;align-items:center;gap:18px;padding:18px clamp(20px,4vw,56px);font-size:14px}
+.nav .home{text-decoration:none;color:var(--muted)}
+.nav .mark{font-family:var(--mono);font-weight:700;font-size:17px;font-variation-settings:'wdth' 112;margin-right:auto}
+.langs{display:inline-flex;border:1px solid oklch(0.21 0.008 255 / .25);border-radius:8px;overflow:hidden}
+.langs button{font:500 13px var(--sans);border:0;background:none;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--ivory)}
+.nav .gh{font-weight:600;text-decoration:none}
+.hero{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:clamp(28px,4vw,64px);padding:clamp(28px,5vw,64px) clamp(20px,4vw,56px) clamp(56px,7vw,96px);align-items:start;max-width:1440px;margin:0 auto}
+.kicker{margin:0 0 18px;font-size:14px;color:var(--muted)}
+h1{word-spacing:-0.32em;font-family:var(--mono);font-weight:500;font-variation-settings:'wdth' 100;font-size:clamp(2.1rem,3.7vw,3.6rem);line-height:1.12;letter-spacing:-0.02em;margin:0 0 24px;word-break:keep-all}
+.lead{margin:0 0 28px;max-width:34em;color:oklch(0.3 0.01 255)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);font-size:15px;transition:transform .15s ease-out,background .15s}
+.btn.primary{background:var(--ink);color:var(--ivory)}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.langs button:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.board{margin:0;background:var(--board);color:var(--ivory);border-radius:16px;padding:16px 16px 18px;box-shadow:0 1px 0 oklch(1 0 0 / .5) inset,0 22px 40px -28px oklch(0.2 0.01 255 / .6)}
+.b-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:4px 8px 14px;font-family:var(--mono);font-size:13px;border-bottom:1px solid oklch(1 0 0 / .08)}
+.b-head .no{color:var(--amber);font-weight:600}
+.b-head .route{color:oklch(0.82 0.01 90);margin-right:auto}
+.replay{font:500 12px var(--mono);color:var(--ivory);background:oklch(1 0 0 / .08);border:1px solid oklch(1 0 0 / .14);border-radius:8px;padding:7px 10px;cursor:pointer}
+.replay:hover{background:oklch(1 0 0 / .14)}
+.b-cols,.row{display:grid;grid-template-columns:10.4em minmax(0,1fr) 6.4em;gap:16px;align-items:center}
+.b-cols{padding:10px 8px 4px;font-size:12px;color:oklch(0.7 0.01 90)}
+.rows{list-style:none;margin:0;padding:0}
+.row{padding:9px 8px;border-radius:8px;position:relative}
+.row+.row{border-top:1px solid oklch(1 0 0 / .06)}
+.row .what{min-width:0}
+.row .crew{font-family:var(--mono);font-size:12.5px;color:oklch(0.9 0.01 90);overflow-wrap:anywhere;transition:opacity .3s}
+.row .note{font-size:13px;color:oklch(0.74 0.01 90);transition:opacity .3s}
+.row.wait .crew,.row.wait .note{opacity:.32}
+.row.on{background:oklch(1 0 0 / .05)}
+.row.on::before{content:'';position:absolute;left:-6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--amber)}
+.row.human .crew{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--amber)}
+.tiles{display:flex;gap:3px}
+.t{width:1.5em;height:1.95em;display:inline-grid;place-items:center;background:var(--tile);border-radius:3px;font-family:var(--mono);font-size:15px;font-weight:500;color:var(--ivory);position:relative;flex:none;isolation:isolate}
+.t::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:oklch(0 0 0 / .35);z-index:-1}
+.t.f{animation:flap .1s ease-out}
+@keyframes flap{0%{transform:rotateX(75deg);filter:brightness(.7)}100%{transform:none}}
+.row.human .stage .t{color:var(--amber)}
+.status[data-s="pass"] .t{background:var(--pass);color:var(--ink)}
+.status[data-s="ok"] .t{background:var(--amber);color:var(--ink)}
+.status[data-s="open"] .t{background:var(--ivory);color:var(--ink)}
+.status[data-s="hold"] .t{color:var(--amber);animation:blink 1s steps(2) infinite}
+.status[data-s="run"] .t{color:var(--pass)}
+.status[data-s="wait"] .t{color:oklch(0.62 0.01 255)}
+@keyframes blink{50%{color:var(--tile)}}
+.board figcaption{margin:14px 8px 0;font-size:14px;color:oklch(0.85 0.01 90)}
+.sec{max-width:1440px;margin:0 auto;padding:clamp(56px,7vw,104px) clamp(20px,4vw,56px)}
+.sec h2{word-spacing:-0.32em;font-family:var(--mono);font-weight:500;font-size:clamp(1.6rem,2.4vw,2.3rem);line-height:1.2;letter-spacing:-0.015em;margin:0 0 14px;word-break:keep-all}
+.sec-head{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:clamp(28px,4vw,64px);margin-bottom:32px}
+.sec-head p{margin:0;color:oklch(0.32 0.01 255);max-width:40em}
+.hooks{background:var(--wall-2);max-width:none}
+.hooks>*{max-width:1328px;margin-left:auto;margin-right:auto}
+.hboard{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hcol{background:var(--board);color:var(--ivory);border-radius:14px;padding:14px 14px 10px}
+.hcol h3{margin:2px 8px 10px;font-size:14px;font-weight:600;color:oklch(0.85 0.01 90)}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 8px;border-top:1px solid oklch(1 0 0 / .07)}
+.hrow .hn{font-family:var(--mono);font-size:13.5px;font-weight:600}
+.hrow .he{font-family:var(--mono);font-size:11.5px;color:oklch(0.68 0.01 90);margin-left:8px;font-weight:400}
+.hrow .hd{grid-column:1;font-size:13.5px;color:oklch(0.8 0.01 90)}
+.hrow .act{grid-row:1 / span 2;grid-column:2;align-self:center}
+.act[data-a="block"] .t{background:var(--stop);color:oklch(0.98 0.01 90)}
+.act[data-a="once"] .t{background:oklch(0.76 0.15 55);color:var(--ink)}
+.act[data-a="warn"] .t{background:var(--warn);color:var(--ink)}
+.act[data-a="auto"] .t{background:var(--pass);color:var(--ink)}
+.act[data-a="note"] .t{background:var(--tile);color:oklch(0.75 0.01 90)}
+.act .t{width:1.35em;height:1.8em;font-size:13px}
+.install .wrap{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:clamp(28px,4vw,64px)}
+.install p{margin:0 0 12px;color:oklch(0.32 0.01 255)}
+.cmd-box{display:flex;gap:12px;align-items:flex-start;background:var(--board);color:var(--ivory);border-radius:12px;padding:16px 16px 16px 20px}
+.cmd-box pre{flex:1;font:500 14px/1.85 var(--mono);min-width:0}
+.copy{flex:none;font:600 13px var(--sans);color:var(--ink);background:var(--amber);border:0;border-radius:8px;padding:8px 12px;cursor:pointer;min-width:5.5em}
+.copy[data-state="copied"]{background:var(--pass)}
+.copy[data-state="failed"]{background:var(--stop);color:oklch(0.98 0.01 90)}
+.copy-msg{min-height:1.4em;margin:6px 0 18px!important;font-size:14px;color:oklch(0.48 0.17 30)!important}
+.alt-label{font-weight:600;color:var(--ink)!important;margin-top:8px!important}
+.prereq{font-size:14px}
+.faq-wrap{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);gap:clamp(28px,4vw,64px)}
+#faq-list{border-top:1.5px solid var(--ink)}
+details.faq{border-bottom:1px solid oklch(0.21 0.008 255 / .18)}
+details.faq summary{display:flex;justify-content:space-between;gap:16px;padding:18px 2px;font-weight:600;font-size:17px}
+details.faq summary i{flex:none;width:1.6em;height:1.6em;border-radius:4px;background:var(--ink);position:relative}
+details.faq summary i::before,details.faq summary i::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:2px;margin:-1px 0 0 -5px;background:var(--ivory)}
+details.faq summary i::after{transform:rotate(90deg);transition:transform .2s}
+details.faq[open] summary i::after{transform:rotate(0)}
+details.faq p{margin:0 0 20px;color:oklch(0.32 0.01 255);max-width:44em}
+footer{padding:28px clamp(20px,4vw,56px) 88px;font-size:14px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;max-width:1440px;margin:0 auto}
+@media (max-width:960px){
+  .hero,.sec-head,.install .wrap,.faq-wrap{grid-template-columns:1fr}
+  .hboard{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .nav{gap:12px}
+  .nav .home{display:none}
+  .b-cols{display:none}
+  .row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 6px}
+  .row .stage{grid-column:1;grid-row:1}
+  .row .status{grid-column:2;grid-row:1;justify-self:end}
+  .row .what{grid-column:1 / -1}
+  .t{font-size:12.5px}
+  .board{padding:12px 10px 14px;border-radius:12px}
+  .cmd-box{flex-direction:column;padding:14px}
+  .cmd-box pre{font-size:12.5px}
+}
+
+.prof{margin:16px 8px 6px;padding-top:14px;border-top:1px dashed oklch(1 0 0 / .18)}
+.prof h4{margin:0 0 10px;font:600 13px var(--mono);color:var(--amber)}
+.prof dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0;font-size:13.5px}
+.prof dt{font-family:var(--mono);font-size:12.5px;color:var(--ivory)}
+.prof dd{margin:0;color:oklch(0.8 0.01 90)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="home" href="#" data-i="back">← Home</a>
+  <span class="mark">fe-rail</span>
+  <div class="langs" role="group" data-i-aria="langLabel"><button type="button" data-lang="ko" aria-pressed="true">한</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  <a class="gh" href="https://github.com/sh5623/fe-rail" data-i="github">GitHub</a>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="kicker" data-i="kicker"></p>
+      <h1 data-i="h1"></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="ctas"><a class="btn primary" href="#install" data-i="ctaInstall"></a><a class="btn" href="https://github.com/sh5623/fe-rail" data-i="ctaGithub"></a></div>
+    </div>
+    <figure class="board" data-i-aria="boardAria" role="group">
+      <div class="b-head"><span class="no" data-i="boardNo"></span><span class="route" data-i="boardRoute"></span><button type="button" class="replay" data-i="replay"></button></div>
+      <div class="b-cols" aria-hidden="true"><span data-i="colStage"></span><span data-i="colCrew"></span><span data-i="colStatus"></span></div>
+      <ol class="rows" id="rows"></ol>
+      <figcaption data-i="twice"></figcaption>
+    </figure>
+  </section>
+  <section class="sec hooks" id="hooks">
+    <div class="sec-head"><h2 data-i="hooksTitle"></h2><p data-i="hooksDesc"></p></div>
+    <div class="hboard">
+      <div class="hcol"><h3 data-i="hbBlock"></h3><div id="hb-block"></div>
+        <div class="prof"><h4 data-i="profTitle"></h4><dl><dt>minimal</dt><dd data-i="profMin"></dd><dt>standard</dt><dd data-i="profStd"></dd><dt>strict</dt><dd data-i="profStrict"></dd></dl></div></div>
+      <div class="hcol"><h3 data-i="hbWarn"></h3><div id="hb-warn"></div></div>
+    </div>
+  </section>
+  <section class="sec install" id="install">
+    <div class="wrap">
+      <div><h2 data-i="installTitle"></h2><p data-i="installDesc"></p></div>
+      <div>
+        <div class="cmd-box"><pre class="cmd" id="cmd-main"></pre><button type="button" class="copy" data-copy="cmd-main"><span data-copy-label>복사</span></button></div>
+        <p class="copy-msg" role="status" aria-live="polite"></p>
+        <p class="alt-label" data-i="installAlt"></p>
+        <div class="cmd-box"><pre class="cmd" id="cmd-alt"></pre><button type="button" class="copy" data-copy="cmd-alt"><span data-copy-label>복사</span></button></div>
+        <p class="copy-msg" role="status" aria-live="polite"></p>
+        <p class="prereq" data-i="prereq"></p>
+      </div>
+    </div>
+  </section>
+  <section class="sec faq-sec">
+    <div class="faq-wrap"><h2 data-i="faqTitle"></h2><div id="faq-list"></div></div>
+  </section>
+</main>
+<footer><span data-i="footer"></span><a href="https://github.com/sh5623/fe-rail">github.com/sh5623/fe-rail</a></footer>
+
+<div class="tools" role="group" aria-label="시안 도구"><span>시안 도구</span><button type="button" id="tool-rm" aria-pressed="false">모션 줄이기</button><button type="button" id="tool-fail" aria-pressed="false">복사 실패 보기</button></div>
+<script>
+
+var DATA = {"ui":{"ko":{"back":"← Home","github":"GitHub","kicker":"Claude Code 플러그인 · MIT","lead":"프론트엔드 프로젝트 전용 Claude Code 플러그인. 스펙 → 구현 → 리뷰 → PR을 자동으로 이어 갑니다. Next.js App Router · Vite SPA(TanStack Router · React Router 7·8) + TypeScript, Tailwind v3/v4 · shadcn/ui를 지원합니다.","twice":"사람이 개입하는 지점은 \"구현할까요?\"와 \"커밋할까요?\" 두 번입니다. 나머지는 전부 자동으로 진행됩니다.","ctaInstall":"설치 명령 보기","ctaGithub":"GitHub에서 보기","installTitle":"설치","installDesc":"Claude Code 안에서 guardrail 통합 마켓으로 설치합니다. fe-rail · self-improvement · parallel-worktree · e2e-rail을 마켓 하나로 받습니다.","installAlt":"fe-rail만 필요하면","prereq":"필요: Claude Code · Node.js 20 이상 · pnpm / npm / yarn / bun · gh CLI(PR 자동 생성 시) · TypeScript strict","copy":"복사","copied":"복사됨","copyFail":"클립보드를 쓸 수 없어 명령을 선택해 두었어요. ⌘C 또는 Ctrl+C 로 복사하세요.","faqTitle":"자주 묻는 질문","footer":"fe-rail · MIT 라이선스","langLabel":"언어"},"en":{"back":"← Home","github":"GitHub","kicker":"Claude Code plugin · MIT","lead":"A frontend-focused Claude Code plugin that carries spec → build → review → PR on its own, for Next.js App Router · Vite SPA (TanStack Router · React Router 7·8) + TypeScript, with Tailwind v3/v4 and shadcn/ui support.","twice":"You are asked two things, \"Implement?\" and \"Commit?\". Everything else runs unattended.","ctaInstall":"See install command","ctaGithub":"View on GitHub","installTitle":"Install","installDesc":"Install inside Claude Code from the guardrail marketplace, which carries fe-rail, self-improvement, parallel-worktree and e2e-rail together.","installAlt":"Only need fe-rail?","prereq":"Needs: Claude Code · Node.js 20+ · pnpm / npm / yarn / bun · gh CLI (for automatic PRs) · TypeScript strict","copy":"Copy","copied":"Copied","copyFail":"The clipboard is unavailable, so the command is selected. Press ⌘C or Ctrl+C.","faqTitle":"FAQ","footer":"fe-rail · MIT License","langLabel":"Language"}},"skills":[{"sym":"Sp","name":"fe-spec","cmd":"/fe-rail:fe-spec","ko":"기능 요구사항을 구조화된 스펙 문서로 만듭니다. 다음 단계(풀 자동 · 구현만 · 스펙 수정)를 고르고, 풀 자동이면 fe-start로 바로 이어집니다.","en":"Turns requirements into a structured spec. Pick the next step (full auto · build only · revise spec); full auto hands off to fe-start."},{"sym":"Bd","name":"fe-build","cmd":"/fe-rail:fe-build","ko":"프론트엔드 구현. 기본 순서는 타입 → 로직 → 컴포넌트 → 테스트이고, 레포의 기존 순서나 TDD가 있으면 그것을 따릅니다.","en":"Frontend implementation: types → logic → components → tests by default; follows the repo's existing order or TDD."},{"sym":"Rv","name":"fe-review","cmd":"/fe-rail:fe-review","ko":"타입 · 성능 · a11y · 품질 4축 코드 리뷰.","en":"4-axis code review: types · performance · a11y · quality."},{"sym":"St","name":"fe-start","cmd":"/fe-rail:fe-start feature.md","ko":"위 셋을 묶어 PR 생성까지 자동화합니다. 구현 여부와 커밋 여부만 묻습니다.","en":"All-in-one through PR creation. Asks only whether to implement and whether to commit."},{"sym":"Dc","name":"fe-doc-sync","cmd":"/fe-rail:fe-doc-sync","ko":"설치된 프로젝트를 훑어(라우트 · 의존성 · 구조 · ENV) 그 프로젝트의 CLAUDE.md · README.md 수정안을 냅니다.","en":"Scans the consumer project (routes · deps · structure · ENV) and proposes updates to its CLAUDE.md · README.md."}],"agents":[{"sym":"An","name":"fe-analyst","phase":"spec","model":"opus","ko":"요구사항 갭 분석 (6갭 / 7섹션)","en":"Requirements gap analysis (6 gaps / 7 sections)"},{"sym":"Dk","name":"fe-deck-reader","phase":"spec","model":"sonnet","ko":"PPT · 기획서를 정책 · 화면 · 흐름으로 분해","en":"Breaks decks into policies · screens · flows"},{"sym":"Vi","name":"fe-vision","phase":"spec","model":"sonnet","ko":"Figma · 스크린샷 · PDF 화면 분석과 시각 충실도 판정","en":"Figma · screenshot · PDF analysis and visual fidelity checks"},{"sym":"Rs","name":"fe-researcher","phase":"spec","model":"sonnet","ko":"외부 문서 · 라이브러리 조사 (Context7 우선)","en":"External docs · library research (Context7 first)"},{"sym":"Ar","name":"fe-architect","phase":"spec","model":"opus","ko":"Next.js(RSC 경계) / Vite SPA 아키텍처 자문","en":"Next.js (RSC boundaries) / Vite SPA architecture"},{"sym":"Ex","name":"fe-explorer","phase":"build","model":"haiku","ko":"코드베이스 탐색 (3쿼리 이상)","en":"Codebase exploration (3+ queries)"},{"sym":"Ta","name":"fe-test-author","phase":"build","model":"sonnet","ko":"BDD 시나리오 + TDD Red-Green-Refactor · 회귀 모드","en":"BDD scenarios + TDD Red-Green-Refactor · regression mode"},{"sym":"Bf","name":"fe-build-fixer","phase":"build","model":"sonnet","ko":"tsc · 린터 오류를 최소 diff 로 수정","en":"Minimal-diff fixes for tsc and linter errors"},{"sym":"Rw","name":"fe-reviewer","phase":"review","model":"opus","ko":"타입 · 성능 · a11y · 품질 4축 리뷰","en":"4-axis review: type · performance · a11y · quality"},{"sym":"Ay","name":"fe-a11y-auditor","phase":"review","model":"sonnet","ko":"a11y 8축 감사 (색 대비 포함)","en":"8-axis a11y audit (color contrast included)"},{"sym":"Pf","name":"fe-perf-auditor","phase":"review","model":"sonnet","ko":"Next.js / Vite SPA / Tailwind 성능 감사","en":"Next.js / Vite SPA / Tailwind performance audit"},{"sym":"Tr","name":"fe-test-runner","phase":"review","model":"sonnet","ko":"테스트 실행 + 실패 분류","en":"Test execution + failure classification"},{"sym":"Rf","name":"fe-refactor-advisor","phase":"review","model":"opus","ko":"6차원 리팩토링 분석 + Before/After","en":"6-dimension refactoring analysis + Before/After"},{"sym":"Gt","name":"fe-git-operator","phase":"pr","model":"sonnet","ko":"커밋 분리 · 미리 스테이징한 인덱스 보존 · push","en":"Commit splitting · keeps your pre-staged index · push"},{"sym":"Pa","name":"fe-pr-author","phase":"pr","model":"sonnet","ko":"검증 결과로 PR 본문 작성 + PR 생성","en":"PR body from verification results + PR creation"}],"hooks":[{"sym":"Gd","name":"guard","event":"PreToolUse · Bash","act":"block","ko":"git add . · force push · --no-verify · rm -rf / · DROP TABLE · git reset --hard","en":"git add . · force push · --no-verify · rm -rf / · DROP TABLE · git reset --hard"},{"sym":"Wg","name":"write-guard","event":"PreToolUse · Write","act":"block","ko":".env* · 인증서 · 시크릿 파일 생성 · 수정","en":"Creating or editing .env*, certificates and secret files"},{"sym":"Cp","name":"config-protection","event":"PreToolUse · Write","act":"block","ko":"strict:false · @ts-nocheck 같은 린터 · TS 설정 약화","en":"Weakening lint or TS config (strict:false, @ts-nocheck)"},{"sym":"Tk","name":"task-guard","event":"PreToolUse · Agent","act":"block","ko":"서브에이전트 프롬프트의 인젝션 · 위험 명령 위임","en":"Injection or risky commands in sub-agent prompts"},{"sym":"Ts","name":"test-verify-stop","event":"Stop","act":"once","ko":"바꾼 코드를 테스트로 실제 대조한 기록이 없으면 종료를 한 번 막음","en":"Stops the turn once when changed code was never checked against a test"},{"sym":"Rg","name":"read-guard","event":"PreToolUse · Read","act":"warn","ko":"민감 파일 읽기 경고","en":"Warns on sensitive file reads"},{"sym":"Nx","name":"nextjs-guard","event":"PostToolUse","act":"warn","ko":"App Router의 'use client' 경계 확인 안내","en":"'use client' boundary hints in App Router"},{"sym":"Dn","name":"design-nudge","event":"PostToolUse","act":"warn","ko":"무거운 그림자 · 기본 보라 그라디언트 같은 흔한 디자인 신호 경고","en":"Warns on generic design signals (heavy shadows, default purple gradients)"},{"sym":"Qg","name":"quality-gate","event":"Stop","act":"warn","ko":"바뀐 파일에 린터 + 타입체크","en":"Linters + type check on changed files"},{"sym":"Ds","name":"doc-sync-check","event":"Stop","act":"warn","ko":"코드 · 설정이 바뀌면 fe-doc-sync 안내","en":"Suggests fe-doc-sync when code or config changed"},{"sym":"Lf","name":"lint-fix","event":"PostToolUse","act":"auto","ko":"Biome · ESLint · oxlint 자동 수정","en":"Biome · ESLint · oxlint auto-fix"},{"sym":"Si","name":"session-init","event":"SessionStart","act":"note","ko":"새 버전 안내 (하루 1회)","en":"New version notice (once a day)"},{"sym":"Tt","name":"test-verify-turn","event":"UserPromptSubmit","act":"note","ko":"턴 시작 상태 기록 (출력 없음)","en":"Records the turn start state (no output)"}],"acts":{"ko":{"block":"차단","once":"한 번 막음","warn":"경고","auto":"자동 수정","note":"기록"},"en":{"block":"BLOCK","once":"ONCE","warn":"WARN","auto":"FIX","note":"LOG"}},"install":{"main":["/plugin marketplace add sh5623/guardrail","/plugin install fe-rail@guardrail","/reload-plugins"],"alt":["/plugin marketplace add sh5623/fe-rail","/plugin install fe-rail@fe-rail-market"]},"faq":{"ko":[{"q":"fe-rail은 어떤 프로젝트에 쓰나요?","a":"Next.js App Router 또는 Vite SPA(TanStack Router · React Router 7·8) + TypeScript 프로젝트입니다. Tailwind v3/v4 와 shadcn/ui를 지원하고, 모노레포에서는 훅이 파일에서 가장 가까운 package.json부터 Git 루트까지 올라가며 설정과 도구를 찾습니다."},{"q":"기존 프로젝트에 설치해도 되나요?","a":"네, 신규 · 기존 프로젝트 모두 됩니다. 플러그인은 프로젝트 파일을 고치지 않고 Claude Code 환경에 스킬 · 에이전트 · 훅을 더하는 방식으로 동작합니다."},{"q":"feature.md를 직접 써야 하나요?","a":"아니요. /fe-rail:fe-spec이 요구사항을 받아 feature.md를 만들고, «풀 자동» 을 고르면 fe-start로 바로 이어집니다. 직접 써서 /fe-rail:fe-start feature.md로 시작해도 됩니다."},{"q":"훅이 작업을 방해하지 않나요?","a":"정책은 «위험은 차단, 품질은 경고» 입니다. git add . · force push · --no-verify 같은 비가역 명령과 설정 약화만 막고, 린트 · 타입 · 문서는 경고나 자동 수정으로 끝납니다. FE_RAIL_HOOK_PROFILE=minimal이면 차단기 넷만 남습니다."},{"q":"테스트는 어떻게 다루나요?","a":"테스트는 프로젝트의 test 스크립트로 돌립니다. 바꾼 동작을 격리본에서 일부러 깨뜨려 테스트가 정말 실패하는지 재는 회귀 테스트 확인(fe-rail verify-test)은 npm · pnpm + Vitest 4 · 5, npm + Jest 30 조합에서 자동으로 켜집니다."}],"en":[{"q":"What projects is fe-rail for?","a":"Next.js App Router or Vite SPA (TanStack Router · React Router 7·8) projects with TypeScript, with Tailwind v3/v4 and shadcn/ui support. In a monorepo, hooks look for configs and tools from the nearest package.json up to the Git root."},{"q":"Can I install it in an existing project?","a":"Yes, new and existing projects both work. The plugin does not modify project files; it adds skills, agents and hooks to the Claude Code environment."},{"q":"Do I need to write feature.md myself?","a":"No. /fe-rail:fe-spec takes your requirements and writes feature.md, and choosing \"Full auto\" hands off straight to fe-start. You can also write it yourself and start with /fe-rail:fe-start feature.md."},{"q":"Will the hooks get in my way?","a":"The policy is \"block what is risky, warn about quality\". Only irreversible commands such as git add . · force push · --no-verify and weakened configs are blocked; lint, types and docs end as warnings or auto-fixes. FE_RAIL_HOOK_PROFILE=minimal keeps only the four blockers."},{"q":"How are tests handled?","a":"Tests run through your project's test script. The regression-test check (fe-rail verify-test) breaks the changed behavior in an isolated copy to see whether the test really fails, and turns on automatically for npm · pnpm + Vitest 4 · 5 and npm + Jest 30."}]}};
+var L = {"ko":{"h1":"fe-rail은 기능 하나를 PR까지 운행합니다.","boardAria":"기능 하나가 PR까지 가는 운행 안내판","boardNo":"운행 #42","boardRoute":"상품 검색 자동완성 → 드래프트 PR","replay":"다시 운행","colStage":"구간","colCrew":"담당","colStatus":"상태","hooksTitle":"위험은 차단, 품질은 경고","hooksDesc":"되돌릴 수 없는 명령과 설정 약화는 멈춰 세우고, 린트 · 타입 · 문서는 경고나 자동 수정으로 끝냅니다. FE_RAIL_HOOK_PROFILE=minimal로 낮춰도 차단기 넷은 남습니다.","hbBlock":"멈춰 세우는 훅","hbWarn":"알려 주고 지나가는 훅","profTitle":"세기 조절 · FE_RAIL_HOOK_PROFILE","profMin":"차단기 넷만 남깁니다. 품질 경고 · 자동 정리 · 문서 안내는 꺼집니다.","profStd":"기본값. 차단기에 품질 경고 · 자동 정리 · 문서 안내를 더합니다.","profStrict":"standard 보다 한 단계 위. 지금은 같은 동작이고, 더 엄격한 동작을 위해 비워 둔 자리입니다."},"en":{"h1":"fe-rail runs one feature all the way to a PR.","boardAria":"Departure board for one feature on its way to a PR","boardNo":"Run #42","boardRoute":"Product search autocomplete → draft PR","replay":"Run again","colStage":"Leg","colCrew":"Crew","colStatus":"Status","hooksTitle":"Block what is risky, warn about quality","hooksDesc":"Irreversible commands and weakened configs are stopped; lint, types and docs end as a warning or an auto-fix. Even FE_RAIL_HOOK_PROFILE=minimal keeps the four blockers.","hbBlock":"Hooks that stop the run","hbWarn":"Hooks that warn and let it pass","profTitle":"Intensity · FE_RAIL_HOOK_PROFILE","profMin":"Only the four blockers. Quality warnings, auto-cleanup and doc-sync prompts are off.","profStd":"Default. The blockers plus all quality warnings, auto-cleanup and doc-sync prompts.","profStrict":"One tier above standard. Same behavior today, reserved for stricter rules later."}};
+Object.keys(L).forEach(function(k){ Object.assign(DATA.ui[k], L[k]); });
+var LANG = 'ko';
+function t(k){ var v = DATA.ui[LANG][k]; return v == null ? k : v; }
+function pick(v){ return v && typeof v === 'object' ? v[LANG] : v; }
+function reduced(){ return document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function wait(ms){ return new Promise(function(r){ setTimeout(r, reduced() ? 0 : ms); }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function renderFaq(){ var box = document.getElementById('faq-list'); if(!box) return; box.innerHTML = DATA.faq[LANG].map(function(f){ return '<details class="faq"><summary><span>' + esc(f.q) + '</span><i aria-hidden="true"></i></summary><p>' + esc(f.a) + '</p></details>'; }).join(''); }
+function renderInstall(){ var m = document.getElementById('cmd-main'); if(m) m.textContent = DATA.install.main.join('\n'); var a = document.getElementById('cmd-alt'); if(a) a.textContent = DATA.install.alt.join('\n'); }
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(function(el){ el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-i-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.dataset.iAria)); });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); });
+  document.querySelectorAll('[data-copy-label]').forEach(function(el){ el.textContent = t('copy'); });
+  document.querySelectorAll('.copy-msg').forEach(function(el){ el.textContent = ''; });
+  renderFaq();
+  if (window.onLang) window.onLang();
+}
+function copyCmd(btn){
+  var pre = document.getElementById(btn.dataset.copy);
+  var label = btn.querySelector('[data-copy-label]') || btn;
+  var box = btn.closest('.cmd-box');
+  var msg = box && box.nextElementSibling && box.nextElementSibling.classList.contains('copy-msg') ? box.nextElementSibling : null;
+  function done(ok){
+    btn.dataset.state = ok ? 'copied' : 'failed';
+    label.textContent = ok ? t('copied') : t('copy');
+    if (msg) msg.textContent = ok ? '' : t('copyFail');
+    if (!ok){ var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.dataset.state = ''; label.textContent = t('copy'); }, ok ? 2200 : 6000);
+  }
+  if (window.FAIL_COPY || !navigator.clipboard){ done(false); return; }
+  navigator.clipboard.writeText(pre.textContent).then(function(){ done(true); }, function(){ done(false); });
+}
+document.addEventListener('click', function(e){
+  var lb = e.target.closest('[data-lang]'); if (lb){ LANG = lb.dataset.lang; applyLang(); return; }
+  var cb = e.target.closest('[data-copy]'); if (cb){ copyCmd(cb); return; }
+  var rm = e.target.closest('#tool-rm'); if (rm){ var on = document.documentElement.classList.toggle('rm'); rm.setAttribute('aria-pressed', String(on)); if (window.onReduced) window.onReduced(); return; }
+  var tf = e.target.closest('#tool-fail'); if (tf){ window.FAIL_COPY = !window.FAIL_COPY; tf.setAttribute('aria-pressed', String(window.FAIL_COPY)); return; }
+});
+renderInstall();
+
+
+var ROWS = [
+  { stage: 'SPEC', crew: 'fe-analyst · fe-architect', note: { ko: 'feature.md · 7개 섹션 · 질문 3건 해소', en: 'feature.md · 7 sections · 3 questions resolved' }, st: 'pass' },
+  { human: true, stage: { ko: '사람 1', en: 'YOU 1' }, crew: { ko: '구현할까요?', en: 'Implement?' }, note: { ko: '«풀 자동» 선택', en: '"Full auto" chosen' }, st: 'ok' },
+  { stage: 'BUILD', crew: 'fe-explorer · fe-test-author · fe-build-fixer', note: { ko: '파일 12개 · tsc · lint · 테스트 8개 통과', en: '12 files · tsc · lint · 8 tests passing' }, st: 'pass' },
+  { stage: 'REVIEW', crew: 'fe-reviewer · fe-a11y-auditor · fe-perf-auditor', note: { ko: '타입 · 성능 · a11y · 품질', en: 'types · perf · a11y · quality' }, st: 'pass' },
+  { human: true, stage: { ko: '사람 2', en: 'YOU 2' }, crew: { ko: '커밋할까요?', en: 'Commit?' }, note: { ko: '«예» 선택', en: '"Yes" chosen' }, st: 'ok' },
+  { stage: 'SYNC', crew: 'origin/main · build · E2E', note: { ko: '상류 커밋 2개 반영 · 빌드 · E2E 통과', en: '2 upstream commits · build · E2E passed' }, st: 'pass' },
+  { stage: 'PR', crew: 'fe-git-operator · fe-pr-author', note: { ko: '커밋 2개 · 드래프트 PR #42', en: '2 commits · draft PR #42' }, st: 'open' }
+];
+var ST = { ko: { wait: '대기', run: '진행', hold: '멈춤', pass: '통과', ok: '승인', open: '열림' }, en: { wait: 'WAIT', run: 'RUN', hold: 'HOLD', pass: 'PASS', ok: 'OK', open: 'OPEN' } };
+var POOL = { ko: '가나다라마바사아자차카타파하대기진행멈춤통과승인열림', en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#' };
+var NB = String.fromCharCode(160);
+function n(){ return LANG === 'ko' ? 2 : 4; }
+function setTiles(el, text, count){
+  var chars = Array.from(text); while (chars.length < count) chars.push(NB);
+  el.innerHTML = chars.map(function(c){ return '<span class="t">' + esc(c === ' ' ? NB : c) + '</span>'; }).join('');
+  el.setAttribute('aria-label', text);
+}
+function flip(el, text, count){
+  return new Promise(function(res){
+    if (reduced()){ setTiles(el, text, count); res(); return; }
+    if (el.children.length !== count) setTiles(el, '', count);
+    var target = Array.from(text); while (target.length < count) target.push(NB);
+    var pool = POOL[LANG]; var left = count;
+    el.setAttribute('aria-label', text);
+    Array.prototype.forEach.call(el.children, function(s, i){
+      var k = 3 + Math.floor(Math.random() * 4) + i * 2, step = 0;
+      var iv = setInterval(function(){
+        step++; s.classList.remove('f'); void s.offsetWidth; s.classList.add('f');
+        if (step >= k){ s.textContent = target[i]; clearInterval(iv); if (--left === 0) res(); }
+        else s.textContent = pool.charAt(Math.floor(Math.random() * pool.length));
+      }, 55);
+    });
+  });
+}
+var token = 0;
+function renderBoard(final){
+  var box = document.getElementById('rows');
+  box.innerHTML = ROWS.map(function(r){
+    return '<li class="row ' + (final ? 'done' : 'wait') + (r.human ? ' human' : '') + '"><div class="stage tiles"></div><div class="what"><div class="crew">' + esc(pick(r.crew)) + '</div><div class="note">' + esc(pick(r.note)) + '</div></div><div class="status tiles" data-s="' + (final ? r.st : 'wait') + '"></div></li>';
+  }).join('');
+  Array.prototype.forEach.call(box.children, function(li, i){
+    setTiles(li.querySelector('.stage'), pick(ROWS[i].stage), 6);
+    setTiles(li.querySelector('.status'), ST[LANG][final ? ROWS[i].st : 'wait'], n());
+  });
+}
+async function runBoard(){
+  var my = ++token; renderBoard(false);
+  var lis = document.getElementById('rows').children;
+  await wait(450);
+  for (var i = 0; i < ROWS.length; i++){
+    if (my !== token) return;
+    var li = lis[i], s = li.querySelector('.status'), r = ROWS[i];
+    li.className = 'row on' + (r.human ? ' human' : '');
+    if (r.human){ s.dataset.s = 'hold'; await flip(s, ST[LANG].hold, n()); if (my !== token) return; await wait(1200); }
+    else { s.dataset.s = 'run'; await flip(s, ST[LANG].run, n()); if (my !== token) return; await wait(420); }
+    if (my !== token) return;
+    s.dataset.s = r.st; await flip(s, ST[LANG][r.st], n());
+    li.className = 'row done' + (r.human ? ' human' : '');
+    await wait(140);
+  }
+}
+function renderHooks(){
+  function row(h){ return '<div class="hrow"><div><span class="hn">' + esc(h.name) + '</span><span class="he">' + esc(h.event) + '</span></div><div class="hd">' + esc(h[LANG]) + '</div><div class="act tiles" data-a="' + h.act + '"></div></div>'; }
+  var stop = DATA.hooks.filter(function(h){ return h.act === 'block' || h.act === 'once'; });
+  var pass = DATA.hooks.filter(function(h){ return !(h.act === 'block' || h.act === 'once'); });
+  document.getElementById('hb-block').innerHTML = stop.map(row).join('');
+  document.getElementById('hb-warn').innerHTML = pass.map(row).join('');
+  document.querySelectorAll('.act').forEach(function(el){ var w = DATA.acts[LANG][el.dataset.a]; setTiles(el, w, Array.from(w).length); });
+}
+document.querySelector('.replay').addEventListener('click', function(){ if (reduced()) { token++; renderBoard(true); } else runBoard(); });
+window.onLang = function(){ token++; renderBoard(true); renderHooks(); };
+window.onReduced = function(){ if (reduced()){ token++; renderBoard(true); } };
+renderHooks();
+if (reduced()) renderBoard(true); else runBoard();
+
+applyLang();
+</script>
+</body>
+</html>

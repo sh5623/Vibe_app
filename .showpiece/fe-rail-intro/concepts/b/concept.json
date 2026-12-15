@@ -1,0 +1,31 @@
+{
+  "id": "b",
+  "name": "한 장의 표 (The fe-rail table)",
+  "oneLiner": "사람 · 스킬 · 에이전트 · 훅 34칸을 원소 주기율표처럼 한 장에 놓고, 스크롤하면 요청 하나가 표를 지나가며 맡은 칸에 불이 들어온다.",
+  "axes": {
+    "layout": "왼쪽 글 + 오른쪽에 붙어 있는 표",
+    "typeVoice": "정돈된 고딕 (IBM Plex Sans KR + Archivo 넓은 기호)",
+    "colorAnchor": "종이 흰색 + 구간별 옅은 색 + 주홍 한 점",
+    "wowType": "scroll-narrative",
+    "density": "빽빽함",
+    "motionLevel": "M3"
+  },
+  "wow": "아래로 내리면 왼쪽의 6단계 글이 지나가고, 오른쪽에 붙어 있는 표에서 그 단계를 맡은 칸만 주홍 테두리로 켜지고 나머지는 흐려진다. 칸을 누르면 상세 칸(폰에서는 아래 시트)에 설명이 열린다.",
+  "references": [
+    "Ptable",
+    "Graphite"
+  ],
+  "borrowed": "Ptable — 모든 요소를 한 격자에 두고 위치와 색으로 종류를 가르며, 상세는 한 패널에서 본다. Graphite — 화면 한쪽은 고정하고 다른 쪽 목록이 차례로 바뀌며 진행 막대가 따라간다.",
+  "invented": "표의 1번 칸이 «사람»이고, 요청이 지나가는 동안 사람 칸은 정확히 두 번만 켜진다. 훅은 표 아래 두 줄(멈춤 / 알림)로 떨어져 있어 차단과 경고가 칸 모양(진한 칸 / 테두리 칸)으로 갈린다.",
+  "fonts": {
+    "display": "IBM Plex Sans KR 700 (제목) + Archivo 700 · 너비 118–125% (원소 기호)",
+    "body": "IBM Plex Sans KR 400",
+    "label": "IBM Plex Mono 500"
+  },
+  "colors": {
+    "base": "oklch(0.975 0.006 95)",
+    "support": "oklch(0.25 0.03 265)",
+    "accent": "oklch(0.62 0.2 33)"
+  },
+  "commonPatterns": []
+}
