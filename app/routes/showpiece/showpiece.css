@@ -46,10 +46,10 @@
   font-family: var(--sans);
   -webkit-text-size-adjust: 100%;
 }
-.sp a {
+:where(.sp) a {
   color: inherit;
 }
-.sp img {
+:where(.sp) img {
   max-width: 100%;
   height: auto;
   display: block;

@@ -27,9 +27,9 @@
 ```bash
 pnpm dev          # 개발 서버 (SPA, localhost:5173)
 pnpm build        # 프로덕션 빌드 — build/client 만 만든다(배포는 Vercel 정적 + api/ 함수 · start 스크립트 없음) · 끝에 scripts/social-shells.mjs 실행
-pnpm check        # biome check --write + Tailwind v3 grep
+pnpm check        # biome check --write + grep 검사(Tailwind v3·Tailwind 이름 충돌·e2e 고정 대기·라우트 CSS 범위 선택자)
 pnpm typecheck    # react-router typegen && tsc --noEmit
-pnpm test         # vitest run
+pnpm test         # vitest run — typecheck 와 동시에 돌리지 않는다(typegen 이 .react-router/types 를 지우는 사이 ENOENT)
 pnpm test:e2e     # playwright (e2e/*.e2e.ts)
 ```
 

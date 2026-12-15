@@ -13,7 +13,7 @@
 
 | 층 | 이 프로젝트의 실제 위치 | 로드/발동 시점 | 예산 |
 | --- | --- | --- | --- |
-| 도구 설정 | `biome.json`(lint/format) · `tsconfig.json`(strict + noUncheckedIndexedAccess) · `package.json` scripts(`check`/`check:tw`/`check:e2e-waits`/`typecheck`/`test`/`test:e2e`) — CI 워크플로 없음 | 자동 강제 | — (문서 규약보다 항상 우선) |
+| 도구 설정 | `biome.json`(lint/format) · `tsconfig.json`(strict + noUncheckedIndexedAccess) · `package.json` scripts(`check`/`check:tw`/`check:e2e-waits`/`check:css-scope`/`typecheck`/`test`/`test:e2e`) — CI 워크플로 없음 | 자동 강제 | — (문서 규약보다 항상 우선) |
 | 경로 스코프 룰 | 없음 — `.gitignore`가 `.claude/` 통째라 `.claude/rules/`에 써도 커밋되지 않는다(다른 클론·워크트리에 안 감). 쓰려면 먼저 `.gitignore`를 `.claude/*` + `!.claude/rules/`로 바꾼다 | 매칭 파일을 만질 때만 | 파일당 ≤150줄 |
 | 태스크·도메인 문서 | 없음(필요 시 `docs/` 하위 신설) | 해당 작업 시 명시적 Read | 느슨(문서당 ≤400줄 권장) |
 | 상시 로드 문서 | `CLAUDE.md`(루트, AGENTS.md 없음 — 이 파일이 앵커 그 자체) | 모든 세션 | **≤200줄** — 모든 세션·모든 파일에서 참인 것만 |
@@ -36,6 +36,8 @@
 
 | 날짜 | 무엇에 물렸나 (≤120자 한 줄) | 안착 |
 | --- | --- | --- |
+| 2026-12-15 | 라우트 CSS 초기화 `.fr p {margin:0}`·`.fr a {color:inherit}`(0,1,1)가 `.fr-lead`·`.fr-btn--primary`(0,1,0)를 덮어 버튼 글자가 사라지고 여백이 없어짐 | `package.json` `check:css-scope`(도구) |
+| 2026-12-15 | `pnpm typecheck` 와 `pnpm test` 를 동시에 돌리자 typegen 이 지운 `.react-router/types` 에 vitest 가 mkdir 하다 ENOENT 로 실패 | `CLAUDE.md` §Commands |
 | 2026-12-14 | SPA 라 라우트 `meta` 가 SNS 크롤러에 안 보임 — `/showpiece` 링크를 공유해도 미리보기 이미지·제목이 뜨지 않음 | `scripts/social-shells.mjs` + `package.json` `build`(도구) · `CLAUDE.md` §React Router 7 |
 | 2026-12-14 | Biome 이 showpiece 작업 폴더(`.showpiece/`)·정적 데모 HTML(`public/showpiece-assets/`)까지 검사해 시안 HTML 오류·JSON 재포맷으로 `pnpm check` 를 막음 | `biome.json` files.includes 제외(도구) |
 | 2026-11-05 | e2e가 레일 열림·전환 끝을 고정 시간(`waitForTimeout`)으로 기다린 뒤 한 번만 확인해 병렬 실행에서 5개가 번갈아 실패 | `package.json` `check:e2e-waits`(도구) |
@@ -49,6 +51,16 @@
 | 2026-08-11 | self-improvement 시스템 부트스트랩 — 문서 지형 탐지·라우팅 표 작성 | 이 파일 |
 
 ## §로그 (최신이 위 · 블록 1개 = 작업 단위 1개 · 본문 최대 15블록)
+
+### 2026-12-15 — /fe-rail 소개 페이지 개편(showpiece) 중 범위 CSS 우선순위 · 게이트 동시 실행
+
+- **계기 1**: 새 `app/routes/fe-rail/fe-rail.css`(.fr 범위)를 `.sp`·`.dv` 처럼 짰는데, 첫 브라우저 확인에서 «설치 명령 보기» 버튼 글자가 배경과 같은 색이 되고 설명 · 버튼 · 문단 사이 여백이 전부 0이었다.
+- **증거 1**: `.fr a { color: inherit }`·`.fr p { margin: 0 }` 은 우선순위 (0,1,1), `.fr-btn--primary { color: … }`·`.fr-lead { margin-bottom: 26px }` 는 (0,1,0) — 순서와 상관없이 초기화가 이긴다. 캡처: `.showpiece/fe-rail-intro/` 빌드 확인 1차(커밋 대상 아님). 재발 지점: `showpiece.css` 의 `.sp a { color: inherit }`·`.sp img {…}`(같은 구조, `.sp-` 클래스로 링크 색 · 이미지 높이를 주는 순간 물림), 앞으로 만들 라우트 CSS 전부.
+- **변경 1(도구 신설)**: `package.json` `check:css-scope` — 라우트 CSS 에서 두세 글자 범위 클래스 바로 아래 요소 선택자(`.fr p`·`.sp a` 등)를 막고 `:where(.fr) p` 로 쓰게 한다. `pnpm check` 에 연결. 기존 적발 2건(`showpiece.css` `.sp a`·`.sp img`)은 `:where(.sp)` 로 바꿨고, 바꾸기 전후 `/showpiece` 링크 13개 계산 색 · 이미지 8개 크기(1440·390)가 diff 0.
+- **계기 2 · 증거 2**: 품질 게이트를 빨리 끝내려 `pnpm typecheck` 와 `pnpm test` 를 동시에 돌리자 `ENOENT: mkdir '.react-router/types/app/routes'`(@react-router/dev vite.js watch)로 테스트가 실패, 단독 재실행은 212/212 통과. 재발 지점: 게이트를 병렬로 돌리는 모든 세션 · 서브에이전트.
+- **변경 2(문서)**: `CLAUDE.md` §Commands 의 `pnpm test` 설명 줄에 «typecheck 와 동시에 돌리지 않는다»(줄 수 그대로 — CLAUDE.md 는 이미 예산 초과라 새 줄을 늘리지 않음). 같은 블록의 `pnpm check` 설명도 실제 검사 목록으로 고침.
+- **검증**: 일부러 `.zz p {margin:0}` 파일을 넣어 `check:css-scope` exit 1 · 적발 줄 출력 확인 후 삭제, 원래 상태 exit 0. `pnpm check`·`pnpm typecheck`·`pnpm test` 각각 단독 exit 0.
+- **남은 것**: `CLAUDE.md` 248줄로 §예산 200줄 초과(이번 작업 전부터) — `/self-improvement:si-archive` 대상.
 
 ### 2026-12-14 — showpiece 0.1.2 공개 준비 중 공유 미리보기(OG)를 셸 사본으로
 
