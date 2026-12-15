@@ -1,0 +1,31 @@
+{
+  "id": "c",
+  "name": "증거의 교집합",
+  "oneLiner": "재발 지점과 코드 증거가 모두 갖춰지는 순간을 점으로 표시합니다.",
+  "axes": {
+    "layout": "가로로 연결한 입력과 출력",
+    "typeVoice": "격자형 글꼴",
+    "colorAnchor": "짙은 청록과 발광 연두",
+    "wowType": "product-demo",
+    "density": "조밀함",
+    "motionLevel": "M1"
+  },
+  "wow": "두 조건의 스위치를 켜고 끄세요. 교집합과 판정이 동시에 달라집니다.",
+  "references": [
+    "E2E Rail",
+    "Visualab"
+  ],
+  "borrowed": "E2E Rail — 입력을 바꾸면 결과가 즉시 변합니다. Visualab — 조건이 만나는 곳을 도형으로 보입니다.",
+  "invented": "코드와 재발 위치를 두 점군으로 나누고 겹치는 부분을 공용 상수에 연결합니다.",
+  "fonts": {
+    "display": "Orbit",
+    "body": "Wanted Sans Variable",
+    "label": "JetBrains Mono"
+  },
+  "colors": {
+    "base": "oklch(.19 .025 218)",
+    "support": "oklch(.964 .012 190)",
+    "accent": "oklch(.89 .18 153)"
+  },
+  "commonPatterns": []
+}

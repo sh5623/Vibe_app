@@ -1,0 +1,17 @@
+{
+  "accentColors": [
+    "oklch(.51 .22 292)"
+  ],
+  "headingRatioMin": 2.8,
+  "headingLineHeightMax": 1.11,
+  "motionMaxMs": 400,
+  "accentAreaWarn": 0.15,
+  "widths": [
+    1440,
+    768,
+    390
+  ],
+  "acceptedPatterns": [],
+  "fixedAxes": [],
+  "primaryScreen": "/self-improvement"
+}

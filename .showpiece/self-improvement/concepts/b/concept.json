@@ -1,0 +1,31 @@
+{
+  "id": "b",
+  "name": "교정 노트",
+  "oneLiner": "발견한 증거에 맞춰 제목의 결론을 교정합니다.",
+  "axes": {
+    "layout": "중앙 제목과 3단 주석",
+    "typeVoice": "명조 교정지",
+    "colorAnchor": "미색과 다홍",
+    "wowType": "type-led",
+    "density": "보통",
+    "motionLevel": "M1"
+  },
+  "wow": "사례를 바꿀 때마다 제목의 핵심 단어가 바뀌고 빨간 펜이 교정할 곳에 원을 그립니다.",
+  "references": [
+    "Tailwind",
+    "Homebrew"
+  ],
+  "borrowed": "Tailwind — 발견한 코드 바로 옆에 결과를 나란히 둡니다. Homebrew — 명령과 실행 조건을 함께 읽게 합니다.",
+  "invented": "설명 문장의 목적어 자체가 판정 결과입니다.",
+  "fonts": {
+    "display": "Gowun Batang",
+    "body": "SUIT Variable",
+    "label": "DM Mono"
+  },
+  "colors": {
+    "base": "oklch(.978 .015 87)",
+    "support": "oklch(.242 .029 62)",
+    "accent": "oklch(.547 .19 34)"
+  },
+  "commonPatterns": []
+}

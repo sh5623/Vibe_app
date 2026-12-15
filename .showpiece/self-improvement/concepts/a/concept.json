@@ -1,0 +1,31 @@
+{
+  "id": "a",
+  "name": "규칙 프린터",
+  "oneLiner": "차트 코드를 넣으면 이번 작업에 남길 규칙이 인쇄됩니다.",
+  "axes": {
+    "layout": "좌우 분할",
+    "typeVoice": "굵은 고딕",
+    "colorAnchor": "라벤더와 민트",
+    "wowType": "product-demo",
+    "density": "여유로움",
+    "motionLevel": "M2"
+  },
+  "wow": "한 곳, 증거 부족, 두 곳 확인을 고르면 입력한 파일과 출력된 쪽지가 함께 바뀝니다.",
+  "references": [
+    "Dev",
+    "Bun"
+  ],
+  "borrowed": "Dev — 작업 결과를 손에 잡히는 물건처럼 움직입니다. Bun — 설치 환경에 따라 명령과 후속 절차를 함께 바꿉니다.",
+  "invented": "파일을 먹고 공용 상수를 인쇄하는 데스크톱 프린터를 그렸습니다.",
+  "fonts": {
+    "display": "IBM Plex Sans KR",
+    "body": "Pretendard Variable",
+    "label": "IBM Plex Mono"
+  },
+  "colors": {
+    "base": "oklch(.959 .025 295)",
+    "support": "oklch(.235 .05 292)",
+    "accent": "oklch(.51 .22 292)"
+  },
+  "commonPatterns": []
+}
