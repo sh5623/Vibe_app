@@ -1,0 +1,40 @@
+{
+  "id": "b",
+  "name": "지식의 나무",
+  "oneLiner": "두 차트에서 확인한 근거가 한 줄기로 이어지고 다음 작업에서 꽃이 핀다.",
+  "axes": {
+    "layout": "세로 제목과 고정된 도판",
+    "typeVoice": "한글 명조",
+    "colorAnchor": "미색과 먹빛",
+    "wowType": "scroll-narrative",
+    "density": "보통",
+    "motionLevel": "M3"
+  },
+  "wow": "네 장을 스크롤하거나 오른쪽 아래를 누르면 새 가지에 붉은 꽃이 피고, 확인한 두 경로가 줄기에서 만난다.",
+  "references": [
+    "Growth",
+    "Earth Online"
+  ],
+  "borrowed": "Growth — 성장의 흔적에서 규칙을 읽는다. Earth Online — 관련된 신호를 한 중심에 모은다.",
+  "invented": "한 규칙이 두 파일에서 나와 다음 작업까지 자라는 과정을 한 그루에 그린다.",
+  "tradeoff": {
+    "gain": "여러 작업을 거치며 변화가 쌓이는 과정이 길게 남는다.",
+    "cost": "첫인상에서 개발 플러그인이라는 단서가 작다."
+  },
+  "fonts": {
+    "display": "Gowun Batang",
+    "body": "SUIT Variable"
+  },
+  "colors": {
+    "base": "oklch(95.8% .014 90)",
+    "support": "oklch(26% .02 139)",
+    "accent": "oklch(50% .16 36)"
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": []
+  },
+  "commonPatterns": [
+    "cream-terracotta"
+  ]
+}

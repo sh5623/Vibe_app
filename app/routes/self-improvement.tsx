@@ -1,7 +1,7 @@
 import { Link, type LinksFunction } from 'react-router'
 import { FAQ, Guide } from './self-improvement/Guide'
 import Install from './self-improvement/Install'
-import PrinterDemo from './self-improvement/PrinterDemo'
+import MemoryStory from './self-improvement/MemoryStory'
 import './self-improvement/page.css'
 
 export const links: LinksFunction = () => [
@@ -10,11 +10,11 @@ export const links: LinksFunction = () => [
   { rel: 'preconnect', href: 'https://cdn.jsdelivr.net', crossOrigin: 'anonymous' },
   {
     rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@700&display=swap',
+    href: 'https://fonts.googleapis.com/css2?family=Orbit&display=swap',
   },
   {
     rel: 'stylesheet',
-    href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css',
+    href: 'https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css',
   },
 ]
 
@@ -34,22 +34,28 @@ const repo = 'https://github.com/sh5623/self-improvement'
 export default function SelfImprovementPage() {
   return (
     <div className="si-page motion-scope">
-      <a className="si-skip" href="#main">
+      <a className="si-skip" href="#guide">
         본문으로 건너뛰기
       </a>
       <nav className="si-wrap si-nav" aria-label="페이지 상단">
         <a href="#main" className="si-brand">
           <svg
             aria-hidden="true"
-            viewBox="0 0 36 36"
+            viewBox="0 0 32 32"
             fill="none"
             stroke="currentColor"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth="1.4"
           >
-            <path d="M9 13V4H27V13M9 26H4V13H32V26H27M10 21H26V32H10Z" />
-            <path d="M15 26h6M9 17h1" />
+            {[0, 25, 50, 75, 100, 125, 150].map((angle) => (
+              <ellipse
+                key={angle}
+                cx="16"
+                cy="16"
+                rx="6"
+                ry="14"
+                transform={`rotate(${angle} 16 16)`}
+              />
+            ))}
           </svg>
           self-improvement
         </a>
@@ -64,7 +70,7 @@ export default function SelfImprovementPage() {
         </div>
       </nav>
       <main id="main">
-        <PrinterDemo />
+        <MemoryStory />
         <Guide />
         <Install />
         <FAQ />

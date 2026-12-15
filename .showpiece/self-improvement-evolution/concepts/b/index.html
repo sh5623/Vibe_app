@@ -1,0 +1,102 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>self-improvement · 지식의 나무</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2.0.5/fonts/variable/woff2/SUIT-Variable.css">
+<style>
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body),sans-serif;word-break:keep-all;overflow-wrap:anywhere}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}button:hover,a:hover,summary:hover{text-decoration:underline;text-underline-offset:5px}:focus-visible{outline:2px solid currentColor;outline-offset:4px}nav{position:absolute;display:flex;align-items:center;gap:clamp(12px,2.5vw,46px);font-size:15px;top:0;width:100%;padding:26px 4.5vw;z-index:3}nav a:first-child{margin-right:auto;gap:10px;letter-spacing:-.04em;font-weight:600;font-size:20px}nav svg{width:29px;height:29px}nav a:last-child{color:var(--ac);font-weight:600}
+@media(max-width:650px){nav{padding:14px 5%;font-size:14px}nav a:first-child{font-size:16px;gap:6px}nav svg{width:21px}nav .home{display:none}}
+article{margin:auto;width:min(850px,88%);padding:68px 0 108px}article section{padding:56px 0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}article h2{font:400 clamp(30px,4vw,46px)/1.25 var(--title),serif;letter-spacing:-.045em;margin-bottom:28px}article p{margin:16px 0}article details{padding:7px 0;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}summary{cursor:pointer;line-height:1.55;padding:12px 0;font-size:18px}details p{max-width:61ch}article [aria-pressed=true]{color:var(--ac);border-bottom:2px solid}article button{margin-right:24px;font-weight:600}pre{font:14px/1.9 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,currentColor 7%,transparent);padding:20px;margin-bottom:0}section a{color:var(--ac)}article li{margin:12px 0}article ol{padding-left:1.4em}article li strong{margin-right:12px}footer{display:flex;justify-content:space-between;flex-wrap:wrap}footer span{align-self:center}
+:root{--bg:#f4f1e7;--ink:#20271d;--ac:#ab3815;--title:"Gowun Batang";--body:"SUIT Variable"}
+nav a:first-child{font:700 22px var(--title)}nav svg{color:var(--ac)}nav a:last-child{font-weight:500}
+#scroll{height:310svh}.sheet{position:sticky;top:0;height:max(680px,100svh);overflow:hidden}
+canvas{position:absolute;width:min(79vw,131svh);height:auto;left:42%;top:49%;transform:translate(-50%,-50%);mix-blend-mode:multiply}
+h1{writing-mode:vertical-rl;position:absolute;right:7vw;top:17%;font:400 clamp(34px,4vw,72px)/1.42 var(--title),serif;letter-spacing:-.055em;white-space:nowrap}h1 span{display:inline-block;margin-top:1.2em}
+figcaption{position:absolute;bottom:7%;left:6%;width:39%;max-width:520px}figcaption small{font:700 15px var(--title);color:var(--ac);display:block;margin-bottom:12px}figcaption h2{font:400 clamp(28px,2.5vw,42px)/1.4 var(--title);letter-spacing:-.05em}figcaption p{font-size:clamp(16px,1.3vw,21px);margin-top:12px;max-width:29em;text-wrap:balance}
+#turn{position:absolute;bottom:7%;right:6%;font-size:17px;gap:21px;border-bottom:1px solid;padding-bottom:6px}
+#turn:after{content:"↓";color:var(--ac)}.by{position:absolute;top:18%;left:6%;font:400 15px var(--title);line-height:1.65}
+@media(max-width:970px){canvas{width:92vw;left:42%;top:46%}figcaption{width:54%}h1{right:4%;top:14%;font-size:4.7vw}}
+@media(max-width:660px){nav a:first-child{font-size:16px}nav .home{display:none}.sheet{height:100svh;min-height:610px}canvas{width:112vw;top:42%;left:43%}h1{top:12%;font-size:min(7vw,3.4svh);right:4.5%}.by{top:13%;font-size:13px}figcaption{width:88%;bottom:11%;min-height:20%}figcaption h2{font-size:25px}figcaption p{margin-top:6px;font-size:16px}figcaption small{margin-bottom:5px}#turn{bottom:3%;left:6%;right:auto;font-size:15px;padding-bottom:0}}
+@media(max-height:720px) and (max-width:660px){canvas{width:95vw;top:42%}figcaption{bottom:12%}figcaption p{font-size:14px}}canvas{mask-image:radial-gradient(ellipse 57% 60%,#000 76%,transparent 99%)}.by,figcaption,h1{text-shadow:0 0 9px var(--bg),0 0 5px var(--bg)}@media(max-width:660px){h1{background:linear-gradient(to left,var(--bg),#f4f1e7dc 72%,transparent);padding-left:.7em}canvas{width:122vw;left:40%;top:45%}}
+</style>
+<nav><a href="#top"><svg viewBox="-16 -16 32 32" fill="none" stroke="currentColor"><path d="M0 15V-3M0 5Q-16 2-12-9Q-2-9 0 5Q0-10 13-12Q15 0 0 5Z"/></svg> self-improvement</a><a class="home" href="https://vibe-app-omega.vercel.app/dev">Home</a><a href="https://github.com/sh5623/self-improvement">GitHub ↗</a><a href="#install">설치하기 ↓</a></nav>
+<main id="top"><section id="scroll"><figure class="sheet"><canvas width="2200" height="1420" aria-hidden="true"></canvas><h1>실수를 거름 삼아<br><span>스스로 자라는 지능</span></h1><div class="by">Claude Code<br>Codex</div><figcaption aria-live="polite"><small></small><h2></h2><p></p></figcaption><button id="turn"></button></figure></section>
+<article>
+<section id="guide"><h2>다음 차트를 만들 때</h2><p>AI가 차트를 새로 만들 때 프로젝트 규칙을 읽고 상승 색상에 <code>CHART.up</code>을 씁니다. 이 규칙이 생긴 과정을 살펴보세요.</p><ol><li><strong>감지</strong>차트의 상승 색상이 파일에 직접 적혀 있어요.</li>
+<li><strong>분류</strong>같은 문제가 생길 곳을 찾습니다. 이 예시에서는 KospiChart.tsx 82행과 LgCnsChart.tsx 49행입니다.</li>
+<li><strong>검증</strong>두 파일의 #34d399가 모두 상승을 뜻하는지 확인합니다. 다른 용도로 쓴 값은 제외합니다.</li>
+<li><strong>규약화</strong>chart-colors.ts에 CHART.up을 정의하고 두 차트에서 함께 씁니다.</li>
+<li><strong>전파</strong>다른 차트를 추가하는 사람도 공통 상수를 찾도록 차트 개발 문서에 사용법을 적습니다.</li>
+<li><strong>기록</strong>변경 이유와 파일 위치를 프로젝트의 기존 이력에 남깁니다.</li></ol></section>
+<section><h2>실수에서 배운 규칙</h2><details><summary>정상 데이터를 오류로 분류한 사례</summary><p>“합계는 항상 100”이라는 규칙 때문에 정상 데이터 13건이 오류로 분류됐습니다. 이후에는 규칙을 쓰기 전에 반례를 찾고, 어떤 조건에서 적용하는지와 예외를 함께 적습니다.</p></details>
+<details><summary>변경 기록이 949줄까지 쌓인 사례</summary><p>문서 맨 위에 분량 제한을 적어 뒀지만 새 기록을 쓸 때는 아무도 확인하지 않았습니다. 이제 기록을 추가할 때마다 개수를 세고, 한도를 넘은 오래된 기록을 보관소로 옮깁니다.</p></details>
+<details><summary>성능 개선 발표를 당일에 철회한 사례</summary><p>이미 캐시에 데이터가 있는 상태로 측정해 첫 실행의 지연을 놓쳤습니다. 개선 전후 모두 캐시가 비어 있는 상태에서 측정하도록 기준을 정했습니다.</p></details><a href="https://github.com/sh5623/self-improvement/blob/main/README.ko.md">GitHub에서 사례 읽기 ↗</a></section>
+<section id="install"><h2>프로젝트에 적용하기</h2><button class="env">Claude Code</button><button class="env">Codex</button><div id="commands"></div></section>
+<section><h2>자주 묻는 질문</h2><details><summary>어떤 프로젝트에서 쓸 수 있나요?</summary><p>프런트엔드, 백엔드, 스크립트, 문서 저장소에서 사용할 수 있습니다. Claude Code 또는 플러그인과 /hooks를 지원하는 Codex CLI가 필요합니다. Codex 초기화 도우미는 Python 3.9 이상을 사용하며, 수동 초기화 절차도 제공합니다.</p></details>
+<details><summary>매번 직접 실행해야 하나요?</summary><p>세션을 시작할 때 SessionStart 훅이 작업 지침을 불러옵니다. 작업을 마치기 전에 에이전트가 반복될 문제를 확인합니다. 직접 점검을 요청할 때는 si-improve에 문제와 재발 지점, 증거를 알려 주세요.</p></details>
+<details><summary>규칙은 어디에 남나요?</summary><p>린트, 타입 검사, 테스트로 잡을 수 있으면 도구 설정에 먼저 반영합니다. 판단이 필요한 규칙은 해당 경로의 지침이나 작업별 문서에 씁니다. 모든 작업에 필요한 내용만 상시 지침에 두고, 쓰지 않는 규칙은 보관소로 옮깁니다.</p></details>
+<details><summary>이미 팀에서 쓰는 규칙이 있다면요?</summary><p>si-init이 기존 문서의 위치와 기록 형식을 등록합니다. 공통 규칙과 변경 이력은 그대로 유지하며, Claude Code는 CLAUDE.md에서, Codex는 AGENTS.override.md 또는 AGENTS.md에서 해당 문서를 찾습니다.</p></details>
+<details><summary>규칙이 계속 쌓이면 어떻게 하나요?</summary><p>si-archive로 정해 둔 분량을 넘긴 문서를 정리할 수 있습니다. 더 이상 쓰지 않는 규칙이나 중복 조항을 지목하면 분량과 관계없이 정리합니다.</p></details>
+<details><summary>규칙을 고칠 때마다 승인이 필요한가요?</summary><p>플러그인은 별도 승인 단계를 추가하지 않습니다. 현재 작업의 권한과 저장소의 변경·커밋 절차를 따릅니다. Claude Code의 convention-smith는 판단과 초안 작성만 맡고, Codex에서는 별도 에이전트 등록이 필요 없습니다.</p></details>
+<details><summary>fe-rail과 함께 설치할 수 있나요?</summary><p>네. Claude Code에서는 guardrail 마켓을 한 번 등록하고 필요한 플러그인을 각각 설치하면 됩니다. Codex에서는 self-improvement 저장소에서 직접 설치하세요.</p></details></section>
+<footer><a href="https://vibe-app-omega.vercel.app/dev">← Home</a><span>self-improvement · MIT</span><a href="#top">맨 위로 ↑</a></footer>
+</article></main>
+<script>
+const $=q=>document.querySelector(q), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const methods=[{"name":"Claude Code","shell":"Claude Code","commands":["/plugin marketplace add sh5623/guardrail","/plugin install self-improvement@guardrail","/reload-plugins"],"next":"Claude Code에서 위 명령을 한 줄씩 실행한 뒤, 적용할 프로젝트에서 초기화하세요.","init":"/self-improvement:si-init"},{"name":"Codex","shell":"터미널","commands":["codex plugin marketplace add https://github.com/sh5623/self-improvement.git","codex plugin add self-improvement@self-improvement-codex","codex plugin list"],"next":"새 Codex 세션에서 /hooks를 열고 이 플러그인의 SessionStart 명령을 검토한 뒤 신뢰를 허용하세요. 새 세션을 한 번 더 열고 프로젝트를 초기화하세요.","init":"$self-improvement:si-init"}];
+function selectEnv(i){
+ const box=$('#commands'),v=methods[i];box.replaceChildren()
+ document.querySelectorAll('.env').forEach((b,n)=>{b.setAttribute('aria-pressed',i===n);b.onclick=()=>selectEnv(n)})
+ for(const [hint,code] of [[v.shell,v.commands.join('\n')],[v.next,v.init]]){
+ let p=document.createElement('p'),pre=document.createElement('pre'),copy=document.createElement('button'),status=document.createElement('span')
+ p.textContent=hint;pre.textContent=code;copy.textContent='명령 복사';status.setAttribute('role','status')
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent='복사 완료'}catch{getSelection().selectAllChildren(pre);status.textContent='선택한 명령을 직접 복사해 주세요.'}}
+ box.append(p,pre,copy,status)
+ }
+}
+selectEnv(0);
+function randomSource(s){return ()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)/4294967296)}
+const tree=$('canvas'),g=tree.getContext('2d'),{sin,cos,PI}=Math;
+function draw(s){
+ let rand=randomSource(823);g.setTransform(1.49,0,0,1.5,1100,1060);g.clearRect(-760,-720,1520,990)
+ function stroke(x,y,X,Y,w,c){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+ function seed(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,PI*2);g.fill()}
+ let buds=[]
+ function branch(x,y,a,l,w,d){
+ let bend=(rand()-.5)*.38;
+ for(let k=0;k<8;k++){
+ a+=bend/8+(rand()-.5)*.13;
+ let X=x+sin(a)*l/8,Y=y-cos(a)*l/8;
+ stroke(x,y,X,Y,w*(1-k/23),'rgba(25,40,28,'+(w>1?.89:.62)+')')
+ if(k===4&&rand()>.56&&d>1)branch(X,Y,a+(rand()>.5?1:-1)*.66,l*.44,w*.39,d-2)
+ x=X;y=Y
+ }
+ if(d<=0){buds.push([x,y,a,rand(),rand()]);return}
+ let split=.23+rand()*.34;
+ branch(x,y,a*.86-split,l*(.64+rand()*.22),w*.69,d-1)
+ branch(x,y,a*.86+split,l*(.58+rand()*.27),w*.64,d-1)
+ }
+ for(let i=0;i<17;i++){
+ let t=(i-8)/8,ang=t*1.53,l=(109+rand()*24)*(1+.22*Math.abs(t)),x=t*7,y=4
+ g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x*1.7,-79,t*31,-94,t*87,-135+Math.abs(t)*18);g.lineWidth=1+rand()*2;g.strokeStyle='#233427';g.stroke()
+ branch(t*87,-135+Math.abs(t)*18,ang,l,2.4+rand()*2,7)
+ }
+ for(let i=0;i<320;i++){
+ let x=(rand()-.5)*16,y=0,t=(rand()-.5)*4,dy=rand()*.95+.24;
+ for(let j=0;j<50;j++){let X=x+t*2+(rand()-.5)*3,Y=y+dy*2+(rand()-.5)*2;stroke(x,y,X,Y,.48,'rgba(32,40,26,'+(.48*(1-j/50))+')');x=X;y=Y;t+=.33*(rand()-.5)}
+ }
+ for(let [x,y,a,r,v] of buds){
+ let inBloom=s===3||(s===2&&x<160)||(s===1&&x<0)||(s===0&&x< -122);
+ if(r<(inBloom?.59:.09)){let red=inBloom&&v<.53;
+ let R=red?.6+3.6*(r/.59)**3:.4+v*1.6;
+ seed(x,y,R,red?'#bd4117':v>.48?'#334932':'#788455')
+ if(red&&r>.49)seed(x-.7,y-1,.7,'#f7b070')
+ }
+ }
+ if(s>=2){g.strokeStyle='#b74115';g.lineWidth=2.4;g.beginPath();g.moveTo(-188,-303);g.quadraticCurveTo(-8,-149,0,-60);g.quadraticCurveTo(7,-155,180,-293);g.stroke();seed(0,-60,6,'#bd4117')}
+}
+const pages=[['한 곳에서 발견한 실수','AI가 첫 차트에 상승 색상 값을 직접 썼습니다. 아직은 이 파일만 고칩니다.','다른 차트 살펴보기'],['또 하나의 단서','두 번째 차트에도 #34d399가 있습니다. 같은 용도인지 알기 전까지 판단을 미룹니다.','용도 확인하기'],['두 곳에서 찾은 공통점','두 차트 모두 상승에 쓰는 색입니다. AI가 CHART.up을 쓰자는 규칙을 프로젝트에 남깁니다.','다음 차트 맡기기'],['새 작업에도 남은 기억','새 차트를 열자 AI가 프로젝트 규칙을 읽고 스스로 CHART.up을 선택합니다.','규칙이 생긴 과정 읽기']]
+let active=-1;function gap(){return ($('#scroll').offsetHeight-$('.sheet').offsetHeight)/3}
+function change(){let n=Math.max(0,Math.min(3,Math.round(scrollY/gap())));if(n===active)return;active=n;
+$('figcaption small').textContent='제 '+(n+1)+' 장   /   차트의 상승 색상';$('figcaption h2').textContent=pages[n][0];$('figcaption p').textContent=pages[n][1];$('#turn').textContent=pages[n][2];draw(n);if(!reduce.matches)tree.animate([{opacity:.68},{opacity:1}],{duration:340})}
+$('#turn').onclick=()=>scrollTo({top:active<3?Math.round((active+1)*gap()):$('#guide').offsetTop,behavior:'instant'})
+addEventListener('scroll',change,{passive:true});addEventListener('resize',change);change()
+</script></html>

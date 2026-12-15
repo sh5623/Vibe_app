@@ -72,18 +72,14 @@ function Answers({ items }: { items: readonly (readonly [string, string])[] }) {
 export function Guide() {
   return (
     <>
-      <section className="si-section">
+      <section className="si-section" id="guide">
         <div className="si-wrap si-cols">
           <div>
             <span className="si-label">HOW IT WORKS</span>
-            <h2>
-              한 번 고친 색상,
-              <br />
-              다음 차트에도.
-            </h2>
+            <h2>다음 차트를 만들 때</h2>
             <p>
-              두 곳에서 같은 값을 발견했다면 용도까지 확인합니다. 그래야 다음 차트를 만들 때도 같은
-              규칙을 쓸 수 있어요.
+              self-improvement는 같은 문제가 반복될 곳을 두 군데 이상 찾고 근거를 확인하면 프로젝트
+              규칙을 고칩니다. Claude Code와 Codex는 다음 작업에서 이 규칙을 읽습니다.
             </p>
             <div className="si-diff">
               <span>차트 코드 변경 예시</span>

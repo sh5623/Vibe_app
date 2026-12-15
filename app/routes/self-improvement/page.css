@@ -1,22 +1,23 @@
 .si-page {
-  --si-bg: oklch(0.959 0.025 295);
-  --si-ink: oklch(0.235 0.05 292);
-  --si-accent: oklch(0.51 0.22 292);
-  --si-line: oklch(0.235 0.05 292 / 0.24);
-  --si-paper: oklch(0.994 0.006 95);
-  --si-mono: "IBM Plex Mono", "Pretendard Variable", monospace;
-  --si-heading: "IBM Plex Sans KR", "Pretendard Variable", sans-serif;
+  --si-bg: oklch(14.2% 0.016 250);
+  --si-ink: oklch(97.2% 0.014 240);
+  --si-accent: oklch(86% 0.096 226);
+  --si-muted: oklch(81% 0.036 240);
+  --si-line: oklch(97% 0.014 240 / 0.24);
+  --si-paper: oklch(23% 0.025 244);
+  --si-heading: Orbit, sans-serif;
+  --si-mono: ui-monospace, monospace;
   --si-gap: 22px;
-  --si-section: 84px;
-  --si-fast: 160ms;
+  --si-section: 56px;
+  --si-change: 320ms;
   background: var(--si-bg);
   color: var(--si-ink);
   font:
-    400 16px / 1.6 "Pretendard Variable",
+    400 16px / 1.6 "Wanted Sans Variable",
     sans-serif;
-  letter-spacing: -0.025em;
   word-break: keep-all;
   overflow-wrap: anywhere;
+  position: relative;
 }
 :where(.si-page) :is(button, a, summary) {
   cursor: pointer;
@@ -27,70 +28,176 @@
   justify-content: center;
 }
 :where(.si-page) :focus-visible {
-  outline: 3px solid var(--si-accent);
+  outline: 2px solid var(--si-accent);
   outline-offset: 4px;
 }
-:where(.si-page) a:not(.si-start):hover {
+:where(.si-page) a:hover {
   text-decoration: underline;
+  text-underline-offset: 5px;
 }
 .si-skip {
   position: fixed;
   top: 8px;
   left: 8px;
   transform: translateY(-150%);
-  z-index: 2;
+  z-index: 4;
   padding: 10px;
-  background: white;
+  background: var(--si-paper);
 }
 .si-skip:focus {
   transform: none;
 }
 .si-wrap {
-  width: min(88%, 1240px);
+  width: min(88%, 850px);
   margin-inline: auto;
 }
 .si-nav,
 .si-links,
 .si-footer,
-.si-explain,
-.si-explain > div {
+.si-brand {
   display: flex;
   align-items: center;
-  gap: var(--si-gap);
-}
-.si-nav,
-.si-footer,
-.si-explain {
   justify-content: space-between;
 }
 .si-nav {
-  height: 87px;
-  border-bottom: 1.5px solid;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  width: 91%;
+  padding-block: 26px;
 }
 .si-brand {
-  font-size: 23px;
-  font-weight: 820;
-  letter-spacing: -0.055em;
+  font-size: 20px;
   gap: 10px;
+  letter-spacing: -0.02em;
+  font-weight: 480;
 }
 .si-brand svg {
-  width: 35px;
+  width: 29px;
   color: var(--si-accent);
 }
 .si-links {
-  gap: 32px;
+  gap: clamp(12px, 2.5vw, 46px);
   font-size: 15px;
-  font-weight: 630;
 }
 .si-start {
-  background: var(--si-ink);
-  color: var(--si-bg);
-  padding: 10px 22px;
-  border-radius: 30px;
-  font-weight: 700;
+  color: var(--si-accent);
+  font-weight: 600;
 }
-.si-start:hover {
+.si-story {
+  height: 340svh;
+  outline: none;
+}
+.si-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  background: radial-gradient(ellipse 47% 55% at 48% 37%, oklch(26% 0.05 242), transparent);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 3svh 0 6svh;
+}
+.si-portrait {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  height: min(100%, 66svh);
+  aspect-ratio: 1150 / 540;
+  pointer-events: none;
+}
+.si-portrait canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.si-portrait .si-signals {
+  width: calc(400 / 1150 * 100%);
+  height: calc(260 / 540 * 100%);
+  left: calc(375 / 1150 * 100%);
+  top: calc(28 / 540 * 100%);
+  mix-blend-mode: screen;
+}
+.si-tools,
+.si-progress {
+  position: absolute;
+  top: 46%;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  color: var(--si-muted);
+}
+.si-tools {
+  left: 5vw;
+}
+.si-progress {
+  right: 5vw;
+  text-align: right;
+}
+.si-progress div {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.si-progress i {
+  width: 23px;
+  height: 2px;
+  background: var(--si-line);
+  transition: background var(--si-change);
+}
+.si-progress .si-lit {
   background: var(--si-accent);
+}
+.si-caption {
+  text-align: center;
+  margin: 0 auto;
+  width: 92vw;
+}
+.si-scene {
+  animation: si-enter var(--si-change) ease-out;
+}
+@keyframes si-enter {
+  from {
+    opacity: 0.58;
+    transform: translateY(5px);
+  }
+}
+.si-scene h1 {
+  font: 400 clamp(44px, min(4.35vw, 7.6svh), 84px) / 1.16 var(--si-heading);
+  letter-spacing: -0.065em;
+}
+.si-scene p {
+  font-size: clamp(16px, 1.32vw, 21px);
+  margin: 18px auto 26px;
+  color: oklch(87% 0.025 238);
+  text-wrap: balance;
+}
+.si-scroll,
+.si-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  color: var(--si-accent);
+}
+.si-scroll {
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+.si-replay {
+  border: 1px solid oklch(86% 0.096 226 / 0.55);
+  border-radius: 40px;
+  padding: 0 26px;
+  gap: 12px;
+}
+.si-replay span {
+  font-size: 22px;
+}
+.si-replay:hover {
+  background: var(--si-paper);
+  border-color: currentColor;
 }
 .si-footer {
   padding: 30px 0 54px;
@@ -101,244 +208,113 @@
   letter-spacing: 0.05em;
   color: var(--si-accent);
 }
-.si-demo {
-  display: grid;
-  grid-template-columns: 45% 55%;
-  align-items: center;
-  min-height: clamp(590px, 48vw, 770px);
-  padding: 36px 0 30px;
-}
-.si-lead .si-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
-  color: var(--si-ink);
-}
-.si-lead .si-label:before {
-  content: "";
-  width: 15px;
-  height: 15px;
-  border: 2px solid;
-  border-radius: 50%;
-  background: #93edb4;
-}
-.si-lead h1 {
-  margin: 26px 0 22px;
-  font: 700 clamp(51px, 5.56vw, 83px) / 1.11 var(--si-heading);
-  letter-spacing: -0.078em;
-}
-.si-lead :where(h1) span,
-.si-explain b {
-  color: var(--si-accent);
-}
-.si-lead p {
-  font-size: clamp(17px, 1.41vw, 21px);
-  max-width: 22em;
-  font-weight: 510;
-  color: oklch(0.4 0.035 294);
-}
-.si-case {
-  margin-top: 44px;
-  font-size: 15px;
-  font-weight: 680;
-  min-width: 0;
-}
-.si-options {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-}
-.si-options button {
-  font-size: 16px;
-  line-height: 1.2;
-  padding: 14px 19px;
-  background: #fff9;
-  border: 1.5px solid;
-  border-radius: 12px;
-  box-shadow: 0 3px var(--si-ink);
-  transition:
-    transform var(--si-fast),
-    background var(--si-fast);
-}
-.si-options button:hover {
-  transform: translateY(-2px);
-}
-.si-options button[aria-pressed="true"] {
-  background: #c4b5ff;
-  transform: translateY(3px);
-  box-shadow: none;
-}
-.si-printer {
-  width: 100%;
-  overflow: visible;
-}
-.si-slip {
-  transform-origin: 315px 390px;
-  animation: si-print 400ms ease-out both;
-}
-.si-sheet {
-  animation: si-insert 350ms ease-out;
-}
-@keyframes si-print {
-  from {
-    transform: scaleY(0.15);
+@media (max-width: 900px) {
+  .si-stage {
+    padding: 12svh 0 7svh;
   }
-  to {
-    transform: scaleY(1);
+  .si-tools,
+  .si-progress {
+    top: max(12svh, 80px);
+    font-size: 10px;
+  }
+  .si-portrait {
+    height: min(100%, 54svh);
+  }
+  .si-scene p {
+    min-height: 3.2em;
+    max-width: 33em;
   }
 }
-@keyframes si-insert {
-  from {
-    transform: translateY(-20px);
-  }
-}
-.si-explain {
-  padding: 24px 0;
-  border-top: 1.5px solid;
-  font-size: 18px;
-  min-height: 102px;
-  font-weight: 510;
-}
-.si-explain b,
-.si-explain a {
-  white-space: nowrap;
-  font-weight: 700;
-}
-@media (max-width: 1000px) {
-  .si-options button {
-    padding: 12px 11px;
-    font-size: 14px;
-  }
-  .si-case {
-    margin-top: 26px;
-  }
-  .si-explain {
-    font-size: 16px;
-  }
-  .si-wrap {
-    width: 90%;
-  }
-  .si-links {
-    gap: 19px;
-  }
-}
-@media (max-width: 850px) {
-  .si-demo {
-    grid-template-columns: 47% 53%;
-    min-height: 475px;
-    padding: 30px 0;
-  }
-  .si-lead h1 {
-    font-size: 48px;
-    margin: 17px 0;
-  }
-  .si-lead p {
-    font-size: 16px;
-  }
-  .si-case {
-    font-size: 13px;
-  }
-  .si-explain > div {
-    display: grid;
-    gap: 4px;
-  }
-}
-@media (max-width: 699px) {
-  .si-demo {
-    display: block;
-    padding: 28px 0 14px;
-  }
-  .si-lead h1 {
-    font-size: min(11.5vw, 60px);
-  }
-  .si-case {
-    margin-top: 21px;
-  }
-  .si-options {
-    margin-top: 8px;
-  }
-  .si-options button {
-    flex: 1;
-    padding: 12px 0;
-  }
-  .si-printer {
-    width: 105%;
-    max-width: min(105%, 485px);
-    margin: 20px auto 0;
-    position: relative;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-left: 0;
-  }
-  .si-explain {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-    padding: 8px 0 16px;
-    font-size: 15px;
-  }
-  .si-explain > div {
-    display: contents;
-  }
-  .si-explain a {
-    grid-area: 1 / 2;
-  }
-  .si-explain span {
-    grid-column: 1 / -1;
+@media (max-width: 650px) {
+  .si-story {
+    height: 290svh;
   }
   .si-nav {
-    height: 66px;
-  }
-  .si-brand {
-    font-size: 17px;
-    gap: 6px;
-  }
-  .si-brand svg {
-    width: 26px;
+    padding-block: 14px;
   }
   .si-links {
+    font-size: 14px;
     gap: 12px;
-    font-size: 13px;
   }
   .si-links a:first-child {
     display: none;
   }
-  .si-start {
-    padding: 8px 12px;
+  .si-brand {
+    font-size: 15px;
+    gap: 6px;
   }
-  .si-label {
-    font-size: 11px;
+  .si-brand svg {
+    width: 21px;
+  }
+  .si-stage {
+    padding: 16svh 0 7svh;
+  }
+  .si-portrait {
+    height: min(100%, 49svh, 95vw);
+    transform: translateX(-4%);
+  }
+  .si-scene h1 {
+    font-size: clamp(24px, 7.6vw, 42px);
+  }
+  .si-scene p {
+    margin: 16px auto 14px;
+    max-width: 335px;
+    min-height: 4.8em;
   }
   .si-footer {
     font-size: 12px;
-    gap: 4px;
   }
 }
 @media (max-width: 365px) {
-  .si-links a:nth-child(2) {
+  .si-brand svg {
     display: none;
   }
+  .si-links {
+    font-size: 13px;
+    gap: 8px;
+  }
 }
-
+@media (max-height: 660px) {
+  .si-nav {
+    padding-block: 6px;
+  }
+  .si-stage {
+    padding: 8svh 0 3svh;
+  }
+  .si-tools,
+  .si-progress {
+    top: 62px;
+  }
+  .si-scene h1 {
+    font-size: min(7.6vw, 6svh);
+  }
+  .si-scene p {
+    margin: 8px auto;
+    font-size: 15px;
+  }
+  .si-scroll,
+  .si-replay {
+    height: 44px;
+  }
+}
 .si-section {
   border-top: 1px solid var(--si-line);
   padding-block: var(--si-section);
-  background: oklch(0.991 0.008 90);
-}
-.si-cols {
-  display: grid;
-  grid-template-columns: 38% minmax(0, 1fr);
-  gap: 7%;
 }
 .si-section h2 {
-  font: 700 clamp(32px, 3.4vw, 54px) / 1.2 var(--si-heading);
-  letter-spacing: -0.055em;
-  margin: 16px 0 26px;
+  font: 400 clamp(30px, 4vw, 46px) / 1.25 var(--si-heading);
+  letter-spacing: -0.045em;
+  margin: 8px 0 26px;
 }
 .si-section p {
-  font-size: 17px;
-  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.75;
+  color: oklch(87% 0.025 238);
+}
+.si-cols > div + div,
+.si-steps,
+.si-cols > .si-answers {
+  margin-top: 26px;
 }
 .si-section code {
   display: block;
@@ -350,7 +326,7 @@
 .si-diff {
   margin-top: 32px;
   padding-left: 20px;
-  border-left: 4px solid #bb9fff;
+  border-left: 2px solid var(--si-accent);
 }
 .si-diff span {
   font-size: 14px;
@@ -364,11 +340,10 @@
   text-decoration: none;
 }
 .si-diff del {
-  color: oklch(0.43 0.14 25);
+  color: oklch(82% 0.096 35);
 }
 .si-diff ins {
-  color: oklch(0.36 0.08 161);
-  background: #c4f7da;
+  color: var(--si-accent);
   width: fit-content;
 }
 .si-steps li {
@@ -389,8 +364,8 @@
 }
 .si-answers summary {
   font-size: 19px;
-  font-weight: 670;
-  padding-block: 20px;
+  font-weight: 510;
+  padding-block: 16px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -416,7 +391,8 @@
   padding-bottom: 22px;
 }
 .si-source {
-  font-weight: 650;
+  margin-top: 12px;
+  font-weight: 550;
 }
 .si-methods {
   display: flex;
@@ -435,7 +411,7 @@
 .si-command {
   background: var(--si-paper);
   border: 1px solid var(--si-line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: var(--si-gap);
   margin-top: 14px;
   font-size: 14px;
@@ -452,7 +428,7 @@
 }
 .si-command button {
   border: 1px solid var(--si-line);
-  border-radius: 8px;
+  border-radius: 4px;
   padding-inline: 14px;
   font-weight: 700;
 }
@@ -469,10 +445,7 @@
   .si-section {
     --si-section: 48px;
   }
-  .si-cols {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
+
   .si-section h2 {
     margin: 12px 0 16px;
   }

@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>self-improvement · 기억의 얼굴</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbit&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body),sans-serif;word-break:keep-all;overflow-wrap:anywhere}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}button:hover,a:hover,summary:hover{text-decoration:underline;text-underline-offset:5px}:focus-visible{outline:2px solid currentColor;outline-offset:4px}nav{position:absolute;display:flex;align-items:center;gap:clamp(12px,2.5vw,46px);font-size:15px;top:0;width:100%;padding:26px 4.5vw;z-index:3}nav a:first-child{margin-right:auto;gap:10px;letter-spacing:-.04em;font-weight:600;font-size:20px}nav svg{width:29px;height:29px}nav a:last-child{color:var(--ac);font-weight:600}
+@media(max-width:650px){nav{padding:14px 5%;font-size:14px}nav a:first-child{font-size:16px;gap:6px}nav svg{width:21px}nav .home{display:none}}
+article{margin:auto;width:min(850px,88%);padding:68px 0 108px}article section{padding:56px 0;border-top:1px solid color-mix(in srgb,currentColor 28%,transparent)}article h2{font:400 clamp(30px,4vw,46px)/1.25 var(--title),serif;letter-spacing:-.045em;margin-bottom:28px}article p{margin:16px 0}article details{padding:7px 0;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}summary{cursor:pointer;line-height:1.55;padding:12px 0;font-size:18px}details p{max-width:61ch}article [aria-pressed=true]{color:var(--ac);border-bottom:2px solid}article button{margin-right:24px;font-weight:600}pre{font:14px/1.9 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:color-mix(in srgb,currentColor 7%,transparent);padding:20px;margin-bottom:0}section a{color:var(--ac)}article li{margin:12px 0}article ol{padding-left:1.4em}article li strong{margin-right:12px}footer{display:flex;justify-content:space-between;flex-wrap:wrap}footer span{align-self:center}
+:root{--bg:#050a10;--ink:#eef7fe;--ac:#8dddff;--body:"Wanted Sans Variable";--title:Orbit}
+nav a:first-child{font-weight:480;letter-spacing:-.02em}nav svg{color:var(--ac)}
+.stage{height:max(780px,100svh);position:relative;overflow:hidden;background:radial-gradient(ellipse 47% 55% at 48% 37%,#0a2639,transparent)}
+canvas{position:absolute;top:3%;left:50%;transform:translateX(-50%);height:66%;pointer-events:none}
+.caption{position:absolute;bottom:6%;width:100%;text-align:center;display:grid;justify-items:center}
+h1{font:400 clamp(44px,4.35vw,84px)/1.16 var(--title),sans-serif;letter-spacing:-.065em}
+.caption p{color:#c5d6e1;font-size:clamp(16px,1.32vw,21px);margin:18px 0 27px;max-width:90%}
+#next{border:1px solid #8dddff77;padding:8px 26px;gap:30px;font-size:16px;min-height:50px;border-radius:40px;color:#c6f1ff}#next:after{content:"→";font-size:22px}
+aside{position:absolute;top:46%;left:5vw;letter-spacing:.13em;font-size:12px;color:#abc3d5}aside b{display:block;font:400 16px Orbit;margin-top:4px;color:white;letter-spacing:.04em}
+.side{left:auto;right:5vw;text-align:right}.meter{display:flex;gap:5px;justify-content:end;margin-top:12px}.meter i{width:23px;height:2px;background:#304353}.meter .lit{background:var(--ac)}
+@media(max-width:900px){aside{top:12%;font-size:10px}aside b{font-size:13px}canvas{top:11%;height:54%}.caption{bottom:7%}}
+@media(max-width:580px){.stage{height:max(710px,100svh)}canvas{top:15%;height:min(49%,95vw);transform:translateX(-54%)}h1{font-size:clamp(27px,8.3vw,42px)}.caption{bottom:7%;height:29%;align-content:start}.caption p{max-width:325px;font-size:16px;min-height:52px;margin:16px 0 20px}.caption p br{display:none}nav a:first-child{font-size:15px}}.caption>div{width:100%}.caption p{margin-inline:auto;text-wrap:balance}@media(max-width:580px){h1{font-size:clamp(24px,7.6vw,42px)}.caption p{max-width:90%}}@media(max-width:580px){.caption p{max-width:335px;width:88%}}
+</style>
+<nav><a href="#top"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(0 16 16)"/><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(25 16 16)"/><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(50 16 16)"/><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(75 16 16)"/><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(100 16 16)"/><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(125 16 16)"/><ellipse cx="16" cy="16" rx="6" ry="14" transform="rotate(150 16 16)"/></svg> self-improvement</a><a class="home" href="https://vibe-app-omega.vercel.app/dev">Home</a><a href="https://github.com/sh5623/self-improvement">GitHub ↗</a><a href="#install">설치하기 ↓</a></nav>
+<main id="top"><div class="stage"><canvas width="2300" height="1080" aria-hidden="true"></canvas><aside>CLAUDE CODE<br>+ CODEX</aside><aside class="side">CHART &nbsp; / &nbsp; <span id="count">01</span> &nbsp;—&nbsp; 04<div class="meter"><i></i><i></i><i></i><i></i></div></aside><div class="caption"><div aria-live="polite"><h1></h1><p></p></div><button id="next"></button></div></div>
+<article>
+<section id="guide"><h2>다음 차트를 만들 때</h2><p>AI가 차트를 새로 만들 때 프로젝트 규칙을 읽고 상승 색상에 <code>CHART.up</code>을 씁니다. 이 규칙이 생긴 과정을 살펴보세요.</p><ol><li><strong>감지</strong>차트의 상승 색상이 파일에 직접 적혀 있어요.</li>
+<li><strong>분류</strong>같은 문제가 생길 곳을 찾습니다. 이 예시에서는 KospiChart.tsx 82행과 LgCnsChart.tsx 49행입니다.</li>
+<li><strong>검증</strong>두 파일의 #34d399가 모두 상승을 뜻하는지 확인합니다. 다른 용도로 쓴 값은 제외합니다.</li>
+<li><strong>규약화</strong>chart-colors.ts에 CHART.up을 정의하고 두 차트에서 함께 씁니다.</li>
+<li><strong>전파</strong>다른 차트를 추가하는 사람도 공통 상수를 찾도록 차트 개발 문서에 사용법을 적습니다.</li>
+<li><strong>기록</strong>변경 이유와 파일 위치를 프로젝트의 기존 이력에 남깁니다.</li></ol></section>
+<section><h2>실수에서 배운 규칙</h2><details><summary>정상 데이터를 오류로 분류한 사례</summary><p>“합계는 항상 100”이라는 규칙 때문에 정상 데이터 13건이 오류로 분류됐습니다. 이후에는 규칙을 쓰기 전에 반례를 찾고, 어떤 조건에서 적용하는지와 예외를 함께 적습니다.</p></details>
+<details><summary>변경 기록이 949줄까지 쌓인 사례</summary><p>문서 맨 위에 분량 제한을 적어 뒀지만 새 기록을 쓸 때는 아무도 확인하지 않았습니다. 이제 기록을 추가할 때마다 개수를 세고, 한도를 넘은 오래된 기록을 보관소로 옮깁니다.</p></details>
+<details><summary>성능 개선 발표를 당일에 철회한 사례</summary><p>이미 캐시에 데이터가 있는 상태로 측정해 첫 실행의 지연을 놓쳤습니다. 개선 전후 모두 캐시가 비어 있는 상태에서 측정하도록 기준을 정했습니다.</p></details><a href="https://github.com/sh5623/self-improvement/blob/main/README.ko.md">GitHub에서 사례 읽기 ↗</a></section>
+<section id="install"><h2>프로젝트에 적용하기</h2><button class="env">Claude Code</button><button class="env">Codex</button><div id="commands"></div></section>
+<section><h2>자주 묻는 질문</h2><details><summary>어떤 프로젝트에서 쓸 수 있나요?</summary><p>프런트엔드, 백엔드, 스크립트, 문서 저장소에서 사용할 수 있습니다. Claude Code 또는 플러그인과 /hooks를 지원하는 Codex CLI가 필요합니다. Codex 초기화 도우미는 Python 3.9 이상을 사용하며, 수동 초기화 절차도 제공합니다.</p></details>
+<details><summary>매번 직접 실행해야 하나요?</summary><p>세션을 시작할 때 SessionStart 훅이 작업 지침을 불러옵니다. 작업을 마치기 전에 에이전트가 반복될 문제를 확인합니다. 직접 점검을 요청할 때는 si-improve에 문제와 재발 지점, 증거를 알려 주세요.</p></details>
+<details><summary>규칙은 어디에 남나요?</summary><p>린트, 타입 검사, 테스트로 잡을 수 있으면 도구 설정에 먼저 반영합니다. 판단이 필요한 규칙은 해당 경로의 지침이나 작업별 문서에 씁니다. 모든 작업에 필요한 내용만 상시 지침에 두고, 쓰지 않는 규칙은 보관소로 옮깁니다.</p></details>
+<details><summary>이미 팀에서 쓰는 규칙이 있다면요?</summary><p>si-init이 기존 문서의 위치와 기록 형식을 등록합니다. 공통 규칙과 변경 이력은 그대로 유지하며, Claude Code는 CLAUDE.md에서, Codex는 AGENTS.override.md 또는 AGENTS.md에서 해당 문서를 찾습니다.</p></details>
+<details><summary>규칙이 계속 쌓이면 어떻게 하나요?</summary><p>si-archive로 정해 둔 분량을 넘긴 문서를 정리할 수 있습니다. 더 이상 쓰지 않는 규칙이나 중복 조항을 지목하면 분량과 관계없이 정리합니다.</p></details>
+<details><summary>규칙을 고칠 때마다 승인이 필요한가요?</summary><p>플러그인은 별도 승인 단계를 추가하지 않습니다. 현재 작업의 권한과 저장소의 변경·커밋 절차를 따릅니다. Claude Code의 convention-smith는 판단과 초안 작성만 맡고, Codex에서는 별도 에이전트 등록이 필요 없습니다.</p></details>
+<details><summary>fe-rail과 함께 설치할 수 있나요?</summary><p>네. Claude Code에서는 guardrail 마켓을 한 번 등록하고 필요한 플러그인을 각각 설치하면 됩니다. Codex에서는 self-improvement 저장소에서 직접 설치하세요.</p></details></section>
+<footer><a href="https://vibe-app-omega.vercel.app/dev">← Home</a><span>self-improvement · MIT</span><a href="#top">맨 위로 ↑</a></footer>
+</article></main>
+<script>
+const $=q=>document.querySelector(q), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const methods=[{"name":"Claude Code","shell":"Claude Code","commands":["/plugin marketplace add sh5623/guardrail","/plugin install self-improvement@guardrail","/reload-plugins"],"next":"Claude Code에서 위 명령을 한 줄씩 실행한 뒤, 적용할 프로젝트에서 초기화하세요.","init":"/self-improvement:si-init"},{"name":"Codex","shell":"터미널","commands":["codex plugin marketplace add https://github.com/sh5623/self-improvement.git","codex plugin add self-improvement@self-improvement-codex","codex plugin list"],"next":"새 Codex 세션에서 /hooks를 열고 이 플러그인의 SessionStart 명령을 검토한 뒤 신뢰를 허용하세요. 새 세션을 한 번 더 열고 프로젝트를 초기화하세요.","init":"$self-improvement:si-init"}];
+function selectEnv(i){
+ const box=$('#commands'),v=methods[i];box.replaceChildren()
+ document.querySelectorAll('.env').forEach((b,n)=>{b.setAttribute('aria-pressed',i===n);b.onclick=()=>selectEnv(n)})
+ for(const [hint,code] of [[v.shell,v.commands.join('\n')],[v.next,v.init]]){
+ let p=document.createElement('p'),pre=document.createElement('pre'),copy=document.createElement('button'),status=document.createElement('span')
+ p.textContent=hint;pre.textContent=code;copy.textContent='명령 복사';status.setAttribute('role','status')
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent='복사 완료'}catch{getSelection().selectAllChildren(pre);status.textContent='선택한 명령을 직접 복사해 주세요.'}}
+ box.append(p,pre,copy,status)
+ }
+}
+selectEnv(0);
+function randomSource(s){return ()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)/4294967296)}
+const c=$('canvas'),ctx=c.getContext('2d'),pi=Math.PI,{cos,sin,pow,exp,sqrt}=Math
+// Each section of the face is a curved slice. Slope, depth and distance from the silhouette determine the light.
+const outline=[[0,0],[5,47],[16,80],[38,112],[74,137],[108,144],[131,142],[143,144],[151,139],[163,136],[182,145],[201,157],[208,157],[213,151],[218,137],[222,130],[232,131],[239,138],[244,139],[248,132],[253,136],[259,135],[266,128],[274,124],[286,125],[297,127],[307,123],[315,111],[321,78],[336,53],[355,44],[405,49],[456,73]];
+function profile(y){let n=1;while(outline[n][0]<y)n++;let [a,x]=outline[n-1],[b,z]=outline[n];return x+(z-x)*(y-a)/(b-a)}
+function bell(x){return exp(-x*x)}
+function portrait(stage){
+let rand=randomSource(991),g=ctx;g.setTransform(2,0,0,2,1150,496);g.clearRect(-575,-248,1150,540);g.rotate(-.19);g.globalCompositeOperation='lighter';
+function dot(x,y,a,w,warm=false){g.fillStyle=warm?'#ffac63':'#7cd2ff';g.globalAlpha=Math.min(1,a);g.fillRect(x,y,w,w)}
+for(let i=0;i<1850;i++){let x=(rand()-.5)*1030,y=(rand()-.5)*510;dot(x,y,rand()**3*.62,rand()*1.6,rand()<.11)}
+for(let j=0;j<245;j++){
+ let y=.4+j*1.82,front=profile(y),back=y<230?-181*sqrt(1-((y-157)/157)**2):-181+121/(1+exp((258-y)/19)),mid=(front+back)/2,R=(front-back)/2;
+ let eye=bell((y-166)/12),lip=bell((y-248)/7),nose=bell((y-205)/17),chin=bell((y-309)/16),temple=bell((y-129)/14);
+ let v=rand()*6.28
+ for(let k=0;k<333;k++){
+ let t=k/332,ang=t*3.07,depth=sin(ang),m=bell((ang-.62)/.31),u=bell((ang-.32)/.24)
+ let dx=cos(ang)*R,xx=mid+dx-19*eye*m+9*temple*m-24*nose*(1-bell(ang/.19))*(1-t)+13*m*bell((y-198)/25)-9*lip*u+16*depth;
+ let yy=y-178-18*depth+11*m*eye-8*lip*u+15*m*chin+7*sin(ang*4+y*.023)*depth
+ let d=Math.max(0,t-.32),f=d*d*(1.39-stage*.19),scatter=(rand()-.5)*(2+40*f);
+ let x=xx-f*(244+155*sin(v))-5;
+ yy+=f*(68*sin(ang*4+v)+41*cos(y*.045+ang*4))+scatter
+ x+=scatter+f*22*sin(y*.028+3*ang)
+ let lum=(.04+.18*bell((ang-.36)/.31)+.51*bell(ang/.145)+.27*temple*m+.24*m*bell((y-189)/14)+.17*nose*u+.13*lip+.22*chin*m+.18*bell((y-60)/45))*(1-.93*eye*m)
+ if(y>329)lum*=Math.max(0,1-(y-329)/107)
+ let r=rand();dot(x,yy,lum*(.24+r*r*2.3)+(.11+stage*.02)*rand()*(1-t),.38+r*.99)
+ }
+}
+// Long fibre trails and the sparks they carry converge behind the eye.
+for(let i=0;i<155;i++){
+ let a=rand()*6.28,dy=(rand()-.5)*254,tx=rand()*89-54,ty=dy*.53-50;
+ let x0=-490+rand()*310,y0=dy*1.4-21;
+ let warm=i%7===0||i<stage*9;
+ g.lineWidth=rand()*.84;g.strokeStyle=warm?'#ffaf65':'#70cfff';g.globalAlpha=(.025+rand()*.19)*(warm?.82:1);g.beginPath()
+ for(let j=0;j<91;j++){let t=j/90,x=x0*(1-t)+tx*t,y=y0*(1-t)+ty*t+(1-t)*sin(t*6+a)*96+sin(t*5)*42;if(!j)g.moveTo(x,y);else g.lineTo(x,y);
+ if(rand()<.019&&warm){dot(x,y,rand()*.86,rand()*2.2,true);g.globalAlpha=.12}}
+ g.stroke()
+}
+for(let n=0;n<37;n++){let t=n/37;for(let j=0;j<9;j++)dot(78+46*t+rand()*2,-41+9*sin(t*3.15)+7*t+rand()*2,.34*(1-t),rand()*1.6)}
+if(stage===3){for(let j=0;j<600;j++){let t=rand()*6.28,r=rand()**2*13;dot(102+r*cos(t),-37+.53*r*sin(t),.75-r/20,1.15,true)}
+g.beginPath();g.moveTo(52,-56);g.quadraticCurveTo(76,-31,102,-37);g.strokeStyle='#ffe5ae';g.globalAlpha=.82;g.lineWidth=.8;g.stroke()}
+g.save();let face=document.createElement('canvas');face.width=c.width;face.height=c.height;face.getContext('2d').drawImage(c,0,0);
+for(let i=0;i<3;i++){let x=[-76,-8,53][i],y=[-47,-94,-56][i];if(i>stage)break
+ if(i&&stage>1){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-43,y+9,[-76,-8][i-1],[-47,-94][i-1]);g.strokeStyle='#ffc083';g.lineWidth=.95;g.globalAlpha=.9;g.stroke()}
+ for(let q=0;q<32;q++){
+ let a=q*.196+rand()*.29,d=18+rand()*88;
+ g.beginPath();g.moveTo(x,y);
+ for(let n=0;n<d;n+=3){a+=(rand()-.5)*.31;let X=x+cos(a)*n,Y=y+sin(a)*n*.72;g.lineTo(X,Y);if(rand()<.1)dot(X,Y,rand()*.94,1.7,true)}
+ g.strokeStyle='#ff9950';g.globalAlpha=.19+rand()*.55;g.lineWidth=.31+rand()*.6;g.stroke()
+}
+for(let j=0;j<660;j++){let t=rand()*6.28,r=rand()**2*37;dot(x+cos(t)*r,y+sin(t)*r,.76-r/53,rand()*1.7,true)}
+}
+g.restore();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over'
+if(!reduce.matches){
+ let complete=document.createElement('canvas');complete.width=c.width;complete.height=c.height;complete.getContext('2d').drawImage(c,0,0);
+ let start,cx=1000+stage*100,cy=390;
+ function grow(now){if(step!==stage||reduce.matches){if(step===stage)g.drawImage(complete,0,0);return}
+ start??=now;let t=Math.min(1,Math.max(0,now-start)/(stage===0?1550:390));g.clearRect(0,0,c.width,c.height);g.drawImage(face,0,0);g.save();g.beginPath();g.arc(cx,cy,24+t*540,0,2*pi);g.clip();g.clearRect(0,0,c.width,c.height);g.drawImage(complete,0,0);g.restore();if(t<1){let r=130*(1-t);let glow=g.createRadialGradient(cx,cy,0,cx,cy,r);glow.addColorStop(0,'rgba(255,217,158,.78)');glow.addColorStop(1,'rgba(255,140,81,0)');g.fillStyle=glow;g.fillRect(cx-r,cy-r,r*2,r*2);requestAnimationFrame(grow)}}
+ requestAnimationFrame(grow)
+}
+}
+let step=0;const states=[['실수에서 배우는 AI','첫 차트에 상승 색상을 직접 쓴 AI. 다음 차트를 맡기면 어떻게 달라질까요?','두 번째 차트 열기'],['같은 실수일까?','두 번째 차트에도 #34d399가 있습니다. 같은 용도인지 확인이 필요합니다.','색상의 용도 확인하기'],['두 기억이 이어집니다','두 곳 모두 상승 색상입니다. AI가 CHART.up을 쓰도록 프로젝트 규칙을 고칩니다.','새 차트 맡기기'],['이번엔 처음부터 다르게','AI가 프로젝트 규칙을 읽고 새 차트에 바로 CHART.up을 씁니다.','처음부터 다시 보기']]
+function advance(){const [title,desc,button]=states[step];$('h1').textContent=title;$('.caption p').textContent=desc;$('#next').textContent=button;$('#count').textContent='0'+(step+1);document.querySelectorAll('.meter i').forEach((el,i)=>el.classList.toggle('lit',i<=step));portrait(step);if(!reduce.matches)c.animate([{opacity:.58,filter:'blur(4px)',scale:'.99'},{opacity:1,filter:'blur(0)',scale:'1'}],{duration:380,easing:'ease-out'})}
+$('#next').onclick=()=>{step=(step+1)%4;advance()};advance()
+</script></html>
