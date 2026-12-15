@@ -1,6 +1,7 @@
 import { type CSSProperties, createContext, type ReactNode, useContext, useState } from 'react'
 import { useMsThemeAttr } from './Header'
 import './morning-signal.css'
+import ToTop from './ToTop'
 
 type CssVars = CSSProperties & Record<`--${string}`, string>
 
@@ -26,7 +27,7 @@ interface ShellProps {
   nav: ReactNode
 }
 
-/** 뉴스·TO-DO 공통 껍데기 — 글꼴, 밝은 화면 속성, 하늘색, 하단 탭 바 */
+/** 뉴스·TO-DO 공통 껍데기 — 글꼴, 밝은 화면 속성, 하늘색, 하단 탭 바, 맨 위로 버튼 */
 export default function Shell({ children, sky, nav }: ShellProps) {
   useMsThemeAttr()
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
@@ -39,6 +40,7 @@ export default function Shell({ children, sky, nav }: ShellProps) {
       <MsRootContext.Provider value={root}>
         <div className="ms-view">{children}</div>
         {nav}
+        <ToTop />
       </MsRootContext.Provider>
     </div>
   )

@@ -373,9 +373,16 @@
   font-weight: 600;
   color: var(--mute);
 }
+/* 불러오는 중은 가운데 — .wait 는 세로 flex 안에서 폭 전체로 늘어나므로 격자·글을 그 안에서 가운데로 모은다
+   (2026-12-16 사용자: 휴대폰에서 왼쪽으로 치우쳐 보임). 빈 날·오류 글(.blank)은 왼쪽 정렬 그대로 */
+.ms .wait {
+  display: flex;
+  justify-content: center;
+}
 .ms .wait .lattice-loader {
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 16px;
   font-family: var(--f-d);
 }
@@ -769,6 +776,52 @@
   text-align: center;
 }
 
+/* ── 맨 위로(ToTop.tsx) ─────────────────────────────────────────────
+   휴대폰은 하단 탭 바(--tabbar 에 safe-area 포함) 위, 오른쪽 아래. 시트(z 50)의 어둑한 막 아래, 토스트(z 60) 아래에 둔다 */
+.ms .totop {
+  position: fixed;
+  right: max(var(--gut), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--tabbar) + 12px);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--w85);
+  color: var(--ink);
+  box-shadow: 0 6px 18px oklch(0.27 0.04 320 / 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease),
+    visibility 0s 0.25s;
+}
+.ms .totop[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease);
+}
+.ms .totop svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ── 태블릿·데스크톱 ─────────────────────────────────────────────── */
 @media (min-width: 761px) {
   :root[data-ms-theme] {
@@ -777,6 +830,13 @@
   }
   .ms .tabbar {
     display: none;
+  }
+  /* 탭 바가 없으니 모서리로 내린다 */
+  .ms .totop {
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .ms .totop:hover {
+    background: #fff;
   }
   .ms .sky {
     padding-top: 12px;
