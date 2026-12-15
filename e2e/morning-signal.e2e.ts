@@ -142,6 +142,12 @@ test('shows the lattice loader while news loads', async ({ page }) => {
   await expect(loader).toBeVisible()
   await expect(loader).toContainText('신호 수신 중')
   await expect(loader.locator('.lattice-loader__cell').first()).toBeVisible()
+  // 격자·글이 화면 가로 가운데(휴대폰에서 왼쪽으로 치우쳤던 것 — 2026-12-16)
+  for (const part of ['.lattice-loader__grid', '.lattice-loader__label']) {
+    const b = await loader.locator(part).boundingBox()
+    const vw = await page.evaluate(() => window.innerWidth)
+    expect(Math.abs((b?.x ?? 0) + (b?.width ?? 0) / 2 - vw / 2)).toBeLessThan(2)
+  }
   await expect(loader).toBeHidden({ timeout: 5000 })
   await expect(page.locator('.mosaic.news')).toBeVisible()
 })
@@ -814,4 +820,45 @@ test('하단 TO-DO 배지가 NEWS 에서도 남은 일 수이고, 잠기면 사�
   await expect(page.getByText('본인 확인')).toBeVisible()
   await page.locator('.tabbar').getByRole('link', { name: 'NEWS' }).click()
   await expect(page.locator('.tabbar .bdg')).toHaveCount(0)
+})
+
+test.describe('back to top', () => {
+  for (const [name, size, reduce] of [
+    ['phone', { width: 375, height: 812 }, false],
+    ['desktop · reduced motion', { width: 1280, height: 720 }, true],
+  ] as const) {
+    test(name, async ({ page }) => {
+      await page.setViewportSize(size)
+      if (reduce) await page.emulateMedia({ reducedMotion: 'reduce' })
+      await mockCounts(page, { ai: 12, world: 12, gh: 12 })
+      await page.goto('/morning-signal')
+      await expect(page.locator('.mosaic.news')).toBeVisible()
+      const btn = page.getByRole('button', { name: '맨 위로' })
+      // 첫 화면에서는 숨어 있다(탭 순서에서도 빠진다)
+      await expect(btn).toBeHidden()
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await expect(btn).toBeVisible()
+      // 휴대폰은 하단 탭 바 위에 떠서 겹치지 않는다
+      if (size.width <= 760) {
+        await expect.poll(() => btn.evaluate((e) => getComputedStyle(e).transform)).toBe('none')
+        const b = await btn.boundingBox()
+        const bar = await page.locator('.tabbar').boundingBox()
+        expect((b?.y ?? 0) + (b?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0)
+      }
+      // 끝까지 내린 상태에서 마지막 판(소식 줄)을 가리지 않는다 — 판 아래 여백이 버튼 자리만큼 비어 있다
+      await expect.poll(() => btn.evaluate((e) => getComputedStyle(e).transform)).toBe('none')
+      const top = (await btn.boundingBox())?.y ?? 0
+      const panBottom = await page
+        .locator('.mosaic .pan')
+        .evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().bottom)))
+      expect(panBottom).toBeLessThanOrEqual(top)
+      await btn.click()
+      if (reduce) {
+        // 동작 줄이기면 부드러운 스크롤 없이 바로 맨 위
+        expect(await page.evaluate(() => window.scrollY)).toBe(0)
+      }
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+      await expect(btn).toBeHidden()
+    })
+  }
 })
