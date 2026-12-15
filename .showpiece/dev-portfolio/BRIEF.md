@@ -29,7 +29,7 @@
 
 **Selected Work (03):** 카드 다섯 장, 누르면 앱 안 소개 페이지로 이동 — 01 fe-rail(`/fe-rail`) · 02 self-improvement(`/self-improvement`) · 03 e2e-rail(`/e2e-rail`) · 04 showpiece(`/showpiece`) · 05 parallel-worktree(`/parallel-worktree`). 설명문·태그는 `Work.tsx` 의 `projects` 배열 그대로. **규칙(CLAUDE.md):** 카드에는 릴리스마다 바뀌는 값(버전·개수·측정치)을 쓰지 않는다.
 
-**Contact:** «LET'S WORK TOGETHER» · Email(`mailto:sh5623789@naver.com`) · GitHub(`https://github.com/sh5623`, 새 탭). 푸터: © 2026 이승호 · Built with React Router 7 + Tailwind.
+**Contact:** «LET'S WORK TOGETHER» · Email(`mailto:sh5623789@naver.com`) · GitHub(`https://github.com/sh5623`, 새 탭). 푸터: «SeungHo Lee» 한 줄(2026-12-15 사용자 요청 — «© 2026 이승호» 를 바꾸고 «Built with …»·커서 안내 문구는 뺌).
 
 **라우트 `meta`:** title «이승호 Portfolio | Vibe».
 
