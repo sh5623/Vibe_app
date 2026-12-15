@@ -1,0 +1,31 @@
+{
+  "id": "b",
+  "name": "워크트리 도감",
+  "oneLiner": "각 워크트리를 서로 다른 나무로 그렸습니다.",
+  "axes": {
+    "layout": "가운데 제목과 세 그루의 삽화",
+    "typeVoice": "가느다란 한글 명조",
+    "colorAnchor": "상아색과 짙은 숲색",
+    "wowType": "product-demo",
+    "density": "여백이 넓음",
+    "motionLevel": "M1"
+  },
+  "wow": "나무를 눌러 로그인, 장바구니, 검색 작업이 각자 어디까지 진행됐는지 확인하세요.",
+  "references": [
+    "Explorable",
+    "Webinstall"
+  ],
+  "borrowed": "Explorable — 도입부의 그림으로 본문 개념을 보여줍니다. Webinstall — 설명 바로 옆에서 설치로 이동합니다.",
+  "invented": "작업마다 가지가 뻗는 규칙이 다른 나무를 그려 독립된 작업 폴더를 표현합니다.",
+  "fonts": {
+    "display": "Hahmlet",
+    "body": "Wanted Sans Variable",
+    "label": "Hahmlet"
+  },
+  "colors": {
+    "base": "oklch(98.4% .008 105)",
+    "support": "oklch(23% .058 153)",
+    "accent": "oklch(44% .119 147)"
+  },
+  "commonPatterns": []
+}

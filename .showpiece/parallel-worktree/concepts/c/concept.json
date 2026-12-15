@@ -1,0 +1,31 @@
+{
+  "id": "c",
+  "name": "턴 계기판",
+  "oneLiner": "진행 상황을 자주 확인할수록 누적 컨텍스트가 얼마나 커지는지 살펴봅니다.",
+  "axes": {
+    "layout": "수치와 그래프 아래 전체 폭 조절 막대",
+    "typeVoice": "전광판 숫자와 고정폭 글자",
+    "colorAnchor": "흑자주와 노랑",
+    "wowType": "type-led",
+    "density": "정보 밀도가 높음",
+    "motionLevel": "M1"
+  },
+  "wow": "슬라이더를 왼쪽으로 밀면 점으로 그린 68.0M 실측값이 2.3M 추정값까지 줄어듭니다.",
+  "references": [
+    "EntCS",
+    "Visual Math"
+  ],
+  "borrowed": "EntCS — 턴 수 하나만 바꿔 결과를 비교합니다. Visual Math — 반복되는 단위로 양의 차이를 보여줍니다.",
+  "invented": "한 세션의 누적 컨텍스트를 전광판처럼 읽고 턴 수에 따라 수치와 곡선을 동시에 바꿉니다.",
+  "fonts": {
+    "display": "IBM Plex Sans KR · 직접 그린 점 행렬 숫자",
+    "body": "Noto Sans KR",
+    "label": "Martian Mono"
+  },
+  "colors": {
+    "base": "oklch(18% .033 353)",
+    "support": "oklch(97% .012 98)",
+    "accent": "oklch(92% .21 105)"
+  },
+  "commonPatterns": []
+}

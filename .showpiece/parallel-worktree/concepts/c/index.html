@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parallel-worktree · C</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@100;200;300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap">
+<style>
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}body{color:var(--ink);background:var(--bg);font-family:var(--body),sans-serif;word-break:keep-all}
+a,button{color:inherit;text-decoration:none;cursor:pointer}button{font:inherit;background:none;border:0;padding:0}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+article{max-width:1020px;margin:auto;padding:80px 6vw 100px}
+article h2{font:var(--heading);letter-spacing:-.045em;margin-bottom:26px}
+article p{max-width:630px;font-size:17px;line-height:1.75}
+article section{padding:56px 0;border-top:1px solid}
+pre{font:clamp(12px,1.3vw,16px)/2 ui-monospace,monospace;padding:1.5em;background:var(--ink);color:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;user-select:all;margin:22px 0}
+details{border-top:1px solid;padding:24px 0}summary{cursor:pointer;font-weight:650}details p{padding-top:14px}
+footer{display:flex;justify-content:space-between;margin-top:54px;font-size:14px}
+@media(max-width:650px){article{padding-top:36px}article section{padding:34px 0}article p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--bg:oklch(18% .033 353);--ink:oklch(97% .012 98);--signal:oklch(92% .21 105);--body:'Noto Sans KR';--mono:'Martian Mono',monospace;--heading:600 clamp(30px,3.8vw,56px)/1.2 'IBM Plex Sans KR'}
+main{min-height:100svh;padding:0 5.6vw 5vh;display:flex;flex-direction:column}
+nav,header,aside,.scale,.result,.meta{display:flex;align-items:center;justify-content:space-between}
+nav{font:500 14px var(--mono);min-height:83px;gap:32px;border-bottom:1px solid #ffffff54}
+nav b{margin-right:auto;display:flex;align-items:center;gap:14px;font-size:18px;letter-spacing:-.065em}
+nav b:before{content:"";width:27px;height:27px;background:radial-gradient(circle,var(--signal) 0 43%,transparent 46%) 0 0/9px 9px}
+nav a:last-child{color:var(--signal);font:700 16px var(--body)}
+header{margin:auto 0;gap:5vw;padding:42px 0;align-items:flex-end}
+h1{font:var(--heading);font-size:clamp(46px,5.5vw,100px);line-height:1.09;letter-spacing:-.065em}
+header p{font-size:clamp(15px,1.27vw,22px);line-height:1.75;max-width:23em;color:#f1e7e9}
+.meta,aside{font:400 13px var(--mono);letter-spacing:.01em}
+.meta{padding:14px 0 22px;border-top:1px solid #ffffff54}
+.meta span,.scale span{font:500 15px var(--body)}
+.result{gap:5%;align-items:stretch}
+#readout{width:59%;color:var(--signal);display:block}
+#graph{width:36%;display:block}
+#cost{font:500 clamp(13px,1.16vw,18px) var(--mono);letter-spacing:-.03em;color:var(--signal)}
+.scale{padding:22px 0}
+.scale label{font-size:17px}
+#n{font:500 23px var(--mono);color:var(--signal)}
+input{appearance:none;width:100%;height:34px;margin:0;cursor:ew-resize;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 1%) center/100% 10px no-repeat;color:#fffc}
+input::-webkit-slider-thumb{appearance:none;height:34px;width:17px;background:var(--signal)}
+input::-moz-range-thumb{height:34px;width:17px;background:var(--signal);border:none;border-radius:0}
+aside{margin:12px 0 auto;gap:12px}
+aside span{font:400 14px var(--body);color:#d5c6cb;text-align:center}
+aside button{font:500 14px var(--body);white-space:nowrap;padding:6px 0;border-bottom:1px solid currentColor}
+aside button[aria-pressed=true]{color:var(--signal)}
+@media(max-width:990px){header{flex-direction:column;align-items:flex-start;gap:16px}header p{max-width:32em}h1 br{display:none}h1{font-size:6.3vw}}
+@media(max-width:620px){main{padding-bottom:28px}nav{gap:16px;min-height:62px}nav b{font-size:12px;gap:6px}nav b:before{width:18px;height:18px;background-size:6px 6px}nav a{font-size:11px}nav a:last-child{font-size:13px}header{padding:24px 0 22px}h1 br{display:inline}h1{font-size:11.9vw}header p{font-size:15px}.meta{font-size:10px;padding:12px 0 18px}.meta span,.scale span{font-size:12px}.result{flex-direction:column;gap:24px}#readout,#graph{width:100%}#graph{height:116px}.scale{padding:16px 0 4px}.scale label{font-size:14px}#n{font-size:17px}aside{flex-wrap:wrap}aside span{order:1;text-align:left;font-size:13px}aside button{font-size:13px}}
+
+</style>
+
+<main>
+<nav><b>parallel-worktree</b><a href="https://github.com/sh5623/parallel-worktree" target="_blank" rel="noopener">GitHub ↗</a><a href="#install">설치 ↓</a></nav>
+<header><h1>기다리는 동안<br> 몇 턴을 썼나요?</h1><p>Claude Code가 작업을 병렬로 진행하고 끝난 순서대로 합칩니다. 진행 상황을 자주 물을수록 같은 내용을 다시 읽는 비용이 커집니다.</p></header>
+<div class="meta"><span>누적 컨텍스트 · 백만 토큰</span>c₀·n + g·n²/2</div>
+<div class="result">
+<svg id="readout" viewBox="0 0 630 202" role="img" aria-label="68.0M"></svg>
+<svg id="graph" viewBox="0 0 450 202" preserveAspectRatio="none" role="img" aria-label="턴 수에 따라 가파르게 증가하는 누적 컨텍스트"></svg>
+</div>
+<div class="scale"><label for="turns">오케스트레이터 <output id="n">319</output>턴</label><output id="cost" aria-live="polite"></output></div>
+<input type="range" id="turns" min="30" max="319" value="319" aria-label="오케스트레이터 턴 수">
+<aside><button data-n="30">30턴 추정</button><span>한 세션에서 319턴을 측정했습니다. 슬라이더를 움직여 같은 모델의 추정값을 확인하세요.</span><button data-n="319">319턴 실측</button></aside>
+</main>
+<script>
+const slider=document.querySelector('input'),cost=document.querySelector('#cost'),digits=document.querySelector('#readout'),graph=document.querySelector('#graph')
+const estimate=n=>62000*n+947*n*n/2
+const matrix={
+'0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],'3':[30,1,1,14,1,1,30],'4':[2,6,10,18,31,2,2],'5':[31,16,16,30,1,1,30],'6':[14,16,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,1,14],'.':[0,0,0,0,0,0,1],M:[17,27,21,21,17,17,17]
+}
+function update(){
+ const n=Number(slider.value),val=(estimate(n)/1e6).toFixed(1)+'M'
+ document.querySelector('#n').value=n
+ cost.textContent=val+(n===319?' · 실측':' · 추정')
+ slider.setAttribute('aria-valuetext',n+'턴, '+cost.textContent)
+ document.querySelectorAll('[data-n]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.n)===n))
+ let dots='',x=0
+ for(let char of val.padStart(5,' ')){
+ let cols=char==='.'?1:5
+ for(let j=0;j<cols;j++)for(let i=0;i<7;i++){
+ let on=char!==' ' && matrix[char][i] & 1<<(cols-j-1)
+ dots+='<circle cx="'+((x+j)*25.3+11.5)+'" cy="'+(i*29.7+12)+'" r="11.45" fill="currentColor" opacity="'+(on?1:.08)+'"/>'
+ }
+ x+=cols+1
+ }
+ digits.innerHTML=dots;digits.setAttribute('aria-label',cost.textContent)
+ let bars=''
+ for(let j=0;j<60;j++){
+ let t=30+289*j/59,h=190*estimate(t)/estimate(319)
+ bars+='<rect x="'+(j*7.51)+'" y="'+(201-h)+'" width="4.8" height="'+h+'" fill="var(--signal)" opacity="'+(t<=n?1:.16)+'"/>'
+ }
+ graph.innerHTML=bars
+}
+slider.oninput=update
+document.querySelectorAll('[data-n]').forEach(el=>el.onclick=()=>{slider.value=el.dataset.n;update()})
+update()
+</script>
+
+<article>
+<section><h2>30턴과 319턴의 차이</h2>
+<p>한 세션에서 319턴 동안 누적한 컨텍스트는 68.0M 토큰입니다. 작업 배정과 결과 확인에 쓴 약 30턴만 같은 모델에 넣으면 2.3M으로 추정됩니다. 실제로 30턴을 실행해 얻은 수치는 아닙니다.</p></section>
+<section id="install"><h2>Claude Code에 설치하기</h2>
+<p>Claude Code에서 한 줄씩 실행하세요.</p>
+<pre>/plugin marketplace add sh5623/parallel-worktree
+/plugin install parallel-worktree@parallel-worktree
+/reload-plugins</pre>
+<p>설치 후 “이 프로젝트에 parallel worktree 세팅해줘”라고 요청하세요.</p></section>
+<details open><summary>동시에 몇 개까지 돌릴 수 있나요?</summary><p>처음에는 두 개를 권합니다. 워크트리마다 별도로 빌드와 테스트를 실행하므로 컴퓨터가 감당할 수 있는 수를 프로젝트 설정에 기록하세요.</p></details>
+<details><summary>별도 런타임이 필요한가요?</summary><p>스킬 하나와 참고 파일 세 개가 전부입니다. 추가 의존성은 없습니다.</p></details>
+<footer><a href="https://vibe-app-omega.vercel.app/dev" target="_blank" rel="noopener">← 포트폴리오</a><a href="https://github.com/sh5623/parallel-worktree" target="_blank" rel="noopener">GitHub ↗</a></footer>
+</article></html>

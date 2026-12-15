@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parallel-worktree · B</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@100..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}body{color:var(--ink);background:var(--bg);font-family:var(--body),sans-serif;word-break:keep-all}
+a,button{color:inherit;text-decoration:none;cursor:pointer}button{font:inherit;background:none;border:0;padding:0}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+article{max-width:1020px;margin:auto;padding:80px 6vw 100px}
+article h2{font:var(--heading);letter-spacing:-.045em;margin-bottom:26px}
+article p{max-width:630px;font-size:17px;line-height:1.75}
+article section{padding:56px 0;border-top:1px solid}
+pre{font:clamp(12px,1.3vw,16px)/2 ui-monospace,monospace;padding:1.5em;background:var(--ink);color:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;user-select:all;margin:22px 0}
+details{border-top:1px solid;padding:24px 0}summary{cursor:pointer;font-weight:650}details p{padding-top:14px}
+footer{display:flex;justify-content:space-between;margin-top:54px;font-size:14px}
+@media(max-width:650px){article{padding-top:36px}article section{padding:34px 0}article p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--bg:oklch(98.4% .008 105);--ink:oklch(23% .058 153);--green:oklch(44% .119 147);--body:"Wanted Sans Variable";--heading:500 clamp(29px,3vw,48px)/1.3 Hahmlet,serif}
+main{text-align:center;display:flex;flex-direction:column;min-height:100svh;padding:0 5vw 5vh}
+nav{display:grid;align-items:center;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid;font-size:15px;padding:22px 0}
+nav b{font:600 20px Hahmlet,serif;letter-spacing:-.05em}
+nav a:first-child{text-align:left}
+nav a:last-child{text-align:right;font-weight:700}
+.intro{margin:auto 0 0;padding:32px 0 0}
+h1{font:400 clamp(54px,6.2vw,112px)/1.23 Hahmlet,serif;letter-spacing:-.08em;margin:14px 0 20px}
+.intro>span{font:500 13px Hahmlet,serif;letter-spacing:.22em;color:var(--green)}
+.intro p{text-wrap:balance;font-weight:480;font-size:clamp(16px,1.38vw,23px);line-height:1.6;letter-spacing:-.03em}
+.forest{display:flex;justify-content:center;width:100%;margin:2vh auto 0;gap:1vw}
+.forest button{display:flex;flex-direction:column;align-items:center;position:relative;width:min(29vw,44vh);font:500 17px Hahmlet,serif;transition:color .25s}
+canvas{width:100%;height:auto;display:block;transition:transform .28s;transform-origin:bottom}
+.forest button:hover canvas{transform:scale(1.03)}
+.forest span{padding:5px 0 8px;border-bottom:1px solid transparent}
+.forest button[aria-pressed=true] span{color:var(--green);border-color:currentColor}
+.forest button[aria-pressed=true] span:before{content:'✳';position:absolute;margin-left:-23px}
+.legend{text-wrap:balance;margin:26px auto auto;line-height:1.6;font-size:17px}
+.legend a{display:inline-block;color:var(--green);font-weight:700;margin-left:24px}
+@media(max-width:900px){h1{font-size:7.6vw}.forest{margin:6vh auto 0}.intro p{max-width:450px;margin:auto}}
+@media(max-width:620px){nav b{font-size:15px;white-space:nowrap}nav{font-size:13px;padding:19px 0}.intro{padding-top:30px}.intro>span{font-size:11px}h1{font-size:clamp(39px,11.9vw,62px);max-width:8em;margin:16px auto 20px;line-height:1.18}h1 span{display:block}.intro p{font-size:16px;max-width:19em}.forest{width:100vw;margin:3vh -5vw 0;gap:0}.forest button{width:33.33%;font-size:14px}.forest span{padding-top:10px}.legend{font-size:15px;max-width:19em;min-height:102px}.legend a{display:block;margin:15px auto}.forest button[aria-pressed=true] span:before{margin-left:-15px}}
+
+</style>
+
+<main>
+<nav><a href="https://github.com/sh5623/parallel-worktree" target="_blank" rel="noopener">GitHub ↗</a><b>parallel-worktree</b><a href="#install">설치하기 ↓</a></nav>
+<div class="intro"><span>CLAUDE CODE SKILL</span>
+<h1>한 저장소, <span>세 그루의 나무</span></h1>
+<p>에이전트들이 각자의 워크트리에서 일합니다. 먼저 끝난 작업부터 하나씩 합칩니다.</p></div>
+<div class="forest" role="group" aria-label="워크트리별 작업 살펴보기">
+<button aria-pressed="true"><canvas aria-hidden="true"></canvas><span>로그인</span></button>
+<button aria-pressed="false"><canvas aria-hidden="true"></canvas><span>장바구니</span></button>
+<button aria-pressed="false"><canvas aria-hidden="true"></canvas><span>검색</span></button>
+</div>
+<div class="legend"><span aria-live="polite" id="desc">로그인 오류를 고치는 동안 다른 두 작업은 별도 폴더에서 진행됩니다.</span><a href="#install">첫 워크트리 만들기 ↓</a></div>
+</main>
+<script>
+const trees=[...document.querySelectorAll('.forest button')]
+const work=['로그인 오류를 고치는 동안 다른 두 작업은 별도 폴더에서 진행됩니다.','장바구니 수정이 먼저 끝났습니다. 이 작업만 검사해 먼저 합칩니다.','검색 작업이 끝나면 앞서 반영한 변경을 가져와 함께 검사합니다.']
+function draw(canvas,i,active){
+ canvas.width=1000;canvas.height=840
+ let ctx=canvas.getContext('2d'),seed=[1473,193,95][i]
+ function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+ const ink=active?'#155b32':'#203329'
+ ctx.scale(2,2)
+ ctx.translate(250,387)
+ ctx.scale([.83,.81,.85][i], [.91,.83,.87][i])
+ function line(x,y,X,Y,w,a){
+ ctx.globalAlpha=a;ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()
+ }
+ function leaves(x,y,s){
+ for(let n=0;n<115;n++){
+ const t=rnd()*6.28, r=s*Math.sqrt(rnd()),a=x+Math.cos(t)*r,b=y+Math.sin(t)*r*.75
+ const l=1+rnd()*3
+ line(a,b,a+l*(rnd()-.35),b-l,.4+rnd()*1.6,.3+rnd()*.7)
+ }
+ }
+ function branch(x,y,angle,len,w,d){
+ let a=x,b=y
+ for(let n=0;n<8;n++){
+ let t=angle+.25*(rnd()-.5)
+ x+=Math.sin(t)*len/8;y-=Math.cos(t)*len/8
+ let width=w*(1-.28*n/8)
+ line(a,b,x,y,width,.97)
+ if(w>2){
+ for(let j=0;j<4;j++)line(a-width*(j-1)/6,b,x-width*(j-1)/6+rnd(),y,.13+rnd()*.5,.4)
+ ctx.globalAlpha=.6;ctx.lineWidth=width*.14;ctx.strokeStyle='#faf9ee';ctx.beginPath();ctx.moveTo(a-width*.21,b);ctx.lineTo(x-width*.2,y);ctx.stroke()
+ }
+ a=x;b=y
+ }
+ if(d===0){leaves(x,y,8+rnd()*10);return}
+ const diff=[.56,.37,.7][i]
+ if(d<3)leaves(x,y,9+rnd()*10)
+ for(let sign of [-1,1]){
+ const offset=diff*(.35+rnd()*.88)
+ branch(x,y,angle*.79+sign*offset,len*(.62+rnd()*.26),w*(.49+rnd()*.23),d-1)
+ }
+ }
+ for(let k=0;k<680;k++){
+ let x=(rnd()-.5)*400,y=rnd()*12*(1-Math.abs(x)/210)
+ line(x,y,x+rnd()*26,y-.6,.3+rnd()*.65,.1+rnd()*.65)
+ if(rnd()>.58)line(x,y,x-6+rnd()*12,y-rnd()*9,.55,.54)
+ }
+ for(let n=0;n<15;n++)line(0,-rnd()*24,(rnd()-.5)*56,2,1+rnd()*2,.7)
+ branch(0,2,.02,92,17,8)
+ for(let sign of [-1,1])branch(0,-(78+rnd()*24),sign*(i==1?.45:.92),62,8,7)
+}
+function select(index){
+ trees.forEach((el,i)=>{draw(el.querySelector('canvas'),i,i===index);el.setAttribute('aria-pressed',i===index)})
+ document.querySelector('#desc').textContent=work[index]
+}
+trees.forEach((el,i)=>el.onclick=()=>select(i))
+select(0)
+</script>
+
+<article>
+<section><h2>작업마다 워크트리 하나</h2>
+<p>같은 폴더에서 세션을 두 개 열면 두 에이전트가 같은 파일과 Git 인덱스에 씁니다. 워크트리를 나누면 각자 다른 폴더와 브랜치에서 작업합니다. 먼저 끝난 작업부터 커밋을 확인하고 최신 변경을 반영한 뒤 검사해 올립니다.</p></section>
+<section id="install"><h2>Claude Code에 설치하기</h2>
+<p>Claude Code에서 한 줄씩 실행하세요.</p>
+<pre>/plugin marketplace add sh5623/parallel-worktree
+/plugin install parallel-worktree@parallel-worktree
+/reload-plugins</pre>
+<p>설치 후 “이 프로젝트에 parallel worktree 세팅해줘”라고 요청하세요.</p></section>
+<details open><summary>동시에 몇 개까지 돌릴 수 있나요?</summary><p>처음에는 두 개를 권합니다. 워크트리마다 별도로 빌드와 테스트를 실행하므로 컴퓨터가 감당할 수 있는 수를 프로젝트 설정에 기록하세요.</p></details>
+<details><summary>별도 런타임이 필요한가요?</summary><p>스킬 하나와 참고 파일 세 개가 전부입니다. 추가 의존성은 없습니다.</p></details>
+<footer><a href="https://vibe-app-omega.vercel.app/dev" target="_blank" rel="noopener">← 포트폴리오</a><a href="https://github.com/sh5623/parallel-worktree" target="_blank" rel="noopener">GitHub ↗</a></footer>
+</article></html>

@@ -1,0 +1,31 @@
+{
+  "id": "a",
+  "name": "합류 포스터",
+  "oneLiner": "세 줄로 출발한 작업이 한 줄로 합쳐집니다.",
+  "axes": {
+    "layout": "화면을 가로지르는 포스터",
+    "typeVoice": "좁고 높은 대문자",
+    "colorAnchor": "주홍과 먹색",
+    "wowType": "frame-break",
+    "density": "보통",
+    "motionLevel": "M2"
+  },
+  "wow": "‘합치는 순서 보기’를 누르면 A, B, C가 나란히 달리다 차례로 반영됩니다.",
+  "references": [
+    "Too Much Type",
+    "Craft"
+  ],
+  "borrowed": "Too Much Type — 제품을 이루는 단위를 크게 드러냅니다. Craft — 흐름의 모양이 순서를 설명합니다.",
+  "invented": "간트 차트의 각 행을 화면 밖까지 뻗은 선 묶음으로 펼쳐서 한 줄로 합칩니다.",
+  "fonts": {
+    "display": "Anton · Black Han Sans",
+    "body": "Pretendard Variable",
+    "label": "시스템 고정폭"
+  },
+  "colors": {
+    "base": "oklch(68% .222 32)",
+    "support": "oklch(15% .008 40)",
+    "accent": "oklch(98% .01 87)"
+  },
+  "commonPatterns": []
+}
