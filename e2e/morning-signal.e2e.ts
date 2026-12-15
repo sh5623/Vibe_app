@@ -845,6 +845,13 @@ test.describe('back to top', () => {
         const bar = await page.locator('.tabbar').boundingBox()
         expect((b?.y ?? 0) + (b?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0)
       }
+      // 끝까지 내린 상태에서 마지막 판(소식 줄)을 가리지 않는다 — 판 아래 여백이 버튼 자리만큼 비어 있다
+      await expect.poll(() => btn.evaluate((e) => getComputedStyle(e).transform)).toBe('none')
+      const top = (await btn.boundingBox())?.y ?? 0
+      const panBottom = await page
+        .locator('.mosaic .pan')
+        .evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().bottom)))
+      expect(panBottom).toBeLessThanOrEqual(top)
       await btn.click()
       if (reduce) {
         // 동작 줄이기면 부드러운 스크롤 없이 바로 맨 위

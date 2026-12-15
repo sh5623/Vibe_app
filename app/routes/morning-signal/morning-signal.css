@@ -30,6 +30,8 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gut: 16px;
   --tabbar: calc(58px + env(safe-area-inset-bottom, 0px));
+  /* 맨 위로 버튼(ToTop) 아래끝 — 판 아래 여백도 이 값으로 비워 끝까지 내렸을 때 마지막 줄을 가리지 않는다 */
+  --totop-b: calc(var(--tabbar) + 12px);
   color-scheme: light;
   /* 오버스크롤 영역도 같은 색이 되게 html 에 둔다 */
   background: var(--bg);
@@ -493,7 +495,8 @@
   display: grid;
   gap: 12px;
   padding-top: 12px;
-  padding-bottom: calc(var(--tabbar) + 24px);
+  /* 맨 위로 버튼(44px) + 12px — 끝까지 내려도 마지막 줄과 겹치지 않는다 */
+  padding-bottom: calc(var(--totop-b) + 56px);
 }
 .ms .mcol {
   display: contents;
@@ -781,7 +784,7 @@
 .ms .totop {
   position: fixed;
   right: max(var(--gut), env(safe-area-inset-right, 0px));
-  bottom: calc(var(--tabbar) + 12px);
+  bottom: var(--totop-b);
   z-index: 40;
   display: grid;
   place-items: center;
@@ -827,13 +830,11 @@
   :root[data-ms-theme] {
     --gut: 32px;
     --tabbar: 56px;
+    /* 탭 바가 없으니 모서리로 내린다 */
+    --totop-b: calc(24px + env(safe-area-inset-bottom, 0px));
   }
   .ms .tabbar {
     display: none;
-  }
-  /* 탭 바가 없으니 모서리로 내린다 */
-  .ms .totop {
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
   .ms .totop:hover {
     background: #fff;
