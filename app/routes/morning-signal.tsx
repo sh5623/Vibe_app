@@ -4,11 +4,10 @@ import { useMsDay, useMsDays } from '@/hooks/use-morning-signal'
 import { useTodoList, useTodoSession } from '@/hooks/use-morning-signal-todo'
 import type { Route } from './+types/morning-signal'
 import AddToTodo from './morning-signal/AddToTodo'
-import { DateButton, DateStep } from './morning-signal/Header'
+import Frame, { StateCard, Wait } from './morning-signal/Frame'
+import { DateNav } from './morning-signal/Header'
 import { alertItems, pickInitialDate, storiesOf } from './morning-signal/model'
-import NewsBoard, { jumpToPanel, openStory } from './morning-signal/NewsBoard'
-import NewsSky from './morning-signal/NewsSky'
-import Sky, { SkyMessage, SkyWait } from './morning-signal/Sky'
+import NewsView from './morning-signal/NewsView'
 import { dueWithin, kstToday } from './morning-signal/todo/todo-model'
 import { useMsLayout } from './morning-signal-layout'
 
@@ -92,39 +91,26 @@ export default function MorningSignal() {
     return () => clearTimeout(t)
   }, [toast])
 
+  const alerts = useMemo(() => (view ? alertItems(view.feeds, dueSoon) : []), [view, dueSoon])
+
   return (
     <>
-      {state ? (
-        // 목록은 받았는데 그날 상세만 실패했으면 다른 날짜로 옮겨 갈 수 있게 날짜 이동을 남긴다
-        <Sky full step={days && cur && <DateStep days={days} cur={cur} onGo={go} />}>
-          {days && cur && <DateButton days={days} cur={cur} onGo={go} />}
-          <SkyMessage {...state} />
-        </Sky>
-      ) : days && cur && view ? (
-        <>
-          <NewsSky
-            days={days}
-            cur={cur}
+      <Frame date={days && cur && <DateNav days={days} cur={cur} onGo={go} />}>
+        {state ? (
+          // 목록은 받았는데 그날 상세만 실패했으면 머리줄의 날짜 이동으로 다른 날짜로 옮겨 갈 수 있다
+          <StateCard {...state} />
+        ) : days && cur && view ? (
+          <NewsView
             day={view.day}
             feeds={view.feeds}
             stories={stories}
-            alerts={alertItems(view.feeds, dueSoon)}
-            onGo={go}
-            onPick={openStory}
-            onJump={jumpToPanel}
-          />
-          <NewsBoard
-            date={view.day.date}
-            feeds={view.feeds}
-            stories={stories}
+            alerts={alerts}
             renderAdd={(g) => <AddToTodo item={g} onNotify={notify} />}
           />
-        </>
-      ) : (
-        <Sky full>
-          <SkyWait label="신호 수신 중" />
-        </Sky>
-      )}
+        ) : (
+          <Wait label="신호 수신 중" />
+        )}
+      </Frame>
       <div className={`todo-toast${toast ? ' show' : ''}`} role="status" aria-live="polite">
         {toast?.message}
       </div>

@@ -5,6 +5,8 @@ import type { Page } from '@playwright/test'
 // fixture: second-brain .wiki-automation/dashboard/fixtures/*.json 사본(dev 키 제외).
 // Google Fonts 도 빈 응답으로 막는다: 라우트의 <link precedence> 는 React 19 suspensey stylesheet 라
 // 글꼴 CSS 가 올 때까지 첫 커밋(과 data-ms-theme)이 늦어지고, 호스트를 못 찾으면 콘솔 오류가 난다.
+// 그래서 이 목으로 화면을 캡처(showpiece 리뷰 등)하면 대체 글꼴로 찍힌다 — 캡처할 때는 mockApi 뒤에 아래 글꼴 세 경로를
+// page.unroute 하고 document.fonts.ready 를 기다린 다음 찍는다(테스트는 그대로 막아 둔다).
 
 // '1119' = 시안 11월 19일 실제 데이터(day-1119.json · 그날 하루만 있는 목록), '1119-nogh' = 같은 날 GitHub 집계 전(gh 행 없음).
 type FixtureName = 'normal' | 'missing' | 'noai' | 'single' | '1119' | '1119-nogh'

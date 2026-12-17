@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react'
 import type { DaySummary } from '../../../api/morning-signal'
-import { calendarCells, dateParts, labelKo } from './model'
+import { calendarCells, dateParts, labelKo, WD_KO } from './model'
 
 type CssVars = CSSProperties & Record<`--${string}`, string | number>
 /** html[data-ms-theme] 를 이 라우트가 마운트된 동안만 둔다 — 늘 light(밝은 화면 고정). Shell 이 부른다(페인트 전에 토큰이 붙어야 첫 프레임부터 색이 맞는다). */
@@ -114,42 +114,20 @@ interface DateProps {
   onGo: (date: string) => void
 }
 
-/** 앞뒤 날짜 버튼 — 하늘 띠 맨 윗줄 오른쪽 */
-export function DateStep({ days, cur, onGo }: DateProps) {
-  const i = days.findIndex((d) => d.date === cur)
-  const prev = i > 0 ? days[i - 1] : undefined
-  const next = i >= 0 ? days[i + 1] : undefined
-  return (
-    <div className="step">
-      <button
-        type="button"
-        aria-label="이전 날짜"
-        disabled={!prev}
-        onClick={() => prev && onGo(prev.date)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m15 6-6 6 6 6" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        aria-label="다음 날짜"
-        disabled={!next}
-        onClick={() => next && onGo(next.date)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m9 6 6 6-6 6" />
-        </svg>
-      </button>
-    </div>
-  )
+/** `12.17 (수)` — 휴대폰 머리줄의 날짜 */
+function shortKo(date: string): string {
+  const p = dateParts(date)
+  return `${p.m}.${p.d} (${WD_KO[p.wd] ?? ''})`
 }
 
-/** 날짜 — 누르면 달력이 열린다 */
-export function DateButton({ days, cur, onGo }: DateProps) {
+/** 날짜 이동 — ‹ 날짜 › . 날짜 글자를 누르면 달력이 열린다(바깥 · Escape 로 닫힘) */
+export function DateNav({ days, cur, onGo }: DateProps) {
   const [calOpen, setCalOpen] = useState(false)
   const curBtnRef = useRef<HTMLButtonElement>(null)
   const calRef = useRef<HTMLDivElement>(null)
+  const i = days.findIndex((d) => d.date === cur)
+  const prev = i > 0 ? days[i - 1] : undefined
+  const next = i >= 0 ? days[i + 1] : undefined
 
   // 날짜 버튼·달력 바깥을 누르거나 Escape 를 누르면 닫는다
   useEffect(() => {
@@ -174,28 +152,54 @@ export function DateButton({ days, cur, onGo }: DateProps) {
   }, [calOpen])
 
   return (
-    <div className="dt-w">
+    <fieldset className="datenav" aria-label="날짜 이동">
       <button
         type="button"
-        className="dt"
-        aria-haspopup="dialog"
-        aria-expanded={calOpen}
-        ref={curBtnRef}
-        onClick={() => setCalOpen((o) => !o)}
+        className="dn-step"
+        aria-label="이전 날짜"
+        disabled={!prev}
+        onClick={() => prev && onGo(prev.date)}
       >
-        {labelKo(cur)}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 6-6 6 6 6" />
+        </svg>
       </button>
-      {calOpen && (
-        <Calendar
-          ref={calRef}
-          days={days}
-          cur={cur}
-          onPick={(date) => {
-            onGo(date)
-            setCalOpen(false)
-          }}
-        />
-      )}
-    </div>
+      <div className="dt-w">
+        <button
+          type="button"
+          className="dt"
+          aria-haspopup="dialog"
+          aria-expanded={calOpen}
+          ref={curBtnRef}
+          onClick={() => setCalOpen((o) => !o)}
+        >
+          <span className="dt-l">{labelKo(cur)}</span>
+          {/* 휴대폰 머리줄은 좁아 짧게 — 12.17 (수) */}
+          <span className="dt-s">{shortKo(cur)}</span>
+        </button>
+        {calOpen && (
+          <Calendar
+            ref={calRef}
+            days={days}
+            cur={cur}
+            onPick={(date) => {
+              onGo(date)
+              setCalOpen(false)
+            }}
+          />
+        )}
+      </div>
+      <button
+        type="button"
+        className="dn-step"
+        aria-label="다음 날짜"
+        disabled={!next}
+        onClick={() => next && onGo(next.date)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+    </fieldset>
   )
 }

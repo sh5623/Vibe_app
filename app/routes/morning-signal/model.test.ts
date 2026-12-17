@@ -13,11 +13,13 @@ import {
   calendarCells,
   fePicks,
   headlineParts,
+  IMPACT_LABEL,
+  impactMix,
   kstTime,
   labelKo,
+  otherFirsts,
   pickInitialDate,
   safeUrl,
-  skyGradient,
   storiesOf,
   TAB_LABEL,
   WD_KO,
@@ -197,17 +199,25 @@ describe('storiesOf', () => {
       [3, 'gh'],
     ])
   })
-  it('AI 는 FE 영향 · 예정 · FE 메모 · 게재일을 싣는다', () => {
+  it('AI 는 FE 영향 · 예정 · FE 메모 · 게재일(오른쪽 M.DD)을 싣는다', () => {
     const [r] = storiesOf({ ai: feedOf('ai', [ai1({ tags: ['예정'] })]) })
+    expect(r?.impact).toBe('high')
     expect(r?.facts).toEqual([
       { text: 'FE 높음', kind: 'hot' },
-      { text: '예정', kind: 'hot' },
+      { text: '예정', kind: 'tag' },
     ])
-    expect(r?.note).toEqual({ label: 'FE', text: 'N' })
+    expect(r?.side).toEqual({ text: '10.18', star: false })
+    expect(r?.note).toEqual({ label: 'FE 메모', text: 'N' })
     expect(r?.detail).toBe('게재 2026-10-18 · 검증 A')
     expect(r?.link).toEqual({ href: 'https://www.fourweekmba.com/x', label: '원문 보기' })
     const [low] = storiesOf({ ai: feedOf('ai', [ai1({ impact: 'low', tags: undefined })]) })
     expect(low?.facts).toEqual([{ text: 'FE 낮음' }])
+  })
+  it('게재일이 `M/D` 여도 오른쪽은 M.DD, 모르면 없다', () => {
+    const r = storiesOf({
+      ai: feedOf('ai', [ai1({ publishedAt: '11/8' }), ai1({ publishedAt: null })]),
+    })
+    expect(r.map((s) => s.side)).toEqual([{ text: '11.08', star: false }, null])
   })
   it('http 가 아닌 주소는 링크로 만들지 않는다', () => {
     const r = storiesOf({
@@ -215,60 +225,53 @@ describe('storiesOf', () => {
     })
     expect(r.map((s) => s.link)).toEqual([null, null])
   })
-  it('World 는 분야만, 게재일을 모르면 검증 등급만', () => {
+  it('World 는 분야만 · FE 영향 없음, 게재일을 모르면 검증 등급만', () => {
     const [r] = storiesOf({ world: feedOf('world', [w]) })
+    expect(r?.impact).toBeNull()
     expect(r?.facts).toEqual([{ text: '경제' }])
     expect(r?.note).toBeNull()
     expect(r?.detail).toBe('검증 B')
   })
-  it('GitHub 는 레포 이름 · 언어 · 오늘 늘어난 별', () => {
+  it('GitHub 는 레포 이름 · FE 영향 · 언어와 전체 별, 오른쪽은 오늘 늘어난 별', () => {
     const [r] = storiesOf({ gh: feedOf('gh', [g]) })
     expect(r?.title).toBe('a/b')
     expect(r?.facts).toEqual([
       { text: 'FE 높음', kind: 'hot' },
-      { text: 'TypeScript', kind: 'lang' },
-      { text: '+2,213', kind: 'stars' },
+      { text: 'TypeScript · 전체 ★ 52,971' },
     ])
+    expect(r?.side).toEqual({ text: '+2,213', star: true })
     expect(r?.note).toEqual({ label: 'FE에 쓸 곳', text: 'G' })
-    expect(r?.detail).toBe('TypeScript · ★ 52,971 · 오늘 +2,213')
+    expect(r?.detail).toBe('')
     expect(r?.link?.label).toBe('GitHub에서 보기')
     const [bare] = storiesOf({ gh: feedOf('gh', [ghItem('c/d', null)]) })
-    expect(bare?.facts).toEqual([])
-    expect(bare?.detail).toBe('')
-  })
-  it('무거운 소식일수록 블록이 높고 24–74px 를 벗어나지 않는다', () => {
-    const r = storiesOf({
-      ai: feedOf('ai', [ai1(), ai1({ impact: 'mid' }), ai1({ impact: 'low', grade: 'B' })]),
-      world: feedOf('world', [w]),
-      gh: feedOf('gh', [g, ghItem('c/d', 3)]),
-    })
-    const h = r.map((s) => s.height)
-    expect(h).toEqual([72, 54, 35, 46, 74, 46])
-    expect(Math.max(...h)).toBeLessThanOrEqual(74)
-    expect(Math.min(...h)).toBeGreaterThanOrEqual(24)
+    expect(bare?.facts).toEqual([{ text: IMPACT_LABEL.low }])
+    expect(bare?.side).toBeNull()
   })
   it('받은 피드가 없으면 빈 배열', () => {
     expect(storiesOf({})).toEqual([])
   })
 })
 
-describe('skyGradient', () => {
-  it('제곱근 비율로 자리를 나누고 색을 가운데에 찍는다', () => {
-    expect(
-      skyGradient([
-        ['ai', 1],
-        ['world', 4],
-        ['gh', 9],
-      ])
-    ).toBe('linear-gradient(100deg, var(--ai-p) 8.3%, var(--world-p) 33.3%, var(--gh-p) 75.0%)')
+describe('otherFirsts', () => {
+  const r = storiesOf(day1119.feeds as unknown as Feeds)
+  it('고른 탭이 4건 미만이면 다른 테마 첫 소식을 테마마다 2건', () => {
+    expect(otherFirsts(r, 'ai').map((s) => [s.theme, s.k])).toEqual([
+      ['world', 3],
+      ['world', 4],
+      ['gh', 8],
+      ['gh', 9],
+    ])
   })
-  it('0건인 테마도 최소 자리를 받는다', () => {
-    expect(
-      skyGradient([
-        ['ai', 0],
-        ['world', 0],
-      ])
-    ).toBe('linear-gradient(100deg, var(--ai-p) 25.0%, var(--world-p) 75.0%)')
+  it('4건 이상이면 없다', () => {
+    expect(otherFirsts(r, 'world')).toEqual([])
+    expect(otherFirsts(r, 'gh')).toEqual([])
+  })
+})
+
+describe('impactMix', () => {
+  it('AI · GitHub 의 FE 영향만 센다', () => {
+    expect(impactMix(day1119.feeds as unknown as Feeds)).toEqual({ high: 3, mid: 8, low: 7 })
+    expect(impactMix({})).toEqual({ high: 0, mid: 0, low: 0 })
   })
 })
 
@@ -289,16 +292,17 @@ describe('alertItems', () => {
   it('World 제목의 「오늘」 → 오늘, AI 태그 「예정」 → 예정 순서', () => {
     expect(alertItems(fx).map((a) => a.kind)).toEqual(['today', 'planned'])
   })
-  it('앞머리 글자와 제목', () => {
+  it('앞머리 글자와 제목, 소식이면 그 순번(k)', () => {
     const [today, planned] = alertItems(fx)
-    expect(today).toMatchObject({ chip: '오늘' })
+    expect(today).toMatchObject({ chip: '오늘', k: 6 })
+    expect(planned).toMatchObject({ k: 2 })
     expect(today?.title).toContain('수능')
     expect(planned).toMatchObject({ chip: '예정' })
     expect(planned?.title).toContain('Anthropic')
   })
   it('마감 임박 할 일은 마감 날짜를 앞머리에 둔다', () => {
     const a = alertItems({}, [due('보험 갱신', '2026-11-21', '10:00')])
-    expect(a).toEqual([{ kind: 'due', title: '보험 갱신', chip: '마감 11/21 (토) 10:00' }])
+    expect(a).toEqual([{ kind: 'due', title: '보험 갱신', chip: '마감 11/21 (토) 10:00', k: null }])
   })
   it('최대 4개', () => {
     const many = [due('a', '2026-11-20'), due('b', '2026-11-21'), due('c', '2026-11-22')]

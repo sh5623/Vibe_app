@@ -1,0 +1,17 @@
+{
+  "accentColors": [
+    "oklch(0.47 0.12 242)",
+    "oklch(0.55 0.2 27)"
+  ],
+  "headingRatioMin": 2,
+  "headingLineHeightMax": 1.3,
+  "motionMaxMs": 400,
+  "accentAreaWarn": 0.15,
+  "widths": [
+    1440,
+    390
+  ],
+  "acceptedPatterns": [],
+  "fixedAxes": [],
+  "primaryScreen": "NEWS"
+}

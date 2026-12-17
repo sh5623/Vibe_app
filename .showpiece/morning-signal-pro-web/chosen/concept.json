@@ -1,0 +1,38 @@
+{
+  "id": "a",
+  "name": "하늘 계기판 (GitHub 행 막대 없음)",
+  "oneLiner": "옅은 하늘색 한 겹 위에 흰 표를 얹은 계기판. 테마 탭이 곧 「AI 3 · World 5 · GitHub 15」 지표 칸이다. GitHub 행 뒤 색 막대는 뺐다.",
+  "axes": {
+    "layout": "위 요약 판(한 줄 + 지표 탭 4칸) + 아래 두 단(넓은 소식 표 · 좁은 곁단)",
+    "typeVoice": "조용한 그로테스크, 고정폭 숫자",
+    "colorAnchor": "옅은 하늘색 바탕 한 겹 + 흰 표",
+    "wowType": "product-demo",
+    "density": "dense",
+    "motionLevel": "M1"
+  },
+  "wow": "지표 탭 칸마다 그 테마 소식이 눈금 하나씩(높이 = FE 영향, 빨강 = FE 높음) 서 있다. 눈금에 마우스를 올리면 제목이 뜨고, 누르면 그 탭으로 바뀌며 그 소식이 표에서 열린다. GitHub 칸의 빨간 눈금 하나를 눌러 보면 된다.",
+  "references": [
+    "Plausible",
+    "Yr"
+  ],
+  "borrowed": "Plausible — 고르기 전에 양을 비교하도록 탭에 숫자를 붙인다(행 뒤 비례 막대는 사용자 결정으로 뺐다). Yr — 페이지는 옅은 하늘색 한 겹, 데이터는 흰 면, 색은 값의 뜻(빨강 = FE 높음·오늘)에만 쓴다.",
+  "invented": "탭 칸 안의 눈금 줄 — 소식 1건 = 눈금 1개, 높이 = FE 영향. 탭을 고르기 전에 테마별 양과 FE 높음 위치를 같이 보고, 눈금 하나로 바로 그 소식에 간다. 소식이 3건 미만인 탭에는 다른 테마의 첫 소식을 이어 붙인다.",
+  "tradeoff": {
+    "gain": "첫 화면에서 오늘 양 · 테마별 비중 · FE 높음 위치 · 챙길 것이 숫자와 눈금으로 한 번에 보이고, 소식 목록도 첫 화면에 들어온다.",
+    "cost": "흰 판 3개(요약 · 소식 · 곁단)가 「상자 모음」 대시보드로 보일 수 있다. GitHub 목록은 막대가 없어 ★ 증가 크기를 오른쪽 숫자로만 비교한다."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": []
+  },
+  "fonts": {
+    "display": "Manrope 600~700 (숫자·라틴·로고, 고정폭 숫자) — Google Fonts, OFL-1.1",
+    "body": "Pretendard Variable 400~700 (한글 제목·본문) — jsDelivr, OFL-1.1"
+  },
+  "colors": {
+    "base": "oklch(0.972 0.014 235)",
+    "support": "oklch(0.25 0.035 250)",
+    "accent": "oklch(0.47 0.12 242)"
+  },
+  "commonPatterns": []
+}

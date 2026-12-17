@@ -36,6 +36,7 @@
 
 | 날짜 | 무엇에 물렸나 (≤120자 한 줄) | 안착 |
 | --- | --- | --- |
+| 2026-12-17 | showpiece 리뷰 캡처를 e2e 목(`mockApi`)으로 찍자 목이 막은 글꼴 CDN 탓에 대체 글꼴로 찍혀 리뷰어가 「글꼴이 다르다」 No 를 냄 | `e2e/fixtures/mock-api.ts` 머리 주석 |
 | 2026-12-15 | 라우트 CSS 초기화 `.fr p {margin:0}`·`.fr a {color:inherit}`(0,1,1)가 `.fr-lead`·`.fr-btn--primary`(0,1,0)를 덮어 버튼 글자가 사라지고 여백이 없어짐 | `package.json` `check:css-scope`(도구) |
 | 2026-12-15 | `pnpm typecheck` 와 `pnpm test` 를 동시에 돌리자 typegen 이 지운 `.react-router/types` 에 vitest 가 mkdir 하다 ENOENT 로 실패 | `CLAUDE.md` §Commands |
 | 2026-12-14 | SPA 라 라우트 `meta` 가 SNS 크롤러에 안 보임 — `/showpiece` 링크를 공유해도 미리보기 이미지·제목이 뜨지 않음 | `scripts/social-shells.mjs` + `package.json` `build`(도구) · `CLAUDE.md` §React Router 7 |
@@ -51,6 +52,13 @@
 | 2026-08-11 | self-improvement 시스템 부트스트랩 — 문서 지형 탐지·라우팅 표 작성 | 이 파일 |
 
 ## §로그 (최신이 위 · 블록 1개 = 작업 단위 1개 · 본문 최대 15블록)
+
+### 2026-12-17 — Morning Signal 「하늘 계기판」 재개편(showpiece) 리뷰 중 캡처 글꼴
+
+- **계기**: 리뷰 2회차 상태 화면(시트 · 달력 · 로딩 · 많은 눈금 등)을 `e2e/` 임시 캡처 스펙 + `mockApi` 로 찍었는데, 독립 리뷰어가 states Q4 를 No(「숫자가 Manrope 가 아니다」)로 답했다. 같은 화면을 리뷰 서버(`build/client`)로 찍은 news · todo 캡처는 Manrope 였다.
+- **증거**: `mockApi` 가 `fonts.googleapis.com` · `fonts.gstatic.com` · `cdn.jsdelivr.net` 을 빈 응답으로 막는다(테스트 속도 · 콘솔 오류 때문). 3회차 캡처에서 세 경로를 `page.unroute` 하고 `document.fonts.ready` 뒤에 찍자 같은 화면이 Manrope 로 찍혔고 리뷰어 Q4 가 Yes. 재발 지점: `mockApi` 를 쓰는 화면 캡처 전부 — 다음 showpiece 리뷰, 스크린샷 비교, 글꼴 크기 · 폭을 재는 캡처.
+- **변경(문서)**: `e2e/fixtures/mock-api.ts` 머리 주석에 「캡처할 때는 글꼴 세 경로를 unroute + fonts.ready」 두 줄. 테스트 동작은 그대로(막아 둔 채).
+- **검증**: 바꾼 것은 주석뿐(동작 변경 없음) — `pnpm check` · `pnpm typecheck` 통과. 같은 방법을 넣은 캡처 스펙(커밋 안 함)으로 상태 33장을 다시 찍어 Manrope 확인.
 
 ### 2026-12-15 — /fe-rail 소개 페이지 개편(showpiece) 중 범위 CSS 우선순위 · 게이트 동시 실행
 

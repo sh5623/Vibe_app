@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Morning Signal — NEWS (하늘 계기판, 확정 시안)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:oklch(0.972 0.014 235);--surface:oklch(1 0 0);--line:oklch(0.905 0.02 235);--ink:oklch(0.25 0.035 250);--sub:oklch(0.5 0.03 245);--sky:oklch(0.74 0.09 232);--sky-deep:oklch(0.47 0.12 242);--sky-soft:oklch(0.935 0.03 232);--alert:oklch(0.55 0.2 27);--kr:"Pretendard Variable",Pretendard,system-ui,sans-serif;--num:"Manrope","Pretendard Variable",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{color:var(--ink);font:400 15px/1.55 var(--kr);word-break:keep-all;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:2px solid var(--sky-deep);outline-offset:2px;border-radius:6px}
+a{color:inherit}
+ul,ol{list-style:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+.top{display:flex;align-items:center;gap:28px;height:72px}
+.brand{font:700 18px/1 var(--num);letter-spacing:-.015em}
+.brand span{color:var(--sky-deep)}
+.seg{display:flex;gap:2px;background:oklch(0.93 0.022 235);border-radius:10px;padding:3px}
+.seg button{padding:8px 14px;border-radius:7px;font:700 12.5px/1 var(--num);letter-spacing:.04em;color:var(--sub);display:flex;gap:6px;align-items:center}
+.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px oklch(0.25 0.035 250 / .1)}
+.badge{min-width:18px;height:18px;border-radius:9px;background:var(--alert);color:#fff;font:700 11px/18px var(--num);text-align:center;padding:0 5px}
+.datenav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.datenav .ar{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--ink)}
+.datenav .ar:hover{background:var(--surface)}
+.datenav .ar[disabled]{opacity:.3;cursor:default}
+.datenav .d{font:600 15px/1 var(--kr);padding:10px 8px;border-radius:8px}
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 32px 0;margin-top:4px}
+.sum-h{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;padding-bottom:26px}
+.meta{font:500 13.5px/1 var(--kr);color:var(--sub);margin-bottom:14px;display:flex;gap:8px}
+h1{font:700 34px/1.3 var(--kr);letter-spacing:-.025em;max-width:22em}
+h1 em{font-style:normal;color:var(--sky-deep);box-shadow:inset 0 -3px 0 var(--sky)}
+.total{text-align:right}
+.total b{display:block;font:600 76px/.9 var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.total span{font:600 13px/1 var(--kr);color:var(--sub)}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1.5fr 2.1fr;border-top:1px solid var(--line);margin:0 -32px}
+.kpi{position:relative;padding:18px 24px 18px;border-right:1px solid var(--line);min-height:132px;display:flex;flex-direction:column;gap:10px}
+.kpi:last-child{border-right:0}
+.kpi.on{background:var(--sky-soft)}
+.kpi.on::before{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--sky-deep)}
+.k-btn{display:flex;flex-direction:column;gap:6px;width:100%}
+.k-l{font:700 13px/1 var(--num);letter-spacing:.02em;color:var(--sub);display:flex;gap:8px;align-items:center}
+.kpi.on .k-l{color:var(--ink)}
+.k-hi{font:600 11.5px/1 var(--kr);font-style:normal;color:var(--alert)}
+.k-n{font:600 34px/1 var(--num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ticks{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:auto}
+.tk{width:8px;border-radius:2px 2px 0 0;background:oklch(0.25 0.035 250 / .22)}
+.kpi.on .tk{background:var(--sky-deep)}
+.tk.high{height:26px}.tk.mid{height:17px}.tk.low{height:10px}.tk.none{height:14px}
+.tk.high,.kpi.on .tk.high{background:var(--alert)}
+.tk.cur{outline:2px solid var(--ink);outline-offset:1px}
+.tk:hover{opacity:.7}
+.k-zero,.k-fail{font:500 13px/1.3 var(--kr);color:var(--sub)}
+.k-fail{color:var(--alert)}
+.picks ul{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.picks li button{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:baseline;width:100%;padding:5px 0;font:500 14px/1.45 var(--kr)}
+.picks li button:hover .pk-t{text-decoration:underline;text-underline-offset:3px}
+.pk-k{font:700 12px/1 var(--kr);color:var(--sub)}
+.pk-k.now{color:var(--alert)}
+.pk-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tip{position:absolute;z-index:20;max-width:320px;background:var(--ink);color:#fff;font:500 13px/1.45 var(--kr);padding:8px 10px;border-radius:8px;pointer-events:none;transform:translate(-50%,-100%);margin-top:-8px}
+.tip[hidden]{display:none}
+.main{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:20px;margin-top:20px;align-items:start}
+.list,.card{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.list-h{display:flex;align-items:baseline;gap:10px;padding:20px 24px 12px}
+.list-h h2{font:700 18px/1 var(--kr)}
+.cnt{font:600 14px/1 var(--num);color:var(--sub)}
+.rows{border-top:1px solid var(--line)}
+.row{position:relative;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row-h{position:relative;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;width:100%;padding:15px 24px}
+.row-h:hover{background:oklch(0.25 0.035 250 / .025)}
+.no{font:600 13px/1 var(--num);color:var(--sub);font-variant-numeric:tabular-nums}
+.ttl b{display:block;font:600 16px/1.45 var(--kr)}
+.ttl b.repo{font:700 15.5px/1.4 var(--num);letter-spacing:-.005em}
+.ttl small{display:flex;flex-wrap:wrap;gap:6px;font:500 13px/1.4 var(--kr);color:var(--sub);margin-top:3px}
+.ttl small i{font-style:normal;opacity:.5}
+.imp.high{color:var(--alert);font-weight:700}
+.tag{color:var(--ink);font-weight:700}
+.star{font:700 14px/1 var(--num);font-variant-numeric:tabular-nums}
+.date{font:600 13px/1 var(--num);color:var(--sub)}
+.row.open{background:oklch(0.985 0.008 235)}
+.row.open .row-h{padding-bottom:6px}
+.row-b{position:relative;padding:4px 24px 20px 70px;display:grid;gap:12px}
+.row-b p{font:400 14.5px/1.7 var(--kr);max-width:44em}
+.note{border-left:3px solid var(--sky);padding:2px 0 2px 12px}
+.note b{display:block;font:700 12.5px/1.2 var(--kr);color:var(--sky-deep);margin-bottom:4px}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;font:600 13.5px/1 var(--kr);text-decoration:none}
+.btn.line{border:1px solid var(--line);background:var(--surface)}
+.btn.fill{background:var(--ink);color:#fff}
+.btn.done{background:var(--sky-soft);color:var(--sky-deep)}
+.empty-line{padding:22px 24px;color:var(--sub);font:500 15px/1.5 var(--kr);border-top:1px solid var(--line)}
+.more{border-top:1px solid var(--line);padding:16px 24px 18px}
+.more h3{font:700 13px/1 var(--kr);color:var(--sub);margin-bottom:8px}
+.more li button{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:7px 0;font:500 14.5px/1.45 var(--kr);width:100%}
+.more li button span{font:700 12.5px/1.6 var(--num);color:var(--sub)}
+.rail{display:grid;gap:20px}
+.card{padding:20px 22px}
+.card h3{font:700 15px/1 var(--kr);display:flex;gap:8px;align-items:baseline;margin-bottom:14px}
+.card h3 span{font:600 13px/1 var(--num);color:var(--sub)}
+.fe li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.fe li b{display:block;font:700 14.5px/1.35 var(--num);word-break:break-all}
+.fe li small{font:500 12.5px/1.4 var(--kr);color:var(--sub)}
+.fe .btn{height:32px;flex:none}
+.mixbar{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px;margin-bottom:12px}
+.mixbar i{display:block}
+.mix dl{display:grid;grid-template-columns:1fr auto;row-gap:6px;font:500 13.5px/1.3 var(--kr)}
+.mix dd{font:700 13.5px/1.3 var(--num);text-align:right}
+.mix dt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px;background:currentColor;vertical-align:1px}
+.flash{box-shadow:inset 0 0 0 2px var(--sky-deep)}
+.sk{height:14px;border-radius:4px;background:oklch(0.25 0.035 250 / .07);margin:10px 0}
+.sk.h{height:34px}.w30{width:30%}.w60{width:60%}.w80{width:80%}
+.sum.empty{padding:40px 32px}
+.sum.empty h1{margin:8px 0 8px}
+.sum.empty p.s{color:var(--sub)}
+.tabbar{display:none}
+@media (prefers-reduced-motion:no-preference){.tk,.row-h{transition:opacity .16s,background-color .16s}}
+@media (max-width:900px){.main{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr 1fr}.kpi.picks{grid-column:1/-1;border-top:1px solid var(--line)}}
+@media (max-width:600px){
+.wrap{padding:0 14px}.top{height:56px;gap:10px}.seg{display:none}.brand{font-size:16px}.datenav .d{font-size:14px;padding:8px 2px}.datenav .ar{width:32px;height:32px}
+.sum{padding:18px 16px 0;border-radius:14px}.sum-h{grid-template-columns:1fr;gap:10px;padding-bottom:16px}.meta{font-size:12.5px;margin-bottom:10px}
+h1{font-size:23px;line-height:1.36}.total{text-align:left;display:flex;align-items:baseline;gap:8px}.total b{font-size:40px;display:inline}
+.kpis{margin:0 -16px}.kpi{padding:12px 12px;min-height:0;gap:8px}.k-n{font-size:24px}.k-l{font-size:12px}.k-hi{display:none}
+.ticks{gap:2px;height:20px}.tk{width:5px}.tk.high{height:20px}.tk.mid{height:13px}.tk.low{height:8px}.tk.none{height:11px}
+.kpi.picks{padding:12px 16px}
+.main{gap:14px;margin-top:14px}.list-h{padding:16px 16px 10px}.row-h{padding:13px 16px;grid-template-columns:24px 1fr auto;gap:10px}.row-b{padding:2px 16px 16px 50px}
+.ttl b{font-size:15.5px}.ttl b.repo{font-size:14.5px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;height:48px;border-radius:10px;font:700 13px/1 var(--num);letter-spacing:.04em;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px}
+.tabbar button[aria-selected=true]{color:var(--ink);background:var(--sky-soft)}
+body{padding-bottom:84px}
+}
+.cx-state{position:fixed;right:12px;bottom:12px;z-index:60;display:flex;gap:6px;align-items:center;font:500 12px/1 system-ui,sans-serif;color:#3a3f4a;background:#fff;border:1px solid #c9ced8;border-radius:8px;padding:6px 8px}.cx-state select{font:inherit}@media (max-width:600px){.cx-state{bottom:auto;top:8px;right:8px;opacity:.9}}
+</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">Morning <span>Signal</span></div>
+  <nav class="seg" role="tablist" aria-label="화면"><button role="tab" aria-selected="true">NEWS</button><button role="tab" aria-selected="false">DEV</button><button role="tab" aria-selected="false">TO-DO <span class="badge">5</span></button></nav>
+  <div class="datenav"><button class="ar" aria-label="이전 날짜"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="d">11월 19일 목요일</button><button class="ar" aria-label="다음 날짜" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+</header>
+<div id="app"></div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<nav class="tabbar" aria-label="화면"><button aria-selected="true">NEWS</button><button aria-selected="false">TO-DO <span class="badge">5</span></button></nav>
+<script>
+
+var DAY={"date":"2026-11-19","wd":"목","headline":"APEC 정상들은 선전에, 코스피는 다시 5,000선 위로","highlight":"5,000선 위로"};
+var BASE={"ai":[{"t":"Google, Gemini 4 Neon 출시 · 한 달 새 네 번째 Gemini 모델","s":"Google이 11월 18일 Gemini 4 Neon을 공개했습니다. Gemini 앱(AI Pro·Ultra), Antigravity, Gemini API 유료 티어로 제공되며, 보도된 가격은 입력 100만 토큰당 $3, 출력 $15입니다. 벤치마크 수치는 Google 자체 주장입니다.","imp":"mid","note":"Antigravity·Gemini API로 바로 쓸 수 있어 UI 구현·리팩터링 같은 프론트엔드 에이전트 코딩의 모델 선택지가 하나 늘었습니다. 실제 품질은 직접 비교가 필요합니다.","url":"https://the-decoder.com/google-ships-gemini-4-neon-its-fourth-new-gemini-model-in-a-month/","date":"2026-11-18","tag":null},{"t":"Microsoft, Ignite에서 코딩·사이버보안 AI 모델 공개","s":"Reuters 보도에 따르면 Microsoft가 11월 17일 Ignite에서 MAI Code 2를 공개했으며, 경쟁 모델에 근접한 성능을 훨씬 낮은 비용으로 제공한다고 밝혔습니다. 성능 수치는 Microsoft 자체 주장입니다.","imp":"mid","note":"저비용 코딩 모델이 늘면 팀의 AI 코딩 도구 비용 구조와 모델 선택이 달라질 수 있습니다.","url":"https://www.investing.com/news/stock-market-news/microsoft-unveils-ai-models-for-coding-cybersecurity-as-it-takes-on-anthropic-openai-5033766","date":"2026-11-17","tag":null},{"t":"Anthropic, IPO 공모가 $83로 책정(보도) · Nasdaq 'ANT' 거래 개시 예정","s":"CNBC 등은 Anthropic이 11월 18일 공모가를 $83로 책정했다고 제보자를 인용해 보도했습니다(제시 범위 $70~78 상회). 거래는 다음 날 Nasdaq 'ANT'로 시작될 예정입니다.","imp":"low","note":"프론트엔드 업무에 직접 영향은 작습니다. Claude 계열 도구에 의존하는 팀은 중장기 가격·제품 전략 변화를 지켜볼 만합니다.","url":"https://www.cnbc.com/2026/11/18/anthropic-ipo-ai-offering-price.html","date":"2026-11-18","tag":"예정"}],"world":[{"t":"트럼프, 선전 APEC 참석차 중국 도착 · 시진핑·푸틴과 3자 회동 예정","s":"트럼프 대통령이 APEC 정상회의 참석차 중국 선전에 도착했습니다. 백악관은 시진핑·푸틴과의 첫 3자 회동 계획을 확인했으며, 이란 전쟁이 주요 의제로 거론됩니다. 회담 결과는 확인되지 않았습니다.","cat":"시사·국제","url":"https://www.cnbc.com/2026/11/18/trump-xi-putin-china-apec.html","date":"2026-11-18","tag":null},{"t":"이재명 대통령, APEC 참석차 선전 도착 · 한·중 정상회담 보도","s":"이 대통령이 시진핑 주석과 한·중 정상회담을 갖는다고 보도됐습니다. 18일 선전 도착 후 CEO 서밋·환영만찬, 19일 정상회의 본회의 일정입니다. 회담 결과는 확인되지 않았습니다.","cat":"시사·국제","url":"https://www.newspim.com/news/view/20261118000270","date":"2026-11-18","tag":null},{"t":"코스피 5,000선 회복 · 1.99% 오른 5,067.44 마감","s":"코스피는 18일 5,067.44로 마감해 5,000선을 되찾았고, 원·달러 환율은 5.2원 하락 마감했습니다. 외국인은 순매도세가 이어졌다고 보도됐습니다.","cat":"경제","url":"https://www.namdonews.com/news/articleView.html?idxno=929699","date":"2026-11-18","tag":null},{"t":"2027학년도 수능 오늘 시행 · AI 기기 부정행위 응시제한 강화 논의","s":"수능은 11월 19일(목) 치러집니다. AI 안경 등 부정행위에 대한 응시 제한을 최대 10년으로 늘리는 방안이 검토 중이며, 아직 확정된 제도는 아니라고 보도됐습니다.","cat":"상식·교양","url":"https://www.wikitree.co.kr/articles/1175078","date":"2026-11-16","tag":"오늘"},{"t":"튀르키예 안탈리아 COP31 진행 중 · 기후재원 의제 쟁점","s":"COP31은 11월 9일 안탈리아에서 개막해 20일까지 열립니다. 개도국은 기후재원 의제를 요구하고 있고, 구테흐스 유엔 사무총장은 기후위기에 더 진지하게 임하라고 촉구했습니다.","cat":"상식·교양","url":"https://www.khaleejtimes.com/world/cop31-opens-leaders-pressure-tackle-climate-crisis","date":"2026-11-09","tag":null}],"gh":[{"t":"elementalsouls/Claude-BugHunter","d":"버그 헌팅·레드팀용 Claude Code 스킬 번들","lang":"Python","star":"+1,007","starN":1007,"total":"9,163","imp":"low","note":"","pick":false,"url":"https://github.com/elementalsouls/Claude-BugHunter"},{"t":"mvanhorn/last30days-skill","d":"여러 플랫폼에서 주제를 조사해 요약하는 에이전트 스킬","lang":"Python","star":"+772","starN":772,"total":"68,997","imp":"low","note":"","pick":false,"url":"https://github.com/mvanhorn/last30days-skill"},{"t":"alibaba/open-code-review","d":"결정론적 파이프라인과 LLM 에이전트를 결합한 코드 리뷰 도구","lang":"Go","star":"+764","starN":764,"total":"53,694","imp":"mid","note":"","pick":false,"url":"https://github.com/alibaba/open-code-review"},{"t":"Tencent/LoopForge","d":"사람 승인 단계를 둔 코딩 에이전트 워크플로 셀프호스팅","lang":"Go","star":"+590","starN":590,"total":"3,087","imp":"low","note":"","pick":false,"url":"https://github.com/Tencent/LoopForge"},{"t":"dream-num/univer","d":"AI 기능을 갖춘 오피스 스위트를 만드는 오픈소스 SDK","lang":"TypeScript","star":"+1,776","starN":1776,"total":"28,878","imp":"high","note":"TypeScript SDK로 웹에서 스프레드시트·문서 UI를 만드는 프론트엔드 작업에 바로 쓸 수 있습니다.","pick":true,"url":"https://github.com/dream-num/univer"},{"t":"getarcaneapp/arcane","d":"Docker 관리 애플리케이션","lang":"Go","star":"+654","starN":654,"total":"9,295","imp":"low","note":"","pick":false,"url":"https://github.com/getarcaneapp/arcane"},{"t":"google-labs-code/stitch-skills","d":"Stitch MCP 서버용 에이전트 스킬 라이브러리","lang":"TypeScript","star":"+350","starN":350,"total":"10,077","imp":"mid","note":"","pick":false,"url":"https://github.com/google-labs-code/stitch-skills"},{"t":"cursor/plugins","d":"Cursor 플러그인 스펙과 공식 플러그인 모음","lang":"TypeScript","star":"+196","starN":196,"total":"16,879","imp":"mid","note":"","pick":false,"url":"https://github.com/cursor/plugins"},{"t":"obra/superpowers","d":"에이전트 스킬 프레임워크이자 개발 방법론","lang":"Shell","star":"+598","starN":598,"total":"319,292","imp":"mid","note":"","pick":false,"url":"https://github.com/obra/superpowers"},{"t":"ag-ui-protocol/ag-ui","d":"에이전트를 프론트엔드 앱에 연결하는 프로토콜","lang":"TypeScript","star":"+1,444","starN":1444,"total":"19,971","imp":"high","note":"에이전트와 프론트 앱을 잇는 프로토콜이라 AI 기능 UI를 만들 때 직접 쓰입니다.","pick":true,"url":"https://github.com/ag-ui-protocol/ag-ui"},{"t":"backnotprop/plannotator","d":"계획·주석·코드 리뷰 뒤 에이전트에 피드백을 보내는 워크스페이스","lang":"TypeScript","star":"+691","starN":691,"total":"13,049","imp":"mid","note":"","pick":false,"url":"https://github.com/backnotprop/plannotator"},{"t":"sveltejs/svelte","d":"웹 개발 프레임워크","lang":"JavaScript","star":"+533","starN":533,"total":"89,572","imp":"high","note":"프론트엔드 프레임워크 자체라 UI 개발 방식과 생태계에 직접 영향을 줍니다.","pick":true,"url":"https://github.com/sveltejs/svelte"},{"t":"affaan-m/ECC","d":"여러 코딩 에이전트용 스킬·메모리·보안 하네스","lang":"JavaScript","star":"+902","starN":902,"total":"305,455","imp":"mid","note":"","pick":false,"url":"https://github.com/affaan-m/ECC"},{"t":"jingyaogong/minimind","d":"작은 LLM을 처음부터 학습시키는 프로젝트","lang":"Python","star":"+188","starN":188,"total":"65,918","imp":"low","note":"","pick":false,"url":"https://github.com/jingyaogong/minimind"},{"t":"google-research/paper-orchestra","d":"AI 연구 논문 작성을 자동화하는 멀티 에이전트 프레임워크","lang":"Python","star":"+1,175","starN":1175,"total":"2,919","imp":"low","note":"","pick":false,"url":"https://github.com/google-research/paper-orchestra"}]};
+var PICKS=[{"kind":"오늘","theme":"world","text":"2027학년도 수능 오늘 시행 · AI 기기 부정행위 응시제한 강화 논의"},{"kind":"예정","theme":"ai","text":"Anthropic, IPO 공모가 $83로 책정(보도) · Nasdaq 'ANT' 거래 개시 예정"}];
+var THEMES=[{id:'ai',name:'AI'},{id:'world',name:'World'},{id:'gh',name:'GitHub'}];
+var IMP={high:'FE 높음',mid:'FE 중간',low:'FE 낮음'};
+var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function pad(n){return (n<10?'0':'')+n;}
+function md(d){return d?d.slice(5).replace('-','.'):'';}
+function host(u){return String(u||'').replace(/^https?:\/\/(www\.)?/,'').split('/')[0];}
+function getState(){var m=location.hash.match(/state=(\w+)/);return m?m[1]:'normal';}
+function clone(a){return a.map(function(x){var o={};for(var k in x)o[k]=x[k];return o;});}
+function build(s){
+  var f={ai:clone(BASE.ai),world:clone(BASE.world),gh:clone(BASE.gh)},st={ai:'ok',world:'ok',gh:'ok'};
+  if(s==='single')f.ai=f.ai.slice(0,1);
+  if(s==='noai')f.ai=[];
+  if(s==='missing'){f.gh=[];st.gh='fail';}
+  var n=0;THEMES.forEach(function(t){f[t.id].forEach(function(it){it.n=++n;it.theme=t.id;});});
+  var picks=PICKS.map(function(p){var it=f[p.theme].filter(function(x){return x.t===p.text;})[0];return it?{kind:p.kind,theme:p.theme,item:it}:null;}).filter(Boolean);
+  return {s:s,day:(s==='empty'||s==='loading')?null:DAY,f:f,st:st,total:n,picks:picks,loading:s==='loading',empty:s==='empty'};
+}
+function byN(d,n){var r=null;THEMES.forEach(function(t){d.f[t.id].forEach(function(it){if(it.n===n)r=it;});});return r;}
+function firstTheme(d){for(var i=0;i<THEMES.length;i++){if(d.f[THEMES[i].id].length)return THEMES[i].id;}return 'ai';}
+function tname(id){return id==='ai'?'AI':id==='world'?'World':'GitHub';}
+function hl(text,phrase,tag){var i=text.indexOf(phrase);if(i<0)return esc(text);return esc(text.slice(0,i))+'<'+tag+'>'+esc(phrase)+'</'+tag+'>'+esc(text.slice(i+phrase.length));}
+var STATES=[['normal','보통 날 · 23건'],['single','AI 1건'],['noai','AI 0건'],['missing','GitHub 수집 실패'],['empty','뉴스 없음'],['loading','불러오는 중']];
+function switcher(){var w=document.createElement('label');w.className='cx-state';var h='<span>시안 상태</span><select>';STATES.forEach(function(x){h+='<option value="'+x[0]+'"'+(x[0]===getState()?' selected':'')+'>'+x[1]+'</option>';});w.innerHTML=h+'</select>';w.querySelector('select').onchange=function(e){location.hash='state='+e.target.value;};document.body.appendChild(w);}
+function goTo(n){var el=document.getElementById('n'+n);if(!el)return;el.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'center'});el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1200);}
+
+var cur={tab:null,open:null},D=null;
+function row(it){
+  var open=cur.open===it.n,gh=it.theme==='gh';
+  var max=Math.max.apply(null,D.f.gh.map(function(x){return x.starN;}).concat([1]));
+  var meta=[];
+  if(it.imp)meta.push('<span class="imp '+it.imp+'">'+IMP[it.imp]+'</span>');
+  if(it.tag)meta.push('<span class="tag">'+it.tag+'</span>');
+  if(gh)meta.push(esc(it.lang)+' · 전체 ★ '+esc(it.total));else if(it.cat)meta.push(esc(it.cat));
+  var right=gh?'<span class="star">'+esc(it.star)+'</span>':'<span class="date">'+md(it.date)+'</span>';
+  var bar='';
+  var h='<li class="row'+(open?' open':'')+'" id="n'+it.n+'">'+bar+'<button class="row-h" aria-expanded="'+open+'" data-open="'+it.n+'"><span class="no">'+pad(it.n)+'</span><span class="ttl"><b'+(gh?' class="repo"':'')+'>'+esc(it.t)+'</b><small>'+meta.join('<i>·</i>')+'</small></span>'+right+'</button>';
+  if(open){
+    h+='<div class="row-b"><p>'+esc(gh?it.d:it.s)+'</p>';
+    if(it.note)h+='<div class="note"><b>FE 메모</b><p>'+esc(it.note)+'</p></div>';
+    h+='<div class="acts"><a class="btn line" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+(gh?'GitHub에서 보기':'원문 열기')+' ↗</a>';
+    if(gh&&it.pick)h+='<button class="btn fill" data-add>TO-DO 담기</button>';
+    h+='</div></div>';
+  }
+  return h+'</li>';
+}
+function render(){
+  D=build(getState());
+  if(!cur.tab||!D.f[cur.tab].length&&D.st[cur.tab]!=='fail'&&D.total)cur.tab=cur.tab&&D.f[cur.tab].length?cur.tab:firstTheme(D);
+  var app=document.getElementById('app'),h='';
+  if(D.loading){h='<section class="sum"><div class="sk w30"></div><div class="sk h w80"></div><div class="sk h w60"></div><div style="height:150px"></div></section><div class="main"><div class="list" style="padding:24px"><div class="sk w60"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div></div><div class="card"><div class="sk w60"></div><div class="sk w80"></div></div></div>';app.innerHTML=h;return;}
+  if(D.empty){app.innerHTML='<section class="sum empty"><p class="meta">11월 19일 목요일</p><h1>아직 저장된 뉴스가 없어요</h1><p class="s">아침 수집 루틴이 끝나면 오늘 소식이 이 자리에 채워져요. ‹ 로 지난 날짜를 볼 수 있어요.</p></section>';return;}
+  h+='<section class="sum"><div class="sum-h"><div><p class="meta"><span>2026년 11월 19일 목요일</span><span>·</span><span>오전 8:03 업데이트</span></p><h1>'+hl(D.day.headline,D.day.highlight,'em')+'</h1></div><div class="total"><b>'+D.total+'</b><span>오늘 소식</span></div></div><div class="kpis">';
+  THEMES.forEach(function(t){
+    var its=D.f[t.id],fail=D.st[t.id]==='fail',on=cur.tab===t.id,hi=its.filter(function(x){return x.imp==='high';}).length;
+    h+='<div class="kpi'+(on?' on':'')+'"><button class="k-btn" role="tab" aria-selected="'+on+'" data-tab="'+t.id+'"><span class="k-l">'+t.name+(hi?'<i class="k-hi">FE 높음 '+hi+'</i>':'')+'</span><span class="k-n">'+(fail?'—':its.length)+'</span></button><div class="ticks">';
+    if(fail)h+='<span class="k-fail">수집 실패</span>';else if(!its.length)h+='<span class="k-zero">새 소식 없음</span>';
+    its.forEach(function(it){h+='<button class="tk '+(it.imp||'none')+(cur.open===it.n?' cur':'')+'" data-n="'+it.n+'" data-tip="'+esc(it.t)+'" aria-label="'+pad(it.n)+' '+esc(it.t)+'"></button>';});
+    h+='</div></div>';
+  });
+  h+='<div class="kpi picks"><span class="k-l">챙길 것 <b style="color:var(--ink)">'+D.picks.length+'</b></span>';
+  if(!D.picks.length)h+='<p class="k-zero">오늘은 챙길 것 없음</p>';else{h+='<ul>';D.picks.forEach(function(p){h+='<li><button data-n="'+p.item.n+'"><span class="pk-k'+(p.kind==='오늘'?' now':'')+'">'+p.kind+'</span><span class="pk-t">'+esc(p.item.t)+'</span></button></li>';});h+='</ul>';}
+  h+='</div></div></section>';
+  var its=D.f[cur.tab];
+  h+='<div class="main"><section class="list" role="tabpanel" aria-label="'+tname(cur.tab)+' 소식"><header class="list-h"><h2>'+tname(cur.tab)+' 소식</h2><span class="cnt">'+(D.st[cur.tab]==='fail'?'수집 실패':its.length+'건')+'</span></header>';
+  if(D.st[cur.tab]==='fail')h+='<p class="empty-line">오늘은 받지 못했어요. 그날 수집 루틴을 다시 돌리면 채워져요.</p>';
+  else if(!its.length)h+='<p class="empty-line">오늘은 새 소식이 없어요.</p>';
+  else{h+='<ol class="rows">';its.forEach(function(it){h+=row(it);});h+='</ol>';}
+  if(its.length<4){var oth=THEMES.filter(function(t){return t.id!==cur.tab&&D.f[t.id].length;});if(oth.length){h+='<div class="more"><h3>다른 테마 첫 소식</h3><ul>';oth.forEach(function(t){D.f[t.id].slice(0,2).forEach(function(it){h+='<li><button data-n="'+it.n+'"><span>'+t.name+' '+pad(it.n)+'</span>'+esc(it.t)+'</button></li>';});});h+='</ul></div>';}}
+  h+='</section><aside class="rail">';
+  var fe=D.f.gh.filter(function(x){return x.pick;}).sort(function(a,b){return b.starN-a.starN;});
+  h+='<section class="card"><h3>FE에 쓸 레포 <span>'+fe.length+'</span></h3>';
+  if(D.st.gh==='fail')h+='<p style="color:var(--sub)">GitHub 소식을 받지 못해 오늘은 비어 있어요.</p>';else if(!fe.length)h+='<p style="color:var(--sub)">오늘은 FE 높음 레포가 없어요.</p>';
+  else{h+='<ul class="fe">';fe.forEach(function(x){h+='<li><div><b>'+esc(x.t)+'</b><small>'+esc(x.lang)+' · 오늘 '+esc(x.star)+'</small></div><button class="btn line" data-add>TO-DO 담기</button></li>';});h+='</ul>';}
+  h+='</section>';
+  var c={high:0,mid:0,low:0};D.f.ai.concat(D.f.gh).forEach(function(x){if(c[x.imp]!=null)c[x.imp]++;});var tot=c.high+c.mid+c.low||1;
+  h+='<section class="card mix"><h3>FE 영향 <span>AI·GitHub '+(c.high+c.mid+c.low)+'건</span></h3><div class="mixbar"><i style="flex:'+c.high+';background:var(--alert)"></i><i style="flex:'+c.mid+';background:var(--sky-deep)"></i><i style="flex:'+c.low+';background:var(--sky)"></i></div><dl><dt style="color:var(--alert)"><span style="color:var(--ink)">높음</span></dt><dd>'+c.high+'</dd><dt style="color:var(--sky-deep)"><span style="color:var(--ink)">중간</span></dt><dd>'+c.mid+'</dd><dt style="color:var(--sky)"><span style="color:var(--ink)">낮음</span></dt><dd>'+c.low+'</dd></dl></section>';
+  h+='</aside></div>';
+  app.innerHTML=h;
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab],[data-n],[data-open],[data-add]');if(!b)return;
+  if(b.hasAttribute('data-add')){b.textContent=b.textContent.indexOf('✓')<0?'✓ 담음':'TO-DO 담기';b.classList.toggle('done');return;}
+  if(b.dataset.tab){cur.tab=b.dataset.tab;cur.open=null;render();return;}
+  if(b.dataset.n){var it=byN(D,+b.dataset.n);if(!it)return;cur.tab=it.theme;cur.open=it.n;render();hideTip();goTo(it.n);return;}
+  if(b.dataset.open){var n=+b.dataset.open;cur.open=cur.open===n?null:n;render();}
+});
+var tip=document.getElementById('tip');
+function showTip(el){var r=el.getBoundingClientRect();tip.textContent=el.dataset.tip;tip.hidden=false;tip.style.left=Math.min(Math.max(r.left+r.width/2+scrollX,170),document.documentElement.clientWidth-170)+'px';tip.style.top=(r.top+scrollY)+'px';}
+function hideTip(){tip.hidden=true;}
+document.addEventListener('mouseover',function(e){var t=e.target.closest('.tk');if(t)showTip(t);else hideTip();});
+document.addEventListener('focusin',function(e){var t=e.target.closest('.tk');if(t)showTip(t);else hideTip();});
+window.addEventListener('hashchange',function(){cur={tab:null,open:null};render();});
+render();switcher();
+</script>
+</body></html>

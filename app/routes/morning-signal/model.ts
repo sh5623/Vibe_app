@@ -20,7 +20,7 @@ export function dateParts(date: string): { y: number; m: number; d: number; wd: 
   return { y, m, d, wd: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }
 }
 
-const pad2 = (n: number) => String(n).padStart(2, '0')
+export const pad2 = (n: number) => String(n).padStart(2, '0')
 
 /** `10월 19일 월요일` — 하늘 띠의 날짜(2026-12-15 개편) */
 export function labelKo(date: string): string {
@@ -119,34 +119,32 @@ export function safeUrl(u: unknown): string | null {
 /** 제목 아래 작은 정보 — hot 은 붉은 글자, lang·stars 는 휴대폰 GitHub 줄에서 따로 다룬다 */
 export interface StoryFact {
   text: string
-  kind?: 'hot' | 'lang' | 'stars'
+  /** hot = FE 높음(빨강) · tag = 예정(진한 글자) */
+  kind?: 'hot' | 'tag'
 }
 
 export interface Story {
-  /** 블록과 줄을 잇는 순번 — 그날 전체(AI → World → GitHub)에서 하나뿐이다 */
+  /** 눈금과 줄을 잇는 순번 — 그날 전체(AI → World → GitHub)에서 하나뿐이다. 화면 번호는 k + 1 */
   k: number
   theme: Theme
   title: string
-  /** 블록 높이(px) */
-  height: number
+  /** 눈금 높이 · 색(빨강 = 높음). World 는 FE 영향이 없다 */
+  impact: Impact | null
+  /** 제목 아래 작은 정보 — 가운뎃점으로 잇는다 */
   facts: StoryFact[]
+  /** 줄 오른쪽 — 게재일(M.DD) 또는 GitHub 오늘 늘어난 별 */
+  side: { text: string; star: boolean } | null
   summary: string
   note: { label: string; text: string } | null
-  /** 펼친 자리 마지막 줄 — 게재일·검증 등급 / 언어·별 */
+  /** 펼친 자리 마지막 줄 — 게재일 · 검증 등급(GitHub 는 없음) */
   detail: string
   link: { href: string; label: string } | null
 }
 
-const IMPACT_LABEL: Record<Impact, string> = {
+export const IMPACT_LABEL: Record<Impact, string> = {
   high: 'FE 높음',
   mid: 'FE 중간',
   low: 'FE 낮음',
-}
-const IMPACT_WEIGHT: Record<Impact, number> = { high: 2.2, mid: 1.1, low: 0 }
-
-/** 블록 높이 — 무거운 소식일수록 높다. FE 영향 · 검증 등급 A · 오늘 늘어난 별 · 테마의 첫 소식이 무게를 더한다. */
-function blockHeight(weight: number): number {
-  return Math.round(24 + Math.min(50, weight * 11))
 }
 
 const join = (parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ')
@@ -155,31 +153,42 @@ const linkTo = (url: string, label: string) => {
   return href ? { href, label } : null
 }
 const noteOf = (label: string, text: string) => (text ? { label, text } : null)
-const gradeWeight = (x: { grade: string }) => (x.grade === 'A' ? 0.6 : 0)
+const impactFact = (x: Impact): StoryFact => ({
+  text: IMPACT_LABEL[x],
+  ...(x === 'high' ? { kind: 'hot' as const } : {}),
+})
+
+/** 게재일 `2026-11-18` · `11/18` → 줄 오른쪽 `11.18`(모르면 없음) */
+function dateSide(publishedAt: string | null): Story['side'] {
+  const m = publishedAt
+    ? (/^\d{4}-(\d{2})-(\d{2})$/.exec(publishedAt) ?? /^(\d{1,2})\/(\d{1,2})$/.exec(publishedAt))
+    : null
+  return m ? { text: `${Number(m[1])}.${pad2(Number(m[2]))}`, star: false } : null
+}
 
 type StoryBody = Omit<Story, 'k' | 'theme'>
 
-function aiStory(x: AiItem, i: number): StoryBody {
-  const facts: StoryFact[] = [
-    { text: IMPACT_LABEL[x.impact], ...(x.impact === 'high' ? { kind: 'hot' as const } : {}) },
-  ]
-  if (x.tags?.includes('예정')) facts.push({ text: '예정', kind: 'hot' })
+function aiStory(x: AiItem): StoryBody {
+  const facts = [impactFact(x.impact)]
+  if (x.tags?.includes('예정')) facts.push({ text: '예정', kind: 'tag' })
   return {
     title: x.title,
-    height: blockHeight(1 + IMPACT_WEIGHT[x.impact] + gradeWeight(x) + (i === 0 ? 0.6 : 0)),
+    impact: x.impact,
     facts,
+    side: dateSide(x.publishedAt),
     summary: x.summary,
-    note: noteOf('FE', x.impactNote),
+    note: noteOf('FE 메모', x.impactNote),
     detail: join([x.publishedAt && `게재 ${x.publishedAt}`, x.grade && `검증 ${x.grade}`]),
     link: linkTo(x.url, '원문 보기'),
   }
 }
 
-function worldStory(x: WorldItem, i: number): StoryBody {
+function worldStory(x: WorldItem): StoryBody {
   return {
     title: x.title,
-    height: blockHeight(1 + gradeWeight(x) + (i === 0 ? 1 : 0)),
+    impact: null,
     facts: x.category ? [{ text: x.category }] : [],
+    side: dateSide(x.publishedAt),
     summary: x.summary,
     note: null,
     detail: join([x.publishedAt && `게재 ${x.publishedAt}`, x.grade && `검증 ${x.grade}`]),
@@ -188,51 +197,45 @@ function worldStory(x: WorldItem, i: number): StoryBody {
 }
 
 function ghStory(x: GhItem): StoryBody {
-  const facts: StoryFact[] = []
-  if (x.impact === 'high') facts.push({ text: IMPACT_LABEL.high, kind: 'hot' })
-  if (x.language) facts.push({ text: x.language, kind: 'lang' })
-  if (x.starsToday) facts.push({ text: x.starsToday, kind: 'stars' })
-  const stars = Math.min(1.8, Math.log10(1 + (x.starsTodayNum ?? 0)) * 0.6)
+  const facts = [impactFact(x.impact)]
+  const lang = join([x.language, x.stars && `전체 ★ ${x.stars}`])
+  if (lang) facts.push({ text: lang })
   return {
     title: x.repo,
-    height: blockHeight(1 + IMPACT_WEIGHT[x.impact] + gradeWeight(x) + stars),
+    impact: x.impact,
     facts,
+    side: x.starsToday ? { text: x.starsToday, star: true } : null,
     summary: x.description,
     note: noteOf('FE에 쓸 곳', x.impactNote),
-    detail: join([x.language, x.stars && `★ ${x.stars}`, x.starsToday && `오늘 ${x.starsToday}`]),
+    detail: '',
     link: linkTo(x.url, 'GitHub에서 보기'),
   }
 }
 
-/** 그날 소식 전부를 AI → World → GitHub 순서로 편다 — 하늘 띠의 블록과 판의 줄이 같은 순번(k)을 쓴다. */
+/** 그날 소식 전부를 AI → World → GitHub 순서로 편다 — 지표 칸의 눈금 · 표의 줄 · 챙길 것이 같은 순번(k)을 쓴다. */
 export function storiesOf(feeds: Feeds): Story[] {
   const bodies: (StoryBody & { theme: Theme })[] = [
-    ...(feeds.ai?.items ?? []).map((x, i) => ({ theme: 'ai' as const, ...aiStory(x, i) })),
-    ...(feeds.world?.items ?? []).map((x, i) => ({ theme: 'world' as const, ...worldStory(x, i) })),
+    ...(feeds.ai?.items ?? []).map((x) => ({ theme: 'ai' as const, ...aiStory(x) })),
+    ...(feeds.world?.items ?? []).map((x) => ({ theme: 'world' as const, ...worldStory(x) })),
     ...(feeds.gh?.items ?? []).map((x) => ({ theme: 'gh' as const, ...ghStory(x) })),
   ]
   return bodies.map((b, k) => ({ k, ...b }))
 }
 
-// ---------- 하늘 띠 ----------
+/** 고른 탭에 소식이 `min`건 미만이면 다른 테마의 첫 소식(테마마다 `each`건)으로 빈자리를 채운다 */
+export function otherFirsts(stories: Story[], tab: Theme, min = 4, each = 2): Story[] {
+  if (stories.filter((s) => s.theme === tab).length >= min) return []
+  return THEME_ORDER.filter((t) => t !== tab).flatMap((t) =>
+    stories.filter((s) => s.theme === t).slice(0, each)
+  )
+}
 
-/** 건수를 모를 때(불러오는 중·빈 날·PIN 화면) — 세 색을 고르게 */
-export const DEFAULT_SKY = 'linear-gradient(100deg, var(--ai-p), var(--world-p), var(--gh-p))'
-
-/**
- * 그날 구성으로 하늘을 물들인다 — 자리 너비는 건수의 제곱근(최소 0.6)이라 13 : 1 인 날에도 작은 쪽 색이 남는다.
- * 색은 제 자리의 가운데에 찍고 사이는 이어 붙인다.
- */
-export function skyGradient(parts: readonly (readonly [Theme, number])[]): string {
-  const widths = parts.map(([, n]) => Math.max(0.6, Math.sqrt(n)))
-  const sum = widths.reduce((a, b) => a + b, 0)
-  let at = 0
-  const stops = parts.map(([theme], i) => {
-    const from = at
-    at += widths[i] ?? 0
-    return `var(--${theme}-p) ${(((from + at) / 2 / sum) * 100).toFixed(1)}%`
-  })
-  return `linear-gradient(100deg, ${stops.join(', ')})`
+/** FE 영향 — AI · GitHub 소식의 높음 · 중간 · 낮음 건수 */
+export function impactMix(feeds: Feeds): Record<Impact, number> {
+  const c: Record<Impact, number> = { high: 0, mid: 0, low: 0 }
+  for (const x of [...(feeds.ai?.items ?? []), ...(feeds.gh?.items ?? [])])
+    if (x.impact in c) c[x.impact]++
+  return c
 }
 
 // ---------- 챙길 것 · FE 추천 ----------
@@ -242,6 +245,8 @@ export interface AlertItem {
   title: string
   /** 제목 앞 붉은 글자 — 오늘 · 예정 · 마감 12/17 (목) */
   chip: string
+  /** 소식이면 그 순번(storiesOf 의 k) — 누르면 그 소식이 열린다. 할 일은 null */
+  k: number | null
 }
 
 const ALERT_MAX = 4
@@ -251,16 +256,19 @@ export function alertItems(
   feeds: Feeds,
   dueSoon: Pick<Todo, 'title' | 'dueDate' | 'dueTime'>[] = []
 ): AlertItem[] {
-  const today: AlertItem[] = (feeds.world?.items ?? [])
-    .filter((x) => x.title.includes('오늘'))
-    .map((x) => ({ kind: 'today', title: x.title, chip: '오늘' }))
-  const planned: AlertItem[] = (feeds.ai?.items ?? [])
-    .filter((x) => x.tags?.includes('예정'))
-    .map((x) => ({ kind: 'planned', title: x.title, chip: '예정' }))
+  // 순번은 storiesOf 와 같다 — AI 가 0부터, World 는 AI 다음부터
+  const nAi = feeds.ai?.items.length ?? 0
+  const today: AlertItem[] = (feeds.world?.items ?? []).flatMap((x, i) =>
+    x.title.includes('오늘') ? [{ kind: 'today', title: x.title, chip: '오늘', k: nAi + i }] : []
+  )
+  const planned: AlertItem[] = (feeds.ai?.items ?? []).flatMap((x, i) =>
+    x.tags?.includes('예정') ? [{ kind: 'planned', title: x.title, chip: '예정', k: i }] : []
+  )
   const due: AlertItem[] = dueSoon.map((t) => ({
     kind: 'due',
     title: t.title,
     chip: `마감 ${dueText(t) ?? ''}`.trim(),
+    k: null,
   }))
   return [...today, ...planned, ...due].slice(0, ALERT_MAX)
 }
