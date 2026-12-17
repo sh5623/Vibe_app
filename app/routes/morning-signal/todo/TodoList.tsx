@@ -17,12 +17,12 @@ import {
 
 // 「남은 일」 목록 — 보드(TodoBoard)의 남은 일 판 본문.
 // 중요 표시는 제목 옆 별(★)뿐 — 진행 중 → 할 일 묶음에 섞여 들어가고, 따로 모은 목록은 「중요」 판에 있다.
-// 거르기(전체·할 일·진행 중)와 상태 시트를 열 할 일은 보드가 정한다(「중요」 판에서도 상태를 바꾸므로).
+// 거르기(전체·진행 중·할 일 — 요약 판의 칸)와 상태 시트를 열 할 일은 보드가 정한다(「중요」 판에서도 상태를 바꾸므로).
 
 /** DONE 이 된 줄이 「남은 일」에서 빠지기까지 — 체크 모션(~0.45s) + 접힘(0.36s) + 여유 */
 const LEAVE_MS = 850
 const ENTER_MS = 900
-/** 줄 끝 상태 알약 색 — 하늘 띠의 블록과 같은 계열(진행 중 보라 · 할 일 살구 · 완료 초록). 빠지는 동안의 DONE 은 완료 */
+/** 줄 끝 상태 칩 — 할 일 회색 · 진행 중 하늘 옅은 바탕 · 완료 하늘 짙은 글자. 빠지는 동안의 DONE 은 완료 */
 const STATUS_PILL: Record<TodoStatus, string> = {
   todo: 'pill s-todo',
   in_progress: 'pill s-progress',
@@ -239,7 +239,7 @@ export default function TodoList({
   )
 
   return (
-    <div className="todo-pending">
+    <div className="todo-pending" id="td-pending">
       {live.length === 0 && leaving.size === 0 ? (
         <p className="empty">
           남은 일이 없어요.{' '}

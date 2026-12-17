@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
 
-/** 로고·보기 전환 줄(하늘 띠 맨 위)과 휴대폰 하단 탭 바 — 2026-12-15 개편(.showpiece/morning-signal-web). */
+/** 머리줄(로고 · 보기 전환 · 날짜)과 휴대폰 하단 탭 바 — 2026-12-17 개편 「하늘 계기판」(.showpiece/morning-signal-pro-web). */
 
 export type MsView = 'news' | 'todo'
 
@@ -29,17 +29,6 @@ const VIEWS = [
 export const reduceMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 로고 — 세 테마 색 블록(AI · World · GitHub). 첫 화면의 블록 띠와 같은 모양이다 */
-export function Logo() {
-  return (
-    <svg className="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="3" y="15" width="7.6" height="14" rx="3.2" fill="var(--ai)" />
-      <rect x="12.2" y="6" width="7.6" height="23" rx="3.2" fill="var(--world)" />
-      <rect x="21.4" y="11" width="7.6" height="18" rx="3.2" fill="var(--gh)" />
-    </svg>
-  )
-}
-
 /** 남은 일 수 — TO-DO 목록을 받은 뒤에만(0 이하·모름이면 숨김) */
 function Badge({ n }: { n: number | null }) {
   return n && n > 0 ? <em className="bdg">{n > 99 ? '99+' : n}</em> : null
@@ -48,37 +37,35 @@ function Badge({ n }: { n: number | null }) {
 interface TopBarProps {
   view: MsView
   todoCount: number | null
-  /** 화면에 다른 큰 제목이 없을 때(PIN·빈 화면) 이름이 h1 이 된다 */
-  heading?: boolean
-  /** 오른쪽 — 날짜 앞뒤 버튼 */
+  /** 오른쪽 — 날짜 이동 */
   children?: ReactNode
 }
 
-/** 하늘 띠 맨 윗줄. 휴대폰에서는 보기 전환이 숨고 하단 탭 바가 대신한다. */
-export function TopBar({ view, todoCount, heading, children }: TopBarProps) {
+/** 머리줄 — 글자 로고(「Signal」만 하늘 짙은 색) · 보기 전환 · 날짜 이동. 휴대폰에서는 보기 전환이 숨고 하단 탭 바가 대신한다. */
+export function TopBar({ view, todoCount, children }: TopBarProps) {
   const reduce = reduceMotion()
-  const Name = heading ? 'h1' : 'span'
   return (
-    <div className="top">
-      <Name className="brand">
-        <Logo />
-        Morning Signal
-      </Name>
-      <nav className="views" aria-label="보기 전환">
-        {VIEWS.map((v) => (
-          <Link
-            key={v.key}
-            to={v.to}
-            viewTransition={!reduce}
-            aria-current={view === v.key ? 'page' : undefined}
-          >
-            {v.label}
-            {v.key === 'todo' && <Badge n={todoCount} />}
-          </Link>
-        ))}
-      </nav>
-      {children}
-    </div>
+    <header className="top">
+      <div className="ms-in top-in">
+        <span className="brand">
+          Morning <span>Signal</span>
+        </span>
+        <nav className="views" aria-label="보기 전환">
+          {VIEWS.map((v) => (
+            <Link
+              key={v.key}
+              to={v.to}
+              viewTransition={!reduce}
+              aria-current={view === v.key ? 'page' : undefined}
+            >
+              {v.label}
+              {v.key === 'todo' && <Badge n={todoCount} />}
+            </Link>
+          ))}
+        </nav>
+        {children && <div className="top-slot">{children}</div>}
+      </div>
+    </header>
   )
 }
 

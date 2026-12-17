@@ -19,7 +19,7 @@
 | `/stock` | 주식 대시보드 | 야후 파이낸스 API 연동 실시간 주식 차트 |
 | `/otp` | OTP 뷰어 | OTP 코드 조회 |
 | `/ahram` | 면접 준비 | 면접 Q&A 열람 (noindex) |
-| `/morning-signal` | Morning Signal | 뉴스 대시보드(보기 전용) — 하늘 띠·소식 블록 띠·테마 판 셋, Supabase 조회 |
+| `/morning-signal` | Morning Signal | 뉴스 대시보드(보기 전용) — 요약 판(지표 칸 = AI·World·GitHub 탭, 눈금 한 개 = 소식 한 건)·목록·곁단(FE에 쓸 레포·FE 영향), Supabase 조회 |
 | `/morning-signal/todo` | Morning Signal TO-DO | 할 일 목록 — PIN 4자리 잠금·만들기·상태·첨부, Supabase 저장 (noindex) |
 
 ## 기술 스택

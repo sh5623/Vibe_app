@@ -1,295 +1,111 @@
-/* /morning-signal/todo 전용 스타일 — 2026-12-15 개편. 토큰은 morning-signal.css 의 html[data-ms-theme] 값을 쓴다.
-   차례: PIN 잠금(개편 전 모습 그대로) → 하늘 띠의 요약 · 판 넷 → 시트. 선택자는 .ms 아래. */
+/* /morning-signal/todo 전용 스타일 — 2026-12-17 개편 「하늘 계기판」. 토큰은 morning-signal.css 의 html[data-ms-theme] 값을 쓴다.
+   차례: PIN 잠금 → 요약 판(거르기 칸 · 마감 임박 칸) → 두 단(남은 일 | 중요 · 완료 기록) → 시트. 선택자는 .ms 아래.
+   색 뜻: 진행 중 = 하늘 짙은 · 할 일 = 회색 테두리(고른 칸 눈금은 하늘) · 완료 = 하늘 짙은 체크. 빨강은 마감 임박 · 오류에만. */
+:root[data-ms-theme] {
+  /* 상태 아이콘 색 — 목록 · 중요 판 · 상태 시트 · 상세가 같은 값 */
+  --st-todo: var(--sub);
+  --st-prog: var(--sky-deep);
+  --st-done: var(--sky-deep);
+}
 
-/* ── PIN 잠금 ─────────────────────────────────────────────────────────
-   개편(2026-12-15)에서 사용자가 「기존 화면 유지」를 골랐다 — 옛 색·글꼴·배경을 이 화면(카드 · NEWS 의 PIN 창)에만 묶어 둔다.
-   바깥 토큰이 바뀌어도 여기는 움직이지 않는다 */
-.ms .pin,
-.ms .pin-dlg {
-  --card: #ffffff;
-  --surface-muted: #e8eef8;
-  --muted-fg: #52607a;
-  --ink: #0f172a;
-  --border: #dbe5f6;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 6px 12px -6px rgb(30 64 175 / 0.14);
-  --f: "Gothic A1", "Apple SD Gothic Neo", sans-serif;
-  --fm: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --td-done: #22c55e;
-  --td-red: #ef4444;
-  --td-b1: #6366f1;
-  --td-b2: #8b5cf6;
-  color: var(--ink);
-  font: 14px / 1.6 var(--f);
-  word-break: normal;
-  overflow-wrap: normal;
-}
-/* 정적 배경 — 움직임·blur 없음(iPhone 부담 방지) */
-.ms .ms-lock .aurora {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(46vmax 40vmax at 8% 0%, rgb(37 99 235 / 0.14), transparent 70%),
-    radial-gradient(40vmax 36vmax at 96% 30%, rgb(8 145 178 / 0.12), transparent 70%),
-    radial-gradient(48vmax 34vmax at 42% 104%, rgb(217 119 6 / 0.1), transparent 70%), #f6f8fc;
-}
-:root[data-ms-theme]:has(.ms-lock) {
-  background: #f6f8fc;
-}
-.ms .ms-lock {
-  min-height: 100dvh;
-  padding-top: max(8px, env(safe-area-inset-top, 0px));
-}
-/* 카드 위끝이 개편 전과 같은 높이(휴대폰 100 · 데스크톱 128px)에 오는 여백 */
-.ms .ms-lock main {
-  position: relative;
-  z-index: 1;
-  padding: 16px 16px calc(var(--tabbar) + 24px);
-}
-/* 하늘이 없는 밝은 바탕이라 고른 보기는 흰 알약 대신 하늘색으로 채운다 */
-.ms .ms-lock .views a[aria-current="page"] {
-  background: var(--sky);
-}
-@media (min-width: 761px) {
-  .ms .ms-lock {
-    padding-top: 12px;
-  }
-  .ms .ms-lock main {
-    padding-top: 40px;
-  }
+/* ── PIN 잠금 — 머리줄 아래 가운데 흰 판 하나 · 칸 4개. 동작(굴림 · 가림 · 5회 잠금)은 PinGate 그대로, 모습만 새 방향 ──
+   자물쇠 링 · 확인 막대(.lock · .cta) · 칸 밑줄 · 커서 · 튀는 점은 PinGate 가 계속 그리므로 마크업은 두고 여기서 숨긴다 */
+.ms .td-stage {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 200px);
+  padding: 8px 0 56px;
 }
 .ms .pin {
-  --td-soft: color-mix(in srgb, var(--td-b1) 12%, transparent);
-  --td-slot: color-mix(in srgb, var(--td-b1) 38%, var(--border));
-  --td-ok2: #16a34a;
-  --td-ok-soft: color-mix(in srgb, var(--td-done) 16%, transparent);
-  --td-err-soft: color-mix(in srgb, var(--td-red) 14%, transparent);
   position: relative;
-  width: 100%;
-  max-width: 360px;
-  margin: 28px auto 0;
-  padding: 30px 22px 24px;
-  border-radius: 26px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition:
-    transform 0.6s var(--ease),
-    opacity 0.45s,
-    filter 0.45s;
-}
-/* 창 안(compact) — 카드 껍데기·큰 제목·자물쇠·확인 막대를 걷고 숫자칸·오류·잠금 시간만 */
-.ms .pin.compact {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.ms .pin.compact .eye,
-.ms .pin.compact .lock,
-.ms .pin.compact .pin-title,
-.ms .pin.compact .cta {
-  display: none;
+  width: min(360px, 100%);
+  padding: 34px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  transition: opacity 0.16s;
 }
 .ms .pin.out {
-  transform: translateY(-14px) scale(0.96);
   opacity: 0;
-  filter: blur(8px);
   pointer-events: none;
+}
+.ms .pin :is(.lock, .cta, .burst, .ph, .caret, .ul) {
+  display: none;
 }
 .ms .pin .eye {
   all: unset;
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  color: var(--muted-fg);
+  top: 12px;
+  right: 12px;
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--sub);
   cursor: pointer;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.ms .pin .eye:hover {
+  background: var(--sky-soft);
+  color: var(--ink);
+}
+.ms .pin .eye[aria-pressed="true"] {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
 }
 .ms .pin .eye:focus-visible {
-  outline: 2px solid var(--td-b1);
+  outline: 2px solid var(--sky-deep);
   outline-offset: 2px;
 }
-
-/* 자물쇠 + 진행 링 */
-.ms .pin .lock {
-  position: relative;
-  width: 76px;
-  height: 76px;
-  flex: none;
-}
-.ms .pin .pin-ring {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-.ms .pin .trk {
-  fill: none;
-  stroke: var(--td-soft);
-  stroke-width: 3;
-}
-.ms .pin .arc {
-  fill: none;
-  stroke: url(#td-arc);
-  stroke-width: 3;
-  stroke-linecap: round;
-  transition:
-    stroke-dashoffset 0.45s var(--ease),
-    stroke 0.3s;
-}
-.ms .pin .lock.spin .pin-ring {
-  animation: td-spin 0.9s linear infinite;
-}
-.ms .pin .lock.ok .arc {
-  stroke: var(--td-done);
-}
-.ms .pin .lock.ok .trk {
-  stroke: var(--td-ok-soft);
-}
-.ms .pin .lock.err .arc {
-  stroke: var(--td-red);
-}
-.ms .pin .lock.err .trk {
-  stroke: var(--td-err-soft);
-}
-@keyframes td-spin {
-  to {
-    transform: rotate(270deg);
-  }
-}
-.ms .pin .core {
-  position: absolute;
-  inset: 11px;
-  border-radius: 50%;
-  background: var(--td-soft);
-  color: var(--td-b1);
-  display: grid;
-  place-items: center;
-  transition:
-    background 0.35s,
-    color 0.3s,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s;
-}
-.ms .pin .core svg {
-  position: absolute;
-  transition:
-    opacity 0.25s,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.ms .pin .ic-check {
-  opacity: 0;
-  transform: scale(0.4);
-}
-.ms .pin .ic-check path {
-  stroke-dasharray: 22;
-  stroke-dashoffset: 22;
-  transition: stroke-dashoffset 0.4s 0.15s var(--ease);
-}
-.ms .pin .lock.err .core {
-  background: var(--td-err-soft);
-  color: var(--td-red);
-}
-.ms .pin .lock.ok .core {
-  background: linear-gradient(145deg, #4ade80, var(--td-ok2));
-  color: #fff;
-  transform: scale(1.06);
-  box-shadow: 0 10px 24px -8px rgba(34, 197, 94, 0.7);
-}
-.ms .pin .lock.ok .ic-lock {
-  opacity: 0;
-  transform: scale(0.4) rotate(-20deg);
-}
-.ms .pin .lock.ok .ic-check {
-  opacity: 1;
-  transform: none;
-}
-.ms .pin .lock.ok .ic-check path {
-  stroke-dashoffset: 0;
-}
-.ms .pin .halo {
-  position: absolute;
-  inset: 11px;
-  border-radius: 50%;
-  border: 2px solid var(--td-done);
-  opacity: 0;
-  pointer-events: none;
-  animation: td-halo 0.8s var(--ease) 0.26s forwards;
-}
-@keyframes td-halo {
-  0% {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.9);
-  }
-}
-
-/* 제목·설명 — 글자마다 흐림이 걷힌다 */
 .ms .pin-title {
-  margin: 16px 0 0;
-  font: 700 21px / 30px var(--f);
-  letter-spacing: -0.025em;
+  margin: 0;
+  font: 700 22px / 1.3 var(--kr);
+  letter-spacing: -0.02em;
   color: var(--ink);
-  height: 30px;
   white-space: nowrap;
 }
 .ms .pin-desc {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  color: var(--muted-fg);
-  min-height: 20px;
-  text-align: center;
+  min-height: 21px;
+  margin: 6px 0 0;
+  font: 500 14px / 1.5 var(--kr);
+  color: var(--sub);
 }
 .ms .pin-desc b {
-  font: 600 12px var(--fm);
-  color: var(--td-red);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--alert);
 }
 .ms .pin.off .pin-desc {
-  color: var(--td-red);
+  color: var(--alert);
 }
-.ms .pin-title span,
-.ms .pin-desc span {
-  display: inline-block;
-  animation: td-blur-in 0.5s var(--ease) both;
+/* 제목 · 설명은 글자마다 span(PinGate Chars) — 흐림 걷힘 없이 바로 */
+.ms :is(.pin-title, .pin-desc) span {
+  animation: none;
 }
-@keyframes td-blur-in {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(5px);
-  }
-}
-
-/* 칸 4개 + 칸 위에 겹친 투명 입력칸(input-otp 방식 — 칸을 누르면 바로 숫자 키패드) */
+/* 칸 4개 + 칸 위에 겹친 투명 입력칸(input-otp 방식 — 칸을 누르면 바로 숫자 키패드 · 붙여넣기도 이 칸) */
 .ms .pin .slots {
   position: relative;
   display: flex;
-  gap: 12px;
-  margin-top: 24px;
+  justify-content: center;
+  gap: 10px;
+  margin: 24px 0 0;
 }
 .ms .pin-input {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  border: 0;
+  inset: -6px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 12px);
   padding: 0;
+  border: 0;
+  opacity: 0;
   font-size: 16px;
   color: transparent;
   caret-color: transparent;
@@ -299,495 +115,321 @@
 .ms .pin-input:disabled {
   cursor: not-allowed;
 }
+/* 한 칸 = 52×60 테두리 상자. 눌렀으면 잉크 점(.m), 숫자 보기면 Manrope 숫자, 지금 칸은 하늘 짙은 테두리 */
 .ms .pin .slot {
   position: relative;
-  width: 56px;
-  height: 64px;
-  border-radius: 16px;
-  border: 1.6px solid var(--border);
-  background: var(--card);
   display: grid;
   place-items: center;
+  width: 52px;
+  height: 60px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   transition:
-    border-color 0.2s,
-    box-shadow 0.25s,
-    background 0.3s,
-    opacity 0.3s;
+    border-color 0.16s,
+    box-shadow 0.16s,
+    opacity 0.16s;
+}
+.ms .pin .slot.active {
+  border-color: var(--sky-deep);
+  box-shadow: 0 0 0 2px var(--sky-soft);
 }
 .ms .pin.off .slot {
   opacity: 0.45;
+  background: oklch(0.25 0.035 250 / 0.03);
 }
 .ms .pin .win {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
+  display: grid;
+  place-items: center;
 }
 .ms .pin .col {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  animation: td-roll 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.ms .pin .col.still {
+  display: grid;
+  place-items: center;
   animation: none;
 }
 .ms .pin .col span {
-  height: 61px;
-  display: grid;
-  place-items: center;
-  font: 600 26px var(--f);
+  display: none;
+  font: 600 24px / 1 var(--num);
   color: var(--ink);
 }
-@keyframes td-roll {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-75%);
-  }
+.ms .pin .col span:last-child {
+  display: block;
 }
 .ms .pin .m {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--ink);
-  animation: td-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes td-pop {
-  0% {
-    transform: scale(0.2);
-  }
-  60% {
-    transform: scale(1.35);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.ms .pin .ul {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 11px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--td-slot);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.ms .pin .slot.filled .ul {
-  opacity: 0.9;
-}
-.ms .pin .ph {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--td-slot);
-  transition:
-    opacity 0.2s,
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.ms .pin .slot.filled .ph,
-.ms .pin .slot.active .ph {
-  opacity: 0;
-  transform: scale(0);
-}
-.ms .pin .caret {
-  position: absolute;
-  width: 2px;
-  height: 26px;
-  border-radius: 2px;
-  background: var(--td-b1);
-  opacity: 0;
-}
-.ms .pin .slot.active {
-  border-color: var(--td-b1);
-  box-shadow: 0 0 0 4px var(--td-soft);
-}
-.ms .pin .slot.active .caret {
-  animation: td-caret 1.05s steps(1) infinite;
-}
-@keyframes td-caret {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-.ms .pin .slot.filled {
-  border-color: var(--td-slot);
-}
-.ms .pin .burst i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin: -2px;
-  border-radius: 50%;
-  background: var(--td-b2);
-  opacity: 0;
-  pointer-events: none;
-  animation: td-burst 0.52s var(--ease) 0.33s;
-}
-@keyframes td-burst {
-  from {
-    opacity: 0.9;
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.3);
-  }
 }
 .ms .pin .slots.err .slot {
-  border-color: var(--td-red);
-  background: var(--td-err-soft);
+  border-color: var(--alert);
+}
+.ms .pin .slots.err .m {
+  background: var(--alert);
 }
 .ms .pin .slots.err .col span {
-  color: var(--td-red);
-}
-.ms .pin .slots.err .m,
-.ms .pin .slots.err .ul {
-  background: var(--td-red);
+  color: var(--alert);
 }
 .ms .pin .slots.clearing .win > * {
-  animation: td-drop 0.26s cubic-bezier(0.7, 0, 0.84, 0) forwards;
-  animation-delay: calc(var(--i) * 70ms);
-}
-.ms .pin .slots.clearing .win > .col {
-  animation-name: td-drop-col;
-}
-@keyframes td-drop {
-  to {
-    transform: translateY(22px);
-    opacity: 0;
-  }
-}
-@keyframes td-drop-col {
-  from {
-    transform: translateY(-75%);
-  }
-  to {
-    transform: translateY(-50%);
-    opacity: 0;
-  }
+  opacity: 0;
+  transition: opacity 0.16s calc(var(--i) * 40ms);
 }
 .ms .pin .slot.ok {
-  border-color: transparent;
-  background: linear-gradient(150deg, #4ade80, var(--td-ok2));
-  box-shadow: 0 10px 20px -10px rgba(22, 163, 74, 0.8);
-  transition-delay: calc(var(--i) * 90ms);
-  animation: td-lift 0.42s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms);
-}
-.ms .pin .slot.ok .col span {
-  color: #fff;
+  border-color: var(--sky-deep);
 }
 .ms .pin .slot.ok .m {
-  background: #fff;
+  background: var(--sky-deep);
 }
-.ms .pin .slot.ok .ul {
-  background: rgba(255, 255, 255, 0.7);
+.ms .pin .slot.ok .col span {
+  color: var(--sky-deep);
 }
-@keyframes td-lift {
-  50% {
-    transform: translateY(-7px) scale(1.06);
-  }
-}
-
 .ms .pin .err-msg {
-  margin-top: 12px;
-  min-height: 18px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--td-red);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 0.25s,
-    transform 0.3s var(--ease);
-}
-.ms .pin .err-msg.show {
-  opacity: 1;
-  transform: none;
-}
-.ms .pin .err-msg i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--td-red);
-  color: #fff;
-  font: 700 10px / 14px var(--f);
-  font-style: normal;
-  text-align: center;
-}
-
-/* 진행 막대 겸 버튼(장식 — 입력은 자동 확인) */
-.ms .pin .cta {
-  position: relative;
-  margin-top: 12px;
-  width: 100%;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--surface-muted);
-  overflow: hidden;
-  font: 600 14px var(--f);
-}
-.ms .pin .cta .fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: linear-gradient(90deg, var(--td-b1), var(--td-b2));
-  transition:
-    width 0.45s var(--ease),
-    background 0.4s;
-}
-.ms .pin .cta .lbl {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  transition: clip-path 0.45s var(--ease);
+  gap: 6px;
+  min-height: 22px;
+  margin: 12px 0 0;
+  font: 600 13.5px / 1.5 var(--kr);
+  color: var(--alert);
+  opacity: 0;
+  transition: opacity 0.16s;
 }
-.ms .pin .cta .lbl.base {
-  color: var(--muted-fg);
+.ms .pin .err-msg.show {
+  opacity: 1;
 }
-.ms .pin .cta .lbl.over {
-  color: #fff;
-}
-.ms .pin .cta .sp {
-  width: 14px;
-  height: 14px;
+.ms .pin .err-msg i {
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #fff;
-  animation: td-rot 0.7s linear infinite;
+  background: var(--alert);
+  color: #fff;
+  font: 700 10px / 15px var(--num);
+  font-style: normal;
+  text-align: center;
 }
-.ms .pin .cta .lbl.base .sp {
-  border-color: var(--border);
-  border-top-color: var(--muted-fg);
+/* 창 안(compact · NEWS 의 PIN 창) — 창이 이미 흰 판이라 판 껍데기 · 눈 · 큰 제목은 걷고 칸 · 설명(잠금 남은 시간) · 오류만 */
+.ms .pin.compact {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
-@keyframes td-rot {
-  to {
-    transform: rotate(360deg);
-  }
+.ms .pin.compact :is(.eye, .pin-title) {
+  display: none;
 }
-.ms .pin .cta.ok .fill {
-  background: linear-gradient(90deg, #22c55e, #16a34a);
+/* 창 제목 · 설명이 이미 「PIN을 입력하세요」를 말한다 — 칸 위 설명은 잠김 · 미설정(.off)일 때만 */
+.ms .pin.compact:not(.off) .pin-desc {
+  display: none;
+}
+.ms .pin.compact .slots {
+  margin-top: 16px;
 }
 
-/* NEWS 의 PIN 창 — 최상위 레이어라 하단 탭 바까지 덮는다 */
+/* NEWS 의 PIN 창 — 최상위 레이어(showModal)라 하단 탭 바까지 덮는다 */
 .ms .pin-dlg {
-  border: 0;
-  border-radius: 16px;
-  /* Tailwind preflight 의 margin:0 이 UA 기본 margin:auto 를 덮는다 — 가운데로 되돌린다 */
+  width: min(400px, calc(100vw - 32px));
+  max-width: none;
   margin: auto;
   padding: 0;
-  width: min(360px, calc(100vw - 32px));
-  background: var(--card);
-  box-shadow: 0 20px 40px -16px rgb(15 23 42 / 0.35);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
 }
 .ms .pin-dlg::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: oklch(0.25 0.035 250 / 0.28);
 }
 .ms .pin-dlg .pin-in {
-  padding: 24px;
+  padding: 24px 24px 20px;
 }
 .ms .pin-dlg h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 800;
+  margin-bottom: 4px;
+  font: 700 20px / 1.3 var(--kr);
 }
-.ms .pin-dlg .pin-in > p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--muted-fg);
+.ms .pin-in > p {
+  font: 500 14px / 1.5 var(--kr);
+  color: var(--sub);
 }
 .ms .pin-dlg .acts {
-  display: flex;
   justify-content: flex-end;
   margin-top: 16px;
 }
-.ms .pin-dlg .btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
+/* 모션 줄이기는 morning-signal.css 의 .ms * 규칙이 TO-DO 까지 덮는다 */
+
+/* ── 요약 판 — 거르기 칸(전체 · 진행 중 · 할 일) 눈금 = 남은 일 한 건 · 마감 임박 칸 ── */
+.ms .td-sum .tk {
+  height: 15px;
+}
+.ms .td-sum .tk.imp {
+  height: 26px;
+}
+.ms .td-sum .kpi.on .tk.ip {
+  background: var(--sky-deep);
+}
+.ms .td-sum .kpi.on .tk.td {
+  background: var(--sky);
+}
+.ms .td-sum .tk.soon,
+.ms .td-sum .kpi.on .tk.soon {
+  background: var(--alert);
+}
+.ms .td-due .k-l .cnt {
+  font: 700 13px / 1 var(--num);
   color: var(--ink);
-  font: 700 13px var(--f);
 }
-.ms .pin-dlg .btn:focus-visible {
-  outline: 3px solid rgb(30 58 138 / 0.45);
-  outline-offset: 2px;
-}
-
-/* 모션 줄이기는 morning-signal.css 의 `.ms *` 규칙이 TO-DO 까지 덮는다 */
-
-/* ── 하늘 띠의 TO-DO 요약 ─────────────────────────────────────────── */
-.ms .h1 {
-  margin: 0;
-  font: 800 24px / 1.3 var(--f);
-  letter-spacing: -0.02em;
-}
-.ms .h1 .wide {
-  display: none;
-}
-.ms :is(.h1, .sub) i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 6px;
-  border-radius: 4px;
-  background: var(--c);
-}
-.ms .sub i {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-.ms .slim span + span {
-  margin-left: 12px;
-}
-.ms .sub {
-  margin: 4px 0 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--mute);
-}
-.ms .head.td {
-  padding-bottom: 12px;
-}
-.ms .head.td .head-l {
-  grid-column: auto;
-}
-.ms .head.td .tot {
-  padding: 0;
-}
-.ms .lg {
-  display: none;
-  gap: 14px;
-  margin: 0;
-  padding: 0 0 10px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.ms .lg li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-/* 할 일 하나가 블록 하나 — 진행 중 · 할 일 · 오늘 완료 순서 */
-.ms .bar {
-  display: flex;
-  gap: 4px;
-  height: 40px;
-}
-.ms .bar.dense {
+.ms .due-rows {
+  display: grid;
   gap: 2px;
 }
-.ms .bar i {
-  flex: 1;
-  border-radius: 8px 8px 0 0;
-  background: var(--c);
+.ms .due-rows > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+.ms .due-rows .lk {
+  min-width: 0;
+  font: 600 14px / 1.45 var(--kr);
+  color: var(--ink);
+  text-align: left;
+}
+.ms .due-rows .lk:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ms .due-rows .left {
+  font: 700 12.5px / 1.45 var(--kr);
+  color: var(--alert);
+  white-space: nowrap;
+}
+.ms .due-rows .when {
+  font: 500 12.5px / 1.45 var(--kr);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.ms .due-rows > .more {
+  display: block;
+  font: 500 12.5px / 1.4 var(--kr);
+  color: var(--sub);
 }
 
-/* ── 판 넷 ────────────────────────────────────────────────────────── */
-.ms .todo-board {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "imp" "list" "due" "done";
-}
-.ms .pan-h.has-tools {
-  flex-wrap: wrap;
+/* ── 두 단 — 왼쪽 남은 일(1건 = 한 줄 · 선으로 가른다) · 오른쪽 중요 · 완료 기록 ── */
+.ms .pan > .pan-h {
+  display: flex;
   align-items: center;
+  gap: 10px;
+  padding: 18px 22px 12px;
 }
-.ms .add {
+.ms .pan-h h2 {
+  font: 700 15px / 1 var(--kr);
+}
+.ms .pan-h small {
+  font: 600 13px / 1 var(--num);
+  color: var(--sub);
+}
+.ms [data-area="list"] > .pan-h {
+  padding: 18px 24px 14px;
+}
+.ms [data-area="list"] > .pan-h h2 {
+  font-size: 18px;
+}
+.ms [data-area="list"] > .pan-h small {
+  font-size: 14px;
+}
+.ms .pan-h .add {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
+  gap: 5px;
+  height: 36px;
   margin-left: auto;
-  padding: 0 16px 0 12px;
-  border-radius: 999px;
+  padding: 0 14px 0 11px;
+  border-radius: 9px;
   background: var(--ink);
   color: #fff;
-  font: 800 14px var(--f);
+  font: 600 14px / 1 var(--kr);
+  transition: background-color 0.16s;
 }
-.ms .add svg {
-  width: 16px;
-  height: 16px;
+.ms .pan-h .add:hover {
+  background: oklch(0.33 0.04 250);
 }
-/* 거르기 묶음은 fieldset(이름 있는 group) — 기본 테두리·여백을 걷는다 */
-.ms .flt {
-  order: 3;
-  flex-basis: 100%;
-  display: flex;
-  gap: 6px;
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+.ms .pan-h .add svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
-.ms .flt button {
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--w62);
-  color: var(--ink);
-  font: 700 13.5px var(--f);
+.ms .pan .empty {
+  padding: 4px 22px 20px;
+  font-size: 14px;
 }
-.ms .flt button[aria-pressed="true"] {
-  background: var(--ink);
-  color: #fff;
+.ms .todo-pending > .empty {
+  padding: 22px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
 }
+
+/* 남은 일 · 중요 줄 — 동그라미(44 누름 칸 · 누르면 상태 시트) | 제목 + 「M/D 등록 · 마감」 | 상태 칩 */
 .ms .tasks {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
+  border-top: 1px solid var(--line);
 }
-/* 줄 — 상태 동그라미(44 누름 칸) | 제목 + 작은 정보 | 상태 알약 */
 .ms .trow {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
-  min-height: 60px;
-  padding: 6px 14px 6px 4px;
-  border-radius: 14px;
-  background: oklch(1 0 0 / 0.66);
+  padding: 8px 24px 8px 14px;
+  transition: background-color 0.16s;
 }
-.ms .trow.no-ck {
-  padding-left: 14px;
+.ms .tasks > .trow + .trow {
+  border-top: 1px solid var(--line);
 }
-.ms .trow.imp {
-  box-shadow: inset 0 0 0 2px oklch(0.82 0.11 85);
+@media (hover: hover) {
+  .ms .trow:hover {
+    background: var(--hover);
+  }
+}
+/* 중요 판 — 줄 사이 선을 완료 기록처럼 판 안쪽(22px)에서 끊는다(제목 「중요」와 같은 왼쪽 끝) */
+.ms [data-area="imp"] .tasks {
+  margin: 0 22px;
+}
+.ms [data-area="imp"] .trow {
+  padding: 6px 0;
+}
+@media (max-width: 760px) {
+  /* 휴대폰 판 안 여백은 16px — 완료 기록 선과 같은 자리 */
+  .ms [data-area="imp"] .tasks {
+    margin: 0 16px;
+  }
+}
+.ms .trow .star {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--sky-deep);
+}
+.ms .trow .star svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
 }
 .ms .trow.enter {
-  animation: td-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: td-enter 0.24s var(--ease);
 }
 @keyframes td-enter {
   from {
     opacity: 0;
-    transform: translateY(-8px);
   }
 }
 .ms .trow.leaving {
   overflow: hidden;
-  animation: td-leave 0.36s cubic-bezier(0.7, 0, 0.3, 1) 0.45s forwards;
+  animation: td-leave 0.3s cubic-bezier(0.7, 0, 0.3, 1) 0.5s forwards;
 }
 @keyframes td-leave {
   from {
@@ -795,106 +437,111 @@
     opacity: 1;
   }
   to {
-    min-height: 0;
     max-height: 0;
     opacity: 0;
     padding-block: 0;
   }
 }
 .ms .trow-ck {
-  flex: none;
+  all: unset;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  cursor: pointer;
+}
+.ms .trow-ck:focus-visible {
+  outline: 2px solid var(--sky-deep);
+  outline-offset: 1px;
 }
 .ms .trow-tx {
-  flex: 1;
+  all: unset;
+  display: block;
   min-width: 0;
-  min-height: 44px;
-  padding-right: 10px;
-  text-align: left;
+  cursor: pointer;
+}
+.ms .trow-tx:focus-visible {
+  outline: 2px solid var(--sky-deep);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 .ms .trow-h {
   display: block;
 }
 .ms .trow-tt {
-  font: 700 15px / 1.45 var(--f);
+  font: 600 15.5px / 1.45 var(--kr);
+  color: var(--ink);
+  overflow-wrap: anywhere;
   background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0 1.2px;
   transition:
-    background-size 0.4s var(--ease),
-    color 0.3s;
+    background-size 0.16s var(--ease),
+    color 0.16s;
 }
 .ms .s-done .trow-tt {
   background-size: 100% 1.2px;
-  color: var(--mute);
+  color: var(--sub);
 }
 .ms .trow-mt {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--mute);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  font: 500 13px / 1.45 var(--kr);
+  color: var(--sub);
+}
+.ms .trow-mt > span + span::before {
+  content: "·";
+  margin-right: 6px;
+  opacity: 0.5;
 }
 .ms .trow-mt .soon {
-  color: var(--hot);
+  font-weight: 700;
+  color: var(--alert);
 }
-.ms .star {
-  display: inline-flex;
-  margin-left: 5px;
-  vertical-align: -2px;
-  color: var(--gh-i);
-}
-.ms .star svg {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-}
+/* 상태 칩 — 할 일 회색 · 진행 중 하늘 옅은 바탕 · 완료 하늘 짙은 글자 */
 .ms .pill {
-  flex: none;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: #fff;
-  font: 800 12px / 1 var(--f);
-}
-.ms .pill.s-progress {
-  color: var(--ai-i);
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font: 600 12px / 1 var(--kr);
+  white-space: nowrap;
 }
 .ms .pill.s-todo {
-  color: var(--gh-i);
+  background: oklch(0.25 0.035 250 / 0.05);
+  color: var(--sub);
+}
+.ms .pill.s-progress {
+  background: var(--sky-soft);
+  color: var(--sky-deep);
 }
 .ms .pill.s-done {
-  color: var(--world-i);
-}
-.ms .pill.soon {
-  color: var(--hot);
+  padding-inline: 0;
+  color: var(--sky-deep);
 }
 
-/* 상태 동그라미 — 할 일(빈 원) → 진행 중(반 찬 원) → 완료(체크). 목록과 상태 시트가 같은 모양을 쓴다 */
+/* 상태 아이콘 — 할 일(빈 원) → 진행 중(반 찬 원) → 완료(체크). 목록 · 중요 · 상태 시트 · 상세가 같은 모양 · 색(--st-*) */
 .ms .si {
   display: block;
+  width: 24px;
+  height: 24px;
   overflow: visible;
-}
-.ms .trow-ck .si {
-  width: 26px;
-  height: 26px;
 }
 .ms .si-ring {
   fill: #fff;
-  stroke: var(--mute);
-  stroke-width: 1.8;
-  transition: stroke 0.25s;
+  stroke-width: 1.6;
+  transition: stroke 0.16s;
 }
 .ms .si-pie {
-  fill: var(--ai-i);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity 0.16s;
 }
 .ms .si-disc {
-  fill: var(--world-i);
   transform-origin: 10px 10px;
   transform: scale(0);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.16s var(--ease);
 }
 .ms .si-chk {
   fill: none;
@@ -904,112 +551,144 @@
   stroke-linejoin: round;
   stroke-dasharray: 13;
   stroke-dashoffset: 13;
-  transition: stroke-dashoffset 0.3s 0.1s var(--ease);
+  transition: stroke-dashoffset 0.16s var(--ease);
+}
+.ms .s-todo .si-ring {
+  stroke: var(--st-todo);
 }
 .ms .s-progress .si-ring {
-  stroke: var(--ai-i);
+  stroke: var(--st-prog);
 }
 .ms .s-progress .si-pie {
   opacity: 1;
+  fill: var(--st-prog);
 }
 .ms .s-done .si-ring {
-  stroke: var(--world-i);
+  stroke: var(--st-done);
 }
 .ms .s-done .si-disc {
   transform: scale(1);
+  fill: var(--st-done);
 }
 .ms .s-done .si-chk {
   stroke-dashoffset: 0;
 }
+@media (hover: hover) {
+  .ms .tasks .trow.s-todo .trow-ck:hover .si-chk {
+    stroke: var(--sub);
+    stroke-dashoffset: 0;
+  }
+}
 
-/* 완료 기록 — 7일 막대(그날 완료 수 · 누르면 그날만) + 날짜별 목록 */
+/* 완료 기록 — 7일 막대(오늘 하늘 짙은 · 나머지 하늘 · 0건은 낮은 받침) + 날짜별 줄 */
+.ms .done-in {
+  padding: 0 22px 18px;
+}
 .ms .dbars {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
   min-inline-size: 0;
-  margin: 0 -3px 14px;
+  margin: 2px 0 12px;
   padding: 0;
   border: 0;
 }
 .ms .dbar {
   display: grid;
+  grid-template-rows: 80px auto;
   gap: 6px;
-  padding: 2px 0;
-  border-radius: 8px;
+  justify-items: center;
+  min-height: 44px;
+  border-radius: 6px;
 }
 .ms .dbar-col {
   display: flex;
   align-items: flex-end;
-  /* 막대 사이 틈도 누르는 자리 안에 둔다(휴대폰에서 한 칸 44px) */
-  padding: 0 3px;
-  height: var(--dbar-h, 84px);
+  width: 100%;
+  max-width: 26px;
+  height: 80px;
 }
-.ms .dbar-col i {
+.ms .dbar .dbar-col i {
+  display: block;
   width: 100%;
   height: var(--h);
-  border-radius: 8px 8px 0 0;
-  background: var(--world);
-  transition: opacity 0.2s var(--ease);
+  border-radius: 3px 3px 0 0;
+  background: var(--sky);
+  transition:
+    opacity 0.16s,
+    background-color 0.16s;
 }
 .ms .dbar:disabled .dbar-col i {
-  height: 4px;
-  border-radius: 2px;
+  height: 3px;
+  background: var(--line);
+}
+.ms .dbar.is-today .dbar-col i {
+  background: var(--sky-deep);
+}
+.ms .dbar.is-today:disabled .dbar-col i {
   background: var(--line);
 }
 .ms .dbar-d {
-  font: 700 11.5px / 1.4 var(--f);
-  color: var(--mute);
+  font: 600 11px / 1 var(--num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--sub);
   white-space: nowrap;
 }
-.ms .dbar:is(.is-today, [aria-pressed="true"]) .dbar-d {
+.ms .dbar.is-today .dbar-d,
+.ms .dbar[aria-pressed="true"] .dbar-d {
+  font-weight: 700;
   color: var(--ink);
 }
-.ms .dbar[aria-pressed="true"] .dbar-d {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+.ms .dbar[aria-pressed="true"] .dbar-col i {
+  background: var(--ink);
 }
 .ms .dbars.picked .dbar:not([aria-pressed="true"]) .dbar-col i {
-  opacity: 0.35;
+  opacity: 0.4;
+}
+@media (hover: hover) {
+  .ms .dbar:not(:disabled):hover .dbar-col i {
+    opacity: 0.75;
+  }
 }
 .ms .dgrp + .dgrp {
-  margin-top: 12px;
+  margin-top: 6px;
 }
 .ms .dgrp-h {
-  margin: 0 2px 6px;
-  font: 800 13px / 1.5 var(--f);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 8px 0 2px;
+  font: 700 13px / 1.3 var(--kr);
+  color: var(--ink);
 }
 .ms .dgrp-h b {
-  color: var(--mute);
-}
-.ms .dgrp ol {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
+  font: 600 12px / 1 var(--num);
+  color: var(--sub);
 }
 .ms .dn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 6px 14px;
-  border-radius: 14px;
-  background: #fff;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font: 500 14px / 1.45 var(--kr);
 }
 .ms .dn-ck {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  align-self: center;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--world-i);
+  background: var(--sky-deep);
   color: #fff;
 }
-.ms .dn-ck svg {
-  width: 13px;
-  height: 13px;
+.ms .dn .dn-ck svg {
+  width: 11px;
+  height: 11px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.6;
@@ -1017,115 +696,85 @@
   stroke-linejoin: round;
 }
 .ms .dn-tx {
-  flex: 1;
+  all: unset;
   min-width: 0;
-  min-height: 44px;
-  text-align: left;
+  cursor: pointer;
 }
-.ms :is(.dn-tt, .dn-s) {
-  display: block;
+.ms .dn-tx:focus-visible {
+  outline: 2px solid var(--sky-deep);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .ms .dn-tt {
-  font: 700 14.5px / 1.4 var(--f);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: line-through;
+  text-decoration-color: oklch(0.25 0.035 250 / 0.35);
+}
+.ms .dn-tx:hover .dn-tt {
+  text-decoration-color: currentColor;
 }
 .ms .dn-s {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--mute);
+  display: block;
+  font: 500 12px / 1.4 var(--kr);
+  color: var(--sub);
 }
 .ms .dn time {
-  flex: none;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--mute);
+  font: 600 12.5px / 1 var(--num);
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
 }
-@media (hover: hover) {
-  .ms .trow:has(.trow-tx:hover),
-  .ms .flt button:not([aria-pressed="true"]):hover {
-    background: #fff;
+
+/* 휴대폰 — 요약 판 아래 남은 일 → 중요 → 완료 기록 한 단 */
+@media (max-width: 760px) {
+  .ms .td-sum .kpi {
+    min-height: 92px;
   }
-  .ms .trow.s-todo .trow-ck:hover .si-chk {
-    stroke: var(--mute);
-    stroke-dashoffset: 0;
+  .ms .td-sum .tk {
+    height: 11px;
   }
-  .ms .dn-tx:hover .dn-tt {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .ms .td-sum .tk.imp {
+    height: 20px;
   }
-  .ms .dbar:not(:disabled):hover {
-    background: #fff;
+  .ms .due-rows > li {
+    align-items: center;
+    padding: 0;
   }
-}
-@media (min-width: 761px) {
-  .ms .h1 {
-    margin-top: 4px;
-    font-size: 30px;
+  .ms .due-rows .lk {
+    min-height: 44px;
   }
-  .ms .h1 .wide {
-    display: inline;
+  .ms .pan > .pan-h,
+  .ms [data-area="list"] > .pan-h {
+    padding: 14px 16px 10px;
   }
-  .ms .h1 .slim,
-  .ms .sub i {
-    display: none;
-  }
-  .ms .head.td {
-    padding-bottom: 20px;
-  }
-  .ms .head.td .tot b {
-    font-size: 80px;
-  }
-  .ms .lg {
-    display: flex;
-  }
-  .ms .bar {
-    gap: 5px;
+  .ms .pan-h .add {
     height: 44px;
   }
-  .ms .bar i {
-    border-radius: 10px 10px 0 0;
+  .ms .trow {
+    padding: 6px 14px 6px 6px;
   }
-  .ms .flt {
-    order: 0;
-    flex-basis: auto;
-    margin-left: auto;
-  }
-  .ms .add {
-    margin-left: 4px;
-  }
-  .ms .add,
-  .ms .flt button {
-    min-height: 36px;
-  }
-}
-@media (min-width: 981px) {
-  .ms .h1 {
-    font-size: 34px;
-  }
-  .ms .head.td .tot {
-    margin-top: -48px;
-  }
-  .ms .head.td .tot b {
-    font-size: 96px;
-  }
-  /* 왼쪽 목록이 오른쪽 두 판만큼 늘고, 짧은 쪽 마지막 판이 남는 높이를 받는다 */
-  .ms .todo-board {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: "list imp" "list due" "done done";
+  .ms .pan .empty,
+  .ms .todo-pending > .empty {
+    padding: 4px 16px 18px;
   }
   .ms .done-in {
-    --dbar-h: 130px;
-    display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: 0 60px;
-    align-items: end;
+    padding: 0 16px 16px;
   }
+  /* 막대 칸 사이 틈은 막대 기둥(최대 26px)이 만든다 — 칸은 붙여 누름 칸 44px 를 지킨다 */
   .ms .dbars {
-    order: 2;
-    margin: 0 -3px;
+    gap: 0;
   }
-  .ms .dlog {
-    align-self: start;
+  .ms .dn-tx {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+  }
+  .ms .td-stage {
+    min-height: calc(100dvh - 220px);
+    padding-bottom: 24px;
+  }
+  .ms .pin {
+    padding: 30px 20px 24px;
   }
 }
 
@@ -1194,7 +843,7 @@
   border-bottom: 0;
 }
 .ms .todo-opt:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--sky-deep);
   outline-offset: -2px;
   border-radius: 10px;
 }
@@ -1298,9 +947,10 @@
   background: var(--gh-p);
   color: var(--gh-i);
 }
+/* 마우스로 누른 뒤에는 고리를 두지 않는다(focus-within 아님) — 키보드로 닿을 때만 */
 .ms .todo-pill:focus-visible,
-.ms .todo-pill:focus-within {
-  outline: 2px solid var(--ink);
+.ms .todo-pill:has(:focus-visible) {
+  outline: 2px solid var(--sky-deep);
   outline-offset: 2px;
 }
 .ms .todo-xf {
@@ -1348,7 +998,7 @@
   cursor: pointer;
 }
 .ms .todo-xf-x:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--sky-deep);
 }
 .ms .todo-xf input {
   all: unset;
@@ -1374,7 +1024,7 @@
   opacity: 0.45;
 }
 .ms .todo-xf input:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--sky-deep);
   outline-offset: 1px;
 }
 
@@ -1453,7 +1103,7 @@
 .ms .todo-actions .todo-pill {
   margin-right: auto;
 }
-/* 수정 화면은 ★ 중요 · 📎 첨부를 왼쪽에 붙여 두고 첨부 뒤에서 벌린다 */
+/* 수정 화면은 ★ 중요 · 첨부를 왼쪽에 붙여 두고 첨부 뒤에서 벌린다 */
 .ms .todo-actions .todo-pill.imp {
   margin-right: 0;
 }
@@ -1502,7 +1152,7 @@
   cursor: default;
 }
 .ms .todo-btn:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--sky-deep);
   outline-offset: 2px;
 }
 
@@ -1566,7 +1216,7 @@
   background: var(--world-i);
 }
 .ms .todo-segs label:has(:focus-visible) {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--sky-deep);
   outline-offset: 1px;
 }
 .ms .todo-kv {
@@ -1739,4 +1389,186 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ── 시트 「하늘 계기판」 덧칠(2026-12-17) — 휴대폰은 아래에서 올라오는 흰 판, 데스크톱은 오른쪽에서 열리는 흰 판(시안 chosen/todo.html#sheet) ── */
+.ms .todo-dim {
+  background: oklch(0.25 0.035 250 / 0.28);
+}
+.ms .todo-panel {
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+}
+.ms .todo-handle {
+  background: var(--line);
+}
+@media (min-width: 761px) {
+  .ms .todo-panel {
+    top: 0;
+    bottom: 0;
+    left: auto;
+    right: 0;
+    width: min(100%, 460px);
+    max-height: none;
+    padding: 22px 28px 24px;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    opacity: 1;
+    transform: translateX(105%);
+    transition: transform 0.3s var(--ease);
+  }
+  .ms .todo-sheet.on .todo-panel {
+    transform: translateX(0);
+  }
+}
+.ms .todo-new-t {
+  font-weight: 700;
+}
+.ms :is(.todo-new-b, .todo-xf input) {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.ms .todo-pill {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+.ms .todo-pill.on,
+.ms .todo-pill.imp.on {
+  border-color: transparent;
+  background: var(--sky-soft);
+  color: var(--sky-deep);
+  font-weight: 700;
+}
+.ms .todo-btn {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 700;
+}
+.ms .todo-btn:hover:not(:disabled) {
+  background: var(--sky-soft);
+}
+.ms .todo-btn.primary {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.ms .todo-btn.primary:hover:not(:disabled) {
+  background: oklch(0.33 0.04 250);
+}
+.ms .todo-btn.danger {
+  border-color: var(--alert);
+  background: var(--alert);
+}
+.ms .todo-btn.danger:hover:not(:disabled) {
+  background: oklch(0.5 0.2 27);
+}
+.ms .todo-dt-imp {
+  color: var(--sky-deep);
+}
+.ms .todo-dt h3 {
+  font-weight: 700;
+}
+/* 상세의 상태 고르기 — 시안 seg2: 옅은 하늘 바탕 위, 고른 칸은 흰 칩 + 잉크 글자 */
+.ms .todo-segs {
+  border-radius: 12px;
+  background: var(--sky-field);
+}
+.ms .todo-segs label {
+  border-radius: 9px;
+}
+.ms .todo-segs label.on,
+.ms .todo-segs :is(.seg-todo, .seg-progress, .seg-done).on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px oklch(0.25 0.035 250 / 0.12);
+}
+.ms .todo-confirm {
+  border-radius: 12px;
+  background: var(--alert-soft);
+}
+.ms .todo-toast {
+  border-radius: 10px;
+  font-weight: 600;
+}
+/* 시트 머리 — 시트 이름 + 닫기(시안 todo.html #sheet 「할 일 등록 ×」) */
+.ms .todo-sheet-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.ms .todo-sheet-h h2 {
+  font: 700 17px / 1.3 var(--kr);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.ms .todo-x {
+  all: unset;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -6px;
+  border-radius: 9px;
+  color: var(--sub);
+  cursor: pointer;
+}
+.ms .todo-x:hover {
+  background: var(--sky-soft);
+  color: var(--ink);
+}
+.ms .todo-sheet-h .todo-x svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* 시트 안 선 아이콘 — 컬러 이모지 대신 */
+.ms .todo-pill {
+  gap: 6px;
+}
+.ms .todo-sheet :is(.todo-pill, .todo-file em) svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms .todo-file em {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* 시트 닫기 포커스 고리 — 시트 안 다른 고리와 같은 sky-deep(DIRECTION 색 표 — 포커스) */
+.ms .todo-x:focus-visible {
+  outline: 2px solid var(--sky-deep);
+  outline-offset: 2px;
+}
+/* 완료 기록 — 막대 날짜 줄과 첫 묶음 사이를 판 안 간격만큼 띄운다 */
+.ms .dbars {
+  margin-bottom: 18px;
+}
+/* PIN 보기 — 아이콘 옆에 글자(시안 pin.html 「PIN 보기」) */
+.ms .pin .eye {
+  grid-auto-flow: column;
+  gap: 6px;
+  width: auto;
+  padding: 0 10px;
+  font: 600 12.5px / 1 var(--kr);
+}
+@media (max-width: 760px) {
+  .ms .todo-x {
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+  }
 }

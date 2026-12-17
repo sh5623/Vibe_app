@@ -96,6 +96,7 @@ export default function AddToTodo({ item, onNotify }: AddToTodoProps) {
       </button>
       {open && (
         <PinDialog
+          repo={item.repo}
           lockedUntil={session.data?.lockedUntil ?? null}
           configError={session.error?.code === 'TODO_NOT_CONFIGURED'}
           onClose={close}
@@ -107,10 +108,13 @@ export default function AddToTodo({ item, onNotify }: AddToTodoProps) {
 
 /** 최상위 레이어(showModal)라 하단 탭 바까지 덮는다. Esc·바깥 누름·취소로 닫힌다 */
 function PinDialog({
+  repo,
   lockedUntil,
   configError,
   onClose,
 }: {
+  /** 담을 레포 — 창 안에서 무엇을 담는지 보인다 */
+  repo: string
   lockedUntil: string | null
   configError: boolean
   onClose: () => void
@@ -137,7 +141,9 @@ function PinDialog({
     >
       <div className="pin-in">
         <h2 id="pinDlgT">PIN을 입력하세요</h2>
-        <p>입력하면 바로 TO-DO에 담아요.</p>
+        <p>
+          <b>{repo}</b> — 입력하면 바로 TO-DO에 담아요.
+        </p>
         <PinGate compact lockedUntil={lockedUntil} configError={configError} />
         <div className="acts">
           <button type="button" className="btn ghost" onClick={() => ref.current?.close()}>

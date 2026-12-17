@@ -35,42 +35,56 @@ test('tab bar switches routes and the top views nav is hidden', async ({ page })
   await expect(bar.getByRole('link', { name: 'TO-DO' })).toHaveAttribute('aria-current', 'page')
 })
 
-test('PIN screen keeps its own pale background under the shared shell', async ({ page }) => {
+test('PIN 화면은 머리줄(로고 · 보기 전환)만 두고 요약 판 · 날짜 · 잠그기 버튼이 없다', async ({
+  page,
+}) => {
   await api(page)
   await page.goto('/morning-signal/todo')
   await expect(page.getByText('본인 확인')).toBeVisible()
-  await expect(page.locator('.ms .aurora')).toHaveCount(1)
-  await expect(page.locator('.sky')).toHaveCount(0)
-  await expect(page.getByRole('heading', { level: 1, name: 'Morning Signal' })).toBeVisible()
+  await expect(page.locator('.td-stage .pin')).toHaveCount(1)
+  await expect(page.locator('.sum')).toHaveCount(0)
+  await expect(page.locator('.aurora')).toHaveCount(0)
+  // 시안(chosen/pin.html)처럼 판 제목이 이 화면의 h1 — 로고는 제목이 아니다
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('본인 확인')
+  await expect(page.locator('.top .brand')).toHaveText('Morning Signal')
   await expect(page.locator('html')).toHaveAttribute('data-ms-theme', 'light')
-  await expect(page.locator('.step')).toHaveCount(0)
+  await expect(page.locator('.datenav')).toHaveCount(0)
   await expect(page.getByRole('button', { name: '다시 잠그기' })).toHaveCount(0)
 })
 
-test('PIN 판의 자리와 색은 개편 전 그대로', async ({ page }) => {
-  // 2026-12-15 개편에서 사용자가 「기존 화면 유지」를 골랐다 — 바깥 토큰이 바뀌어도 이 값은 움직이지 않는다
+test('PIN 판 — 흰 카드 · 하늘 계기판 글꼴 · 데스크톱 가운데 360 · 휴대폰 양옆 여백 16', async ({
+  page,
+}) => {
+  // 2026-12-17 개편: 동작은 그대로 두고 색 · 글꼴만 새 방향으로(BRIEF)
   await api(page)
   for (const [width, want] of [
-    [390, { x: 16, y: 100, w: 358 }],
-    [1440, { x: 540, y: 128, w: 360 }],
+    [390, { x: 16, w: 358 }],
+    [1440, { x: 540, w: 360 }],
   ] as const) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/morning-signal/todo')
     await expect(page.getByText('본인 확인')).toBeVisible()
     const b = await page.locator('.pin').boundingBox()
-    expect({ x: b?.x, y: b?.y, w: b?.width }).toEqual(want)
+    expect({ x: b?.x, w: b?.width }).toEqual(want)
+    // 머리줄 아래에 온다
+    const top = await page.locator('.top').boundingBox()
+    expect(b?.y ?? 0).toBeGreaterThan((top?.y ?? 0) + (top?.height ?? 0))
   }
   const pin = page.locator('.pin')
-  await expect(pin).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-  await expect(pin).toHaveCSS('color', 'rgb(15, 23, 42)')
-  await expect(pin).toHaveCSS('border-top-color', 'rgb(219, 229, 246)')
-  expect(await pin.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Gothic A1/)
+  await expect(pin).toHaveCSS('background-color', 'oklch(1 0 0)')
+  expect(await pin.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Pretendard/)
+  // 칸 넷 — 손가락 칸 44px 이상
+  const slots = await pin
+    .locator('.slot')
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))
+  expect(slots).toHaveLength(4)
+  for (const h of slots) expect(h).toBeGreaterThanOrEqual(44)
 })
 
 test('좁은 휴대폰부터 데스크톱까지 가로 스크롤이 없다', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedImportant() })
   await page.goto('/morning-signal/todo')
-  await expect(page.locator('.todo-board > .pan')).toHaveCount(4)
+  await expect(page.locator('.todo-board .pan')).toHaveCount(3)
   for (const width of [360, 375, 390, 768, 980, 981, 1440]) {
     await page.setViewportSize({ width, height: 812 })
     await expect
@@ -87,7 +101,7 @@ test('content is not hidden behind the tab bar', async ({ page }) => {
   // 스크롤이 끝날 때까지 상태로 기다린다 — 마지막 칸 아래 끝이 탭 바 위에 와야 한다
   await expect
     .poll(async () => {
-      const last = await page.locator('.pan[data-panel="gh"]').boundingBox()
+      const last = await page.locator('.main.news > .rail').boundingBox()
       const bar = await page.locator('.tabbar').boundingBox()
       return (last?.y ?? 0) + (last?.height ?? 0) - ((bar?.y ?? 0) + 1)
     })
@@ -101,7 +115,7 @@ test('열린 TO-DO 에 다시 잠그기 버튼이 없고, 세션이 잠기면 PI
     await page.goto('/morning-signal/todo')
     await expect(page.getByRole('heading', { name: '남은 일', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '다시 잠그기' })).toHaveCount(0)
-    await expect(page.locator('.sky').getByRole('button')).toHaveCount(0)
+    await expect(page.locator('.top').getByRole('button')).toHaveCount(0)
     // 세션 만료를 흉내: 모의 API 세션을 잠금으로 돌리고 새로 읽는다
     state.unlocked = false
     await page.reload()
@@ -204,7 +218,7 @@ test('digits are masked after a moment and eye reveals them', async ({ page }) =
   await expect(page.locator('.pin .slot').nth(1)).toContainText('2')
 })
 
-// ── 보드 — 하늘 띠(날짜 · 상태별 수 · 블록)와 판 넷 ─────────────────────────
+// ── 보드 — 요약 판(메타 · 한 줄 · 거르기 칸 셋 · 마감 임박)과 판 셋(남은 일 | 중요 · 완료 기록) ─────────
 
 function seedDay() {
   return [
@@ -259,28 +273,34 @@ function seedDay() {
 }
 
 const pendingRows = (page: Page) => page.locator('.todo-pending .trow')
-const card = (page: Page, area: string) => page.locator(`.todo-board > [data-area="${area}"]`)
+/** 자리 이름 — list · imp · done 은 판, due 는 요약 판의 마감 임박 칸 */
+const card = (page: Page, area: string) => page.locator(`[data-area="${area}"]`)
+/** 요약 판의 거르기 칸(전체 · 진행 중 · 할 일) */
+const flt = (page: Page, f: 'all' | 'progress' | 'todo') =>
+  page.locator(`.td-sum .kpi[data-f="${f}"] .k-btn`)
 
-test('하늘 띠는 상태별 수와 블록, 아래에 판 넷', async ({ page }) => {
+test('요약 판은 상태별 수와 눈금, 아래에 판 셋', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedDay() })
   await page.goto('/morning-signal/todo')
-  await expect(page.locator('.todo-board > .pan h2')).toHaveText([
-    '중요',
-    '남은 일',
-    '마감 임박',
-    '완료 기록',
+  await expect(page.locator('.todo-board .pan h2')).toHaveText(['남은 일', '중요', '완료 기록'])
+  // 진행 중 2 · 할 일 3 · 오늘 완료 1(어제 완료 「어린이집 서류 제출」은 세지 않는다)
+  await expect(page.locator('.td-sum .meta span')).toHaveText([
+    '10월 23일 금요일',
+    '오늘 완료 1',
+    '3일 안 마감 1',
   ])
-  // 진행 중 2 · 할 일 3 · 오늘 완료 1(어제 완료 「어린이집 서류 제출」은 세지 않는다), 블록 = 6
-  await expect(page.locator('.sky .dt')).toHaveText('10월 23일 금요일')
-  await expect(page.locator('.tot')).toHaveText('5남은 일')
-  await expect(page.locator('h1 .slim > span')).toHaveText(['진행 중 2', '할 일 3'])
-  await expect(page.locator('.sub')).toHaveText('오늘 완료 1 · 3일 안 마감 1')
-  await expect(page.locator('.bar i')).toHaveCount(6)
-  // 데스크톱은 문장 제목과 색 이름표
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await expect(page.locator('h1 .wide')).toHaveText('남은 일 5개 — 진행 중 2 · 할 일 3')
-  await expect(page.locator('h1 .slim')).toBeHidden()
-  await expect(page.locator('.lg li')).toHaveText(['진행 중 2', '할 일 3', '오늘 완료 1'])
+  await expect(page.locator('.td-sum .headline')).toHaveText('남은 일 5개 — 진행 중 2 · 할 일 3')
+  await expect(page.locator('.td-sum .tot')).toHaveText('5남은 일')
+  await expect(page.locator('.td-sum .kpi[data-f] .k-l')).toHaveText(['전체', '진행 중', '할 일'])
+  await expect(page.locator('.td-sum .kpi[data-f] .k-n')).toHaveText(['5', '2', '3'])
+  // 눈금 한 개 = 남은 일 한 건 — 진행 중이 앞, 마감 임박은 빨강(.soon)
+  const all = page.locator('.td-sum .kpi[data-f="all"] .tk')
+  await expect(all).toHaveCount(5)
+  await expect(all.nth(0)).toHaveClass(/\bip\b/)
+  await expect(all.nth(1)).toHaveClass(/\bip\b/)
+  await expect(all.nth(2)).toHaveClass(/\btd\b/)
+  await expect(all.and(page.locator('.soon'))).toHaveCount(1)
+  await expect(page.locator('.td-sum .tk')).toHaveCount(10)
 })
 
 test('중요 · 마감 임박 판과 빈 상태', async ({ page }) => {
@@ -294,11 +314,12 @@ test('중요 · 마감 임박 판과 빈 상태', async ({ page }) => {
   await expect(imp.locator('.tasks > li').nth(1)).toContainText('마감 11/7 (토) · 15일 남음')
   // 마감 임박 = 3일 안(지난 것 포함) — 10/25 「자동차」만. 10/27 은 4일 뒤
   const due = card(page, 'due')
-  await expect(due.locator('.pan-h')).toContainText('3일 안')
-  await expect(due.locator('.tasks > li')).toHaveCount(1)
-  await expect(due.locator('.tasks > li')).toContainText('자동차 보험 갱신 비교')
-  await expect(due.locator('.pill')).toHaveText('2일 남음')
-  await expect(due.locator('.trow-mt')).toHaveText('마감 10/25 (일)')
+  await expect(due.locator('.k-l')).toContainText('3일 안')
+  await expect(due.locator('.k-l .cnt')).toHaveText('1')
+  await expect(due.locator('.due-rows > li')).toHaveCount(1)
+  await expect(due.locator('.due-rows > li')).toContainText('자동차 보험 갱신 비교')
+  await expect(due.locator('.left')).toHaveText('2일 남음')
+  await expect(due.locator('.when')).toHaveText('10/25 (일)')
   // 줄을 누르면 상세가 열린다
   await due.getByRole('button', { name: '자동차 보험 갱신 비교' }).click()
   await expect(page.getByRole('dialog', { name: '할 일 상세' })).toBeVisible()
@@ -347,15 +368,17 @@ test('Add를 누르면 만들기 시트가 열린다', async ({ page }) => {
 test('거르기 진행 중이면 진행 중만', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedImportant() })
   await page.goto('/morning-signal/todo')
-  const seg = card(page, 'list').getByRole('group', { name: '상태로 거르기' })
-  await expect(seg.getByRole('button')).toHaveText(['전체', '할 일', '진행 중'])
-  await expect(seg.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
-  await seg.getByRole('button', { name: '진행 중' }).click()
-  await expect(seg.getByRole('button', { name: '진행 중' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(flt(page, 'all')).toHaveAttribute('aria-pressed', 'true')
+  await expect(card(page, 'list').locator('.pan-h small')).toHaveText('5건')
+  await flt(page, 'progress').click()
+  await expect(flt(page, 'progress')).toHaveAttribute('aria-pressed', 'true')
+  await expect(flt(page, 'all')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.td-sum .kpi[data-f="progress"]')).toHaveClass(/\bon\b/)
   // 중요(진행 중) 「주말 장보기」 + 「자동차」 — 할 일은 빠진다
   await expect(pendingRows(page)).toHaveCount(2)
   await expect(pendingRows(page).locator('.pill')).toHaveText(['진행 중', '진행 중'])
-  await seg.getByRole('button', { name: '할 일' }).click()
+  await expect(card(page, 'list').locator('.pan-h small')).toHaveText('2건')
+  await flt(page, 'todo').click()
   await expect(pendingRows(page)).toHaveCount(3)
   await expect(pendingRows(page).locator('.pill')).toHaveText(['할 일', '할 일', '할 일'])
   // 거르기는 배지·상태 수에 영향이 없다
@@ -365,7 +388,7 @@ test('거르기 진행 중이면 진행 중만', async ({ page }) => {
 test('거르기에 맞는 일이 없으면 안내', async ({ page }) => {
   await api(page, { unlocked: true, seed: [makeTodo({ title: '할 일 하나' })] })
   await page.goto('/morning-signal/todo')
-  await card(page, 'list').getByRole('button', { name: '진행 중' }).click()
+  await flt(page, 'progress').click()
   await expect(card(page, 'list')).toContainText('이 상태의 할 일이 없어요')
 })
 
@@ -487,15 +510,17 @@ test('휴대폰 폭(375): 완료 기록 막대가 넘치지 않는다', async ({
 test('휴대폰: 손으로 누르는 것은 44px 이상', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedImportant() })
   await page.goto('/morning-signal/todo')
-  await expect(page.locator('.todo-board > .pan')).toHaveCount(4)
-  const small = await page.locator('.todo-board button').evaluateAll((els) =>
-    els
-      .map((el) => {
-        const r = el.getBoundingClientRect()
-        return { n: el.getAttribute('aria-label') ?? el.textContent, w: r.width, h: r.height }
-      })
-      .filter((x) => x.w < 44 || x.h < 44)
-  )
+  await expect(page.locator('.todo-board .pan')).toHaveCount(3)
+  const small = await page
+    .locator('.todo-board button, .td-sum .kpi[data-f], .td-sum .due-rows button')
+    .evaluateAll((els) =>
+      els
+        .map((el) => {
+          const r = el.getBoundingClientRect()
+          return { n: el.getAttribute('aria-label') ?? el.textContent, w: r.width, h: r.height }
+        })
+        .filter((x) => x.w < 44 || x.h < 44)
+    )
   expect(small).toEqual([])
 })
 
@@ -518,28 +543,25 @@ test('하단 탭 TO-DO 배지 = 남은 일 수', async ({ page }) => {
   await expect(page.locator('.tabbar .bdg')).toHaveText('5')
 })
 
-test('휴대폰: Add가 남은 일 제목 오른쪽, 거르기는 그 아래', async ({ page }) => {
+test('휴대폰: Add가 남은 일 제목 오른쪽', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedDay() })
   await page.goto('/morning-signal/todo')
   const list = card(page, 'list')
   const h = await list.locator('h2').boundingBox()
   const add = await list.locator('.add').boundingBox()
-  const seg = await list.locator('.flt').boundingBox()
   const box = await list.boundingBox()
-  if (!h || !add || !seg || !box) throw new Error('상자를 못 찾음')
+  if (!h || !add || !box) throw new Error('상자를 못 찾음')
   // 같은 줄: Add 가 제목 오른쪽, 세로 가운데가 맞는다
   expect(add.x).toBeGreaterThan(h.x + h.width)
   expect(Math.abs(add.y + add.height / 2 - (h.y + h.height / 2))).toBeLessThanOrEqual(4)
   expect(add.height).toBeGreaterThanOrEqual(44)
   // 판 오른쪽 안쪽 여백에 붙는다
   expect(Math.round(box.x + box.width - (add.x + add.width))).toBeLessThanOrEqual(18)
-  // 거르기는 그 아래 한 줄
-  expect(seg.y).toBeGreaterThanOrEqual(add.y + add.height)
   await noHorizontalScroll(page)
 })
 
 const areas = (page: Page) =>
-  page.locator('.todo-board > .pan').evaluateAll((els) =>
+  page.locator('.todo-board .pan').evaluateAll((els) =>
     Object.fromEntries(
       els.map((el) => {
         const { left, top, bottom, width } = el.getBoundingClientRect()
@@ -548,17 +570,20 @@ const areas = (page: Page) =>
     )
   )
 
-test('휴대폰 판 순서 — 중요 → 남은 일 → 마감 임박 → 완료 기록', async ({ page }) => {
+test('휴대폰 판 순서 — 요약 → 남은 일 → 중요 → 완료 기록', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedDay() })
   await page.goto('/morning-signal/todo')
-  await expect(page.locator('.todo-board > .pan')).toHaveCount(4)
-  const order = Object.entries(await areas(page))
-    .sort(([, a], [, b]) => a.top - b.top)
+  await expect(page.locator('.todo-board .pan')).toHaveCount(3)
+  const a = await areas(page)
+  const order = Object.entries(a)
+    .sort(([, x], [, y]) => x.top - y.top)
     .map(([k]) => k)
-  expect(order).toEqual(['imp', 'list', 'due', 'done'])
+  expect(order).toEqual(['list', 'imp', 'done'])
+  const sum = await page.locator('.td-sum').boundingBox()
+  expect((sum?.y ?? 0) + (sum?.height ?? 0)).toBeLessThan(a.list?.top ?? 0)
 })
 
-test('데스크톱: 왼쪽 남은 일 · 오른쪽 중요와 마감 임박 · 아래 완료 기록', async ({ page }) => {
+test('데스크톱: 왼쪽 넓은 남은 일 · 오른쪽 곁단(중요 위 · 완료 기록 아래)', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedImportant() })
   for (const width of [1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
@@ -568,10 +593,10 @@ test('데스크톱: 왼쪽 남은 일 · 오른쪽 중요와 마감 임박 · �
     const near = (x?: number, y?: number) =>
       expect(Math.abs((x ?? 0) - (y ?? 999))).toBeLessThanOrEqual(1)
     near(a.list?.top, a.imp?.top)
-    near(a.imp?.left, a.due?.left)
-    expect(a.imp?.left).toBeGreaterThan(a.list?.left ?? 9999)
-    expect(a.done?.top).toBeGreaterThan(a.list?.bottom ?? 9999)
-    near((a.done?.left ?? 0) + (a.done?.width ?? 0), (a.due?.left ?? 0) + (a.due?.width ?? 0))
+    near(a.imp?.left, a.done?.left)
+    expect(a.imp?.left).toBeGreaterThan((a.list?.left ?? 0) + (a.list?.width ?? 9999))
+    expect(a.done?.top).toBeGreaterThan(a.imp?.bottom ?? 9999)
+    expect((a.list?.width ?? 0) / (a.imp?.width ?? 1)).toBeGreaterThan(1.8)
   }
 })
 
@@ -667,7 +692,7 @@ test('edit turns important off and it leaves the 중요 card', async ({ page }) 
   await page.goto('/morning-signal/todo')
   await page.locator('.todo-pending .trow-tx').filter({ hasText: '민수 결혼식 참석' }).click()
   const detail = page.getByRole('dialog', { name: '할 일 상세' })
-  await expect(detail.getByText('IMPORTANT', { exact: true })).toBeVisible()
+  await expect(detail.locator('.todo-dt-imp')).toHaveText('★ 중요')
   await detail.getByRole('button', { name: '수정' }).click()
   await detail.getByLabel('제목').fill('민수 결혼식 참석!')
   const toggle = detail.getByRole('button', { name: '★ 중요' })
@@ -849,7 +874,9 @@ test('empty state', async ({ page }) => {
   await api(page, { unlocked: true })
   await page.goto('/morning-signal/todo')
   await expect(page.getByText('남은 일이 없어요. Add로 첫 할 일을 넣어 보세요.')).toBeVisible()
-  await expect(page.locator('.bar i')).toHaveCount(0)
+  await expect(page.locator('.td-sum .headline')).toHaveText('아직 할 일이 없어요')
+  await expect(page.locator('.td-sum .tk')).toHaveCount(0)
+  await expect(page.locator('.td-sum .k-zero').first()).toHaveText('없음')
   await expect(page.locator('.tabbar .bdg')).toHaveCount(0)
 })
 
@@ -866,6 +893,19 @@ async function openCreate(page: Page) {
   await expect(sheet).toBeVisible()
   return sheet
 }
+
+test('시트 머리에 이름과 닫기, 옵션 칩은 선 아이콘(컬러 이모지 없음)', async ({ page }) => {
+  await api(page, { unlocked: true, seed: seedDay() })
+  await page.goto('/morning-signal/todo')
+  const sheet = await openCreate(page)
+  await expect(sheet.locator('.todo-sheet-h h2')).toHaveText('할 일 만들기')
+  // 열리면 닫기가 아니라 제목 칸에 포커스
+  await expect(sheet.getByPlaceholder('할 일을 입력하세요')).toBeFocused()
+  await expect(sheet.locator('.todo-pills')).not.toContainText(/[\u{1F300}-\u{1FAFF}]/u)
+  await expect(sheet.locator('.todo-pills svg')).toHaveCount(3)
+  await sheet.getByRole('button', { name: '닫기' }).click()
+  await expect(sheet).toBeHidden()
+})
 
 test('create with title only appears in pending', async ({ page }) => {
   await api(page, { unlocked: true, seed: seedDay() })
@@ -884,10 +924,10 @@ test('create with date time link', async ({ page }) => {
   await page.goto('/morning-signal/todo')
   const sheet = await openCreate(page)
   await sheet.getByPlaceholder('할 일을 입력하세요').fill('문화센터 예약')
-  await sheet.getByRole('button', { name: '📅 날짜' }).click()
+  await sheet.getByRole('button', { name: '날짜', exact: true }).click()
   await sheet.getByLabel('날짜', { exact: true }).fill('2026-10-27')
   await sheet.getByLabel('시간', { exact: true }).fill('10:00')
-  await sheet.getByRole('button', { name: '🔗 링크' }).click()
+  await sheet.getByRole('button', { name: '링크', exact: true }).click()
   await sheet.getByLabel('링크', { exact: true }).fill('culture.example.com')
   await sheet.getByRole('button', { name: '추가' }).click()
   const row = page.locator('.todo-pending .trow').filter({ hasText: '문화센터 예약' })
@@ -1032,17 +1072,17 @@ test('detail shows fields and changes status', async ({ page }) => {
   await page.locator('.todo-pending .trow-tx').filter({ hasText: '문화센터 겨울학기 예약' }).click()
   const detail = page.getByRole('dialog', { name: '할 일 상세' })
   await expect(detail.getByRole('heading', { name: '문화센터 겨울학기 예약' })).toBeVisible()
-  for (const k of ['날짜', '링크', '추가'])
+  // 목록과 같은 말 — 마감 · 등록
+  for (const k of ['마감', '링크', '등록'])
     await expect(detail.getByText(k, { exact: true })).toBeVisible()
   await expect(detail.getByText('10/27 (화) 10:00')).toBeVisible()
   await detail.getByRole('radio', { name: '진행 중' }).click()
   await expect(detail.getByRole('radio', { name: '진행 중' })).toBeChecked()
-  // 상세 상태 버튼 — 글자 한국어 · 고른 칸 배경 = 진행 중 색(보라)
+  // 상세 상태 버튼 — 글자 한국어 · 고른 칸은 시안 seg2 처럼 옅은 하늘 바탕 위 흰 칩
   await expect(detail.locator('.todo-segs label')).toHaveText(['할 일', '진행 중', '완료'])
-  await expect(detail.locator('.todo-segs label.on')).toHaveCSS(
-    'background-color',
-    'oklch(0.4 0.14 285)'
-  )
+  await expect(detail.locator('.todo-segs label.on')).toHaveCSS('background-color', 'oklch(1 0 0)')
+  // 시트 머리 — 이름과 닫기
+  await expect(detail.locator('.todo-sheet-h h2')).toHaveText('할 일 상세')
   await page.keyboard.press('Escape')
   await expect(detail).toBeHidden()
   await expect(
@@ -1109,8 +1149,8 @@ test('sheet inputs are at least 16px so iOS Safari does not zoom', async ({ page
   await api(page, { unlocked: true, seed: seedDay() })
   await page.goto('/morning-signal/todo')
   const sheet = await openCreate(page)
-  await sheet.getByRole('button', { name: '📅 날짜' }).click()
-  await sheet.getByRole('button', { name: '🔗 링크' }).click()
+  await sheet.getByRole('button', { name: '날짜', exact: true }).click()
+  await sheet.getByRole('button', { name: '링크', exact: true }).click()
   const sizes = await sheet
     .locator('input:not([type=file]), textarea')
     .evaluateAll((els) => els.map((e) => Number.parseFloat(getComputedStyle(e).fontSize)))

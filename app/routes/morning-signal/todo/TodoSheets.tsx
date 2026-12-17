@@ -59,6 +59,38 @@ export function StatusIcon() {
 
 const EXIT_MS = 320
 
+/** 시트 안 작은 선 아이콘 — 컬러 이모지 대신(색은 값의 뜻에만 · DIRECTION 배치 원칙 4) */
+const ICON = {
+  cal: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+  ),
+  link: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </svg>
+  ),
+  clip: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 6.9" />
+    </svg>
+  ),
+  file: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+    </svg>
+  ),
+  close: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  ),
+}
+
 interface SheetProps {
   open: boolean
   onClose: () => void
@@ -98,10 +130,13 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
   }, [open, onClose])
 
   useEffect(() => {
-    if (shown)
-      panelRef.current
-        ?.querySelector<HTMLElement>('[data-autofocus], button, input, textarea')
-        ?.focus({ preventScroll: true })
+    if (!shown) return
+    // 첫 입력칸(data-autofocus) — 없으면 머리의 닫기 말고 내용의 첫 버튼 · 칸
+    const p = panelRef.current
+    ;(
+      p?.querySelector<HTMLElement>('[data-autofocus]') ??
+      p?.querySelector<HTMLElement>('button:not(.todo-x), input, textarea')
+    )?.focus({ preventScroll: true })
   }, [shown])
 
   if (!mounted) return null
@@ -116,6 +151,13 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
       />
       <div className="todo-panel" role="dialog" aria-modal="true" aria-label={label} ref={panelRef}>
         <div className="todo-handle" aria-hidden="true" />
+        {/* 머리 — 시트 이름과 닫기(시안 todo.html #sheet 「할 일 등록 ×」) */}
+        <div className="todo-sheet-h">
+          <h2>{label}</h2>
+          <button type="button" className="todo-x" aria-label="닫기" onClick={onClose}>
+            {ICON.close}
+          </button>
+        </div>
         {children}
       </div>
     </div>
@@ -230,7 +272,14 @@ function FileList({ files, onRemove }: { files: FileItem[]; onRemove?: (key: num
     <div className="todo-thumbs">
       {files.map((x) => (
         <span key={x.key} className={`todo-file${x.att ? ' done' : ' up'}`}>
-          {x.preview ? <img src={x.preview} alt={x.name} /> : <em>📄 {x.name}</em>}
+          {x.preview ? (
+            <img src={x.preview} alt={x.name} />
+          ) : (
+            <em>
+              {ICON.file}
+              {x.name}
+            </em>
+          )}
           {!x.att && <i className="todo-file-sp" aria-label="올리는 중" role="status" />}
           {onRemove && x.att && (
             <button type="button" aria-label={`${x.name} 빼기`} onClick={() => onRemove(x.key)}>
@@ -425,7 +474,7 @@ export function CreateSheet({ open, onClose, onCreated, notify }: CreateSheetPro
             aria-expanded={show.date}
             onClick={() => setShow((s) => ({ ...s, date: !s.date }))}
           >
-            📅 날짜
+            {ICON.cal}날짜
           </button>
           <button
             type="button"
@@ -433,10 +482,10 @@ export function CreateSheet({ open, onClose, onCreated, notify }: CreateSheetPro
             aria-expanded={show.link}
             onClick={() => setShow((s) => ({ ...s, link: !s.link }))}
           >
-            🔗 링크
+            {ICON.link}링크
           </button>
           <label className={`todo-pill${files.files.length ? ' on' : ''}`}>
-            📎 첨부
+            {ICON.clip}첨부
             <input type="file" multiple accept={ACCEPT} hidden onChange={files.add} />
           </label>
           <ImportantPill
@@ -554,7 +603,7 @@ function DetailView({ t, mode, setMode, onClose, notify, filesPending }: DetailV
 
   return (
     <div className="todo-dt">
-      {t.important && <p className="todo-dt-imp">IMPORTANT</p>}
+      {t.important && <p className="todo-dt-imp">★ 중요</p>}
       <h3>{t.title}</h3>
       <fieldset className="todo-segs">
         <legend className="sr-only">상태</legend>
@@ -573,7 +622,7 @@ function DetailView({ t, mode, setMode, onClose, notify, filesPending }: DetailV
       <dl className="todo-kv">
         {due && (
           <div>
-            <dt>날짜</dt>
+            <dt>마감</dt>
             <dd>{due}</dd>
           </div>
         )}
@@ -606,7 +655,10 @@ function DetailView({ t, mode, setMode, onClose, notify, filesPending }: DetailV
                       {isImage(a.type) && a.url ? (
                         <img src={a.url} alt={a.name} />
                       ) : (
-                        <em>📄 {a.name}</em>
+                        <em>
+                          {ICON.file}
+                          {a.name}
+                        </em>
                       )}
                     </a>
                   ))}
@@ -616,7 +668,7 @@ function DetailView({ t, mode, setMode, onClose, notify, filesPending }: DetailV
           </div>
         )}
         <div>
-          <dt>추가</dt>
+          <dt>등록</dt>
           <dd>{dueText({ dueDate: t.createdDate, dueTime: null })}</dd>
         </div>
       </dl>
@@ -734,7 +786,7 @@ function EditForm({ t, notify, onDone }: { t: Todo; notify: Notify; onDone: () =
           onToggle={() => setD((x) => ({ ...x, important: !x.important }))}
         />
         <label className="todo-pill">
-          📎 첨부
+          {ICON.clip}첨부
           <input type="file" multiple accept={ACCEPT} hidden onChange={files.add} />
         </label>
         <button type="button" className="todo-btn" onClick={onDone}>

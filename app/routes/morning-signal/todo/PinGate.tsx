@@ -305,6 +305,8 @@ export default function PinGate({
     phase === 'success' ? 'ok' : phase === 'fail' || phase === 'clearing' || locked ? 'err' : ''
   const label = phase === 'verifying' ? '확인 중' : phase === 'success' ? '열기 →' : '확인'
 
+  // PIN 화면에서는 판 제목이 그 화면의 h1(시안 chosen/pin.html) — 창(담기 PIN)에서는 h2
+  const Title = compact ? 'h2' : 'h1'
   return (
     <section
       className={`pin${compact ? ' compact' : ''}${out ? ' out' : ''}${disabled ? ' off' : ''}`}
@@ -331,6 +333,7 @@ export default function PinGate({
             <path d="M4 4l16 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           )}
         </svg>
+        <span>{reveal ? '숫자 가리기' : '숫자 보기'}</span>
       </button>
 
       <div
@@ -400,9 +403,9 @@ export default function PinGate({
         {haloKey > 0 && <div className="halo" key={haloKey} />}
       </div>
 
-      <h2 className="pin-title" aria-live="polite">
+      <Title className="pin-title" aria-live="polite">
         <Chars text={title} />
-      </h2>
+      </Title>
       <p className="pin-desc">
         {configError ? (
           'PIN이 아직 설정되지 않았어요'
