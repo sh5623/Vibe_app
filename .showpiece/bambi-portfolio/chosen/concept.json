@@ -1,0 +1,40 @@
+{
+  "id": "mix",
+  "name": "팔랑 + 배경지",
+  "oneLiner": "첫 화면은 C의 팔랑이는 귀, 그 아래는 A의 색지 화보 구성입니다.",
+  "axes": {
+    "layout": "가운데 큰 강아지로 시작해 색면 화보로 이어짐",
+    "typeVoice": "통통한 둥근 글자와 손글씨",
+    "colorAnchor": "하늘색으로 열고 닫으며 가운데는 노랑과 초록 색지",
+    "wowType": "object-3d",
+    "density": "중간",
+    "motionLevel": "M2"
+  },
+  "wow": "귀를 누르면 양쪽 귀가 날개처럼 접혔다 펴지고, 손그림 나비가 귀 끝에서 날아오릅니다.",
+  "references": [
+    "XYZ Type",
+    "Wild One",
+    "Watts Pet"
+  ],
+  "borrowed": "XYZ Type — 통통한 큰 글자와 단색 면만으로 성격을 만든다. Wild One — 반려동물을 색면 하나 위에 크게 세운다. Watts Pet — 구간마다 바탕색을 바꿔 내용이 바뀐 것을 알린다.",
+  "invented": "귀가 나비 날개처럼 움직이는 첫 화면에서 시작해, 같은 하늘색의 인스타그램 구간으로 끝납니다. 포토 갤러리는 저절로 계속 흐릅니다.",
+  "tradeoff": {
+    "gain": "첫 화면은 귀에 집중하고, 모델 이력은 색지 화보로 크게 보입니다.",
+    "cost": "A의 배경지 갈이는 사라지고, 매력 포인트 세 문장이 첫 화면과 바로 아래에 두 번 나옵니다."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": []
+  },
+  "fonts": {
+    "display": "Bagel Fat One",
+    "body": "Pretendard",
+    "label": "Nanum Pen Script"
+  },
+  "colors": {
+    "base": "oklch(0.875 0.062 228)",
+    "support": "oklch(0.31 0.05 42)",
+    "accent": "oklch(0.91 0.14 97)"
+  },
+  "commonPatterns": []
+}

@@ -81,6 +81,7 @@ app/                         # RR7 appDirectory (source root)
 │   ├── dev.tsx              # /dev
 │   ├── dev/                 # /dev 전용 컴포넌트·스타일(dev.css — .dv 범위)·커서 연출(live-edit.ts)
 │   ├── portfolio.tsx        # /portfolio
+│   ├── portfolio/           # /portfolio 전용 첫 화면(FlapHero.tsx)·갤러리(Gallery.tsx)·스타일(portfolio.css — .bp 범위)
 │   ├── invitation.tsx       # /invitation
 │   ├── letter.tsx           # /letter
 │   ├── stock.tsx            # /stock

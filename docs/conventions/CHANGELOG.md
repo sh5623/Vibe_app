@@ -36,6 +36,7 @@
 
 | 날짜 | 무엇에 물렸나 (≤120자 한 줄) | 안착 |
 | --- | --- | --- |
+| 2026-12-19 | 휴대폰 사진(Display P3)을 `cwebp` 로 줄이자 색 프로필이 버려져 /portfolio 사진 채도가 약 14% 흐려짐 | `app/routes/portfolio.tsx` 머리 주석 |
 | 2026-12-17 | showpiece 리뷰 캡처를 e2e 목(`mockApi`)으로 찍자 목이 막은 글꼴 CDN 탓에 대체 글꼴로 찍혀 리뷰어가 「글꼴이 다르다」 No 를 냄 | `e2e/fixtures/mock-api.ts` 머리 주석 |
 | 2026-12-15 | 라우트 CSS 초기화 `.fr p {margin:0}`·`.fr a {color:inherit}`(0,1,1)가 `.fr-lead`·`.fr-btn--primary`(0,1,0)를 덮어 버튼 글자가 사라지고 여백이 없어짐 | `package.json` `check:css-scope`(도구) |
 | 2026-12-15 | `pnpm typecheck` 와 `pnpm test` 를 동시에 돌리자 typegen 이 지운 `.react-router/types` 에 vitest 가 mkdir 하다 ENOENT 로 실패 | `CLAUDE.md` §Commands |
@@ -52,6 +53,12 @@
 | 2026-08-11 | self-improvement 시스템 부트스트랩 — 문서 지형 탐지·라우팅 표 작성 | 이 파일 |
 
 ## §로그 (최신이 위 · 블록 1개 = 작업 단위 1개 · 본문 최대 15블록)
+
+### 2026-12-19 — /portfolio 「팔랑 + 배경지」 개편(showpiece) 중 사진 색
+
+- **계기**: 모델 사진의 흰 테두리를 잘라 내려고 브라우저 캔버스로 다시 만들었더니, 같은 사진인데 초록이 앞서 만든 WebP 사본보다 진했다.
+- **증거**: `sips -g profile` 로 보면 `app/assets/Bambi/` 원본 10장이 모두 Display P3. `cwebp -q 80` 은 기본값이 메타데이터를 버리는 것이라, 사본이 P3 값을 sRGB 로 잘못 읽힌다. 원본과 사본의 평균 채도(화소별 최대-최소): 5번 52.6 → 44.6, 7번 31.7 → 27.3, 8번 23.3 → 19.9. sRGB 로 바꿔 다시 만든 모델 사진은 73.8 → 73.6 으로 원본과 같다. 재발 지점: 아이폰 사진을 줄여 넣는 모든 작업(밤비 사진 추가, `app/assets/doha.jpg` 같은 사진 교체).
+- **변경(문서)**: `app/routes/portfolio.tsx` 머리 주석에 «sRGB 로 바꾸거나 `cwebp -metadata icc`» 한 줄. 사진을 다루는 라우트가 하나뿐이라 상시 로드 문서에는 쓰지 않았다.
 
 ### 2026-12-17 — Morning Signal 「하늘 계기판」 재개편(showpiece) 리뷰 중 캡처 글꼴
 
