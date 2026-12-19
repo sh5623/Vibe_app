@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-view="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts: bambi-portfolio</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: oklch(0.972 0.004 85);
+    --panel: oklch(0.995 0.002 85);
+    --sunk: oklch(0.945 0.004 85);
+    --ink: oklch(0.2 0.01 265);
+    --muted: oklch(0.46 0.012 265);
+    --faint: oklch(0.52 0.01 265);
+    --line: oklch(0.895 0.006 85);
+    --edge: oklch(0 0 0 / 0.12);
+    --accent: oklch(0.5 0.2 268);
+    --ok: oklch(0.47 0.11 155);
+    --warn-bg: oklch(0.95 0.05 85);
+    --warn-ink: oklch(0.42 0.1 65);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: oklch(0.185 0.006 265);
+      --panel: oklch(0.225 0.007 265);
+      --sunk: oklch(0.165 0.006 265);
+      --ink: oklch(0.95 0.004 85);
+      --muted: oklch(0.76 0.01 265);
+      --faint: oklch(0.7 0.01 265);
+      --line: oklch(0.32 0.008 265);
+      --edge: oklch(1 0 0 / 0.16);
+      --accent: oklch(0.8 0.11 268);
+      --ok: oklch(0.8 0.12 155);
+      --warn-bg: oklch(0.33 0.06 70);
+      --warn-ink: oklch(0.9 0.09 85);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); }
+  body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 40px clamp(16px, 3vw, 48px) 80px; }
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; margin-bottom: 28px; }
+  .eyebrow { margin: 0 0 14px; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; letter-spacing: -0.028em; font-weight: 680; overflow-wrap: anywhere; }
+  .lead { margin: 12px 0 0; max-width: 64ch; color: var(--muted); }
+  .meta { margin: 10px 0 0; font: 12.5px/1.4 var(--mono); color: var(--faint); }
+  .id { text-transform: uppercase; }
+  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); }
+  .seg button { padding: 9px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 13px/1 var(--sans); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.14); }
+  .seg small { margin-left: 3px; font: 11px var(--mono); color: var(--faint); }
+  /* The size switch and Enlarge need the script below; without it each frame simply fills its box. */
+  .seg, .expand { visibility: hidden; }
+  .js .seg, .js .expand { visibility: visible; }
+  /* Every column fills the same 12 rows (head, preview, ten sections), so one section lines up across columns. */
+  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(12, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
+  .concept { grid-row: span 12; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  @media (max-width: 960px) {
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .concept { grid-row: auto; grid-template-rows: none; }
+  }
+  .c-head { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
+  .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; }
+  .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .open:hover { color: var(--ink); }
+  .preview { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+  [data-view="mobile"] .cols .preview { aspect-ratio: 4 / 5; }
+  .preview iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
+  [data-view="mobile"] .preview iframe { border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px oklch(0 0 0 / 0.14); }
+  .expand { position: absolute; right: 8px; bottom: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
+  .sec { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .sec > p + p { margin-top: 8px; }
+  .lbl { margin: 0 0 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .one { margin: 0; font-size: 16.5px; line-height: 1.5; font-weight: 560; text-wrap: pretty; overflow-wrap: anywhere; }
+  .body { margin: 0; font-size: 14.5px; line-height: 1.68; text-wrap: pretty; overflow-wrap: anywhere; }
+  .empty { color: var(--faint); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pills:last-child { margin-bottom: 0; }
+  .pill, .ref { border: 1px solid var(--line); background: var(--sunk); font: 500 12px/1 var(--mono); }
+  .pill { padding: 6px 9px; border-radius: 999px; }
+  .pill.acc { border-color: color-mix(in oklch, var(--accent) 45%, transparent); background: color-mix(in oklch, var(--accent) 8%, transparent); color: var(--accent); }
+  .pill.pat { border-color: transparent; background: var(--warn-bg); color: var(--warn-ink); }
+  .pat-none { margin: 0; color: var(--ok); font-size: 14px; font-weight: 560; }
+  .pat-none::before { content: "✓ "; }
+  .strip { display: flex; height: 48px; overflow: hidden; border-radius: 8px; outline: 1px solid var(--edge); outline-offset: -1px; }
+  .strip span + span { box-shadow: inset 1px 0 0 var(--edge); }
+  .unknown { background: repeating-linear-gradient(45deg, var(--sunk) 0 6px, var(--line) 6px 12px); }
+  .swatches { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .swatches li { display: grid; grid-template-columns: 14px 62px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; }
+  .swatches i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .swatches code { font: 12px/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 14px; margin: 0; }
+  .kv dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+  .kv dd { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  .note { display: block; font-size: 13px; color: var(--muted); }
+  .none { color: var(--muted); }
+  .plain { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; }
+  /* Under the columns: who leads on each question, then the recommendation. Leads are shown, never added up. */
+  .compare { max-width: calc(var(--n) * 640px); margin-top: 20px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .cmp-title { margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; }
+  .compare .lead { margin-top: 6px; font-size: 14px; }
+  .cmp { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+  .cmp th, .cmp td { padding: 11px 16px 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .cmp thead th { padding-top: 0; border-top: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .cmp tbody th { width: 22%; font-weight: 600; }
+  .cmp .who { width: 14%; font: 500 13px/1.75 var(--mono); }
+  .tie { margin-right: 6px; color: var(--muted); }
+  .rec { margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .rec-pick { margin: 0 0 6px; font-size: 18px; font-weight: 660; }
+  .rec-pick .id { margin-right: 4px; color: var(--accent); }
+  .switch { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td, .cmp tbody th, .cmp .who { display: block; width: auto; }
+    .cmp td { padding-top: 0; border-top: 0; }
+  }
+  .same { color: var(--muted); }
+  .same-tag { display: inline-block; margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--sunk); color: var(--muted); font: 500 11px/1 var(--mono); white-space: nowrap; }
+  .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .refs li { display: grid; gap: 5px; font-size: 14px; line-height: 1.62; text-wrap: pretty; overflow-wrap: anywhere; }
+  .ref { justify-self: start; padding: 5px 8px; border-radius: 6px; }
+  dialog.zoom { width: min(96vw, 1680px); max-width: none; height: 94vh; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
+  dialog.zoom::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
+  .zbar { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .ztitle { font-weight: 650; }
+  .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .zbar button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
+</style>
+</head>
+<body>
+<main class="page">
+<header class="top">
+<div>
+<p class="eyebrow">showpiece · concepts</p>
+<h1>bambi-portfolio</h1>
+<p class="lead">Each column is a working concept. Try its signature move in the frame, or enlarge it. Pick the one that fits, in your own words; a mix, such as one concept with another's type, is fine too.</p>
+<p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 6/6 · <span class="id">a</span>–<span class="id">c</span> 5/6 · <span class="id">b</span>–<span class="id">c</span> 6/6</p>
+</div>
+<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desktop" aria-pressed="true">Desktop<small>1440</small></button><button type="button" data-view="mobile" aria-pressed="false">Mobile<small>390</small></button></div>
+</header>
+<section class="cols" aria-label="Concepts side by side" style="--n: 3">
+<article class="concept" aria-label="a: 배경지 갈이"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">배경지 갈이</h2><a class="open" href="a/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="a/index.html" title="a: 배경지 갈이" loading="lazy"></iframe><button class="expand" type="button" data-src="a/index.html" data-title="a: 배경지 갈이" aria-label="Enlarge a: 배경지 갈이">Enlarge</button></div><section class="sec"><p class="one">밤비가 «BAMBI»의 M 자리에 앉고, 배경지를 내릴 때마다 다른 촬영 세트가 됩니다.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">material</span><span class="pill">M2 · one staged moment</span></div><p class="body">색지 견본을 누르면 새 배경지가 위에서 펼쳐져 내려오고, 밤비가 아래로 빠졌다가 다음 포즈와 다음 모델 이력으로 올라옵니다.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.87 0.075 5)"></span><span style="flex: 3; background: oklch(0.25 0.035 30)"></span><span style="flex: 1; background: oklch(0.55 0.19 12)"></span></div><ul class="swatches"><li><i style="background: oklch(0.87 0.075 5)"></i><span>Base</span><code>oklch(0.87 0.075 5)</code></li><li><i style="background: oklch(0.25 0.035 30)"></i><span>Support</span><code>oklch(0.25 0.035 30)</code></li><li><i style="background: oklch(0.55 0.19 12)"></i><span>Accent</span><code>oklch(0.55 0.19 12)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Anton + Black Han Sans</strong></dd><dt>body</dt><dd><strong>Wanted Sans</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>전면 색지 무대, 이름 글자 사이에 강아지</dd><dt>Type voice</dt><dd>키 큰 포스터 산세리프</dd><dt>Color anchor</dt><dd>스튜디오 색지, 세트마다 한 색</dd><dt>Move type</dt><dd>material</dd><dt>Density</dt><dd>여유로움</dd><dt>Motion</dt><dd class="same">M2 <span class="same-tag">same as <span class="id">c</span></span></dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">모델 이력을 목록이 아니라 촬영장의 배경지로 넘깁니다. 이름의 M 자리를 밤비가 채웁니다.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><ul class="refs"><li><span class="ref">Wild One</span><span>반려동물을 색면 하나 위에 크게 세워 사진과 배경을 한 덩어리로 보이게 한다.</span></li><li><span class="ref">Watts Pet</span><span>구간마다 바탕색을 바꿔 내용이 바뀐 것을 색으로 알린다.</span></li></ul></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>색지를 누르면 모델 이력 2건이 첫 화면을 떠나지 않고 실제 촬영처럼 나옵니다.</dd><dt>Gives up</dt><dd>밤비가 C보다 작고, 큰 글자와 견본과 설명이 함께 있어 시선이 나뉩니다. 벚꽃 같은 일상 사진은 아래로 밀립니다.</dd></dl></section><section class="sec"><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>배경을 자동으로 지운 컷이라 털끝과 발밑 그림자는 구현 때 더 손질해야 합니다.</li><li>초록 세트의 밤비는 원본 조명의 초록빛이 털에 남아 있습니다.</li></ul></dd></dl></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="b: 한 걸음 뒤로"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">한 걸음 뒤로</h2><a class="open" href="b/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="b/index.html" title="b: 한 걸음 뒤로" loading="lazy"></iframe><button class="expand" type="button" data-src="b/index.html" data-title="b: 한 걸음 뒤로" aria-label="Enlarge b: 한 걸음 뒤로">Enlarge</button></div><section class="sec"><p class="one">벚꽃 아래 밤비로 가득 찬 화면에서 한 걸음 물러나면 화보 9장이 한 판으로 드러납니다.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">scroll-narrative</span><span class="pill">M3 · scroll narrative</span></div><p class="body">스크롤하면 화면을 채운 벚꽃 사진이 뒤로 물러나 9장의 판 안에 자리를 잡습니다. 판에서 사진을 누르면 그 사진으로 다시 다가갑니다.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.985 0.005 130)"></span><span style="flex: 3; background: oklch(0.31 0.045 165)"></span><span style="flex: 1; background: oklch(0.85 0.075 0)"></span></div><ul class="swatches"><li><i style="background: oklch(0.985 0.005 130)"></i><span>Base</span><code>oklch(0.985 0.005 130)</code></li><li><i style="background: oklch(0.31 0.045 165)"></i><span>Support</span><code>oklch(0.31 0.045 165)</code></li><li><i style="background: oklch(0.85 0.075 0)"></i><span>Accent</span><code>oklch(0.85 0.075 0)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Cormorant + Gowun Batang</strong></dd><dt>body</dt><dd><strong>Noto Sans KR</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>전면 사진 한 장이 밀착 인화 판으로 바뀜</dd><dt>Type voice</dt><dd>가는 패션 세리프</dd><dt>Color anchor</dt><dd>거의 흰 바탕, 짙은 초록 글자와 벚꽃 분홍</dd><dt>Move type</dt><dd>scroll-narrative</dd><dt>Density</dt><dd>중간</dd><dt>Motion</dt><dd>M3</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">첫 사진과 갤러리가 따로 있지 않고 같은 판의 가까운 모습과 먼 모습입니다. 모델 이력은 뷰파인더에 초점이 맞을 때 또렷해집니다.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><ul class="refs"><li><span class="ref">Kai Tamaki</span><span>사진 한 장이 화면 전체를 맡고 글자는 가장자리로 물러난다.</span></li><li><span class="ref">Dondre Green</span><span>많은 사진을 한 판에 놓고 하나를 골라 들여다보게 한다.</span></li></ul></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>세 시안 가운데 가장 화보 같고, 사진 9장을 한눈에 봅니다.</dd><dt>Gives up</dt><dd>귀여움보다 우아함이 앞서고, 모델 이력은 화면 세 번 정도를 내려가야 나옵니다.</dd></dl></section><section class="sec"><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><ul class="plain"><li>벚꽃 사진의 더 큰 원본(가로 1800px 이상). 지금 파일은 886px이라 큰 모니터에서 조금 부드럽게 보입니다.</li></ul></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="c: 팔랑"><header class="c-head"><span class="c-id">c</span><h2 class="c-name">팔랑</h2><a class="open" href="c/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="c/index.html" title="c: 팔랑" loading="lazy"></iframe><button class="expand" type="button" data-src="c/index.html" data-title="c: 팔랑" aria-label="Enlarge c: 팔랑">Enlarge</button></div><section class="sec"><p class="one">하늘색 바탕에 밤비가 크게 앉아 있고, 귀를 건드리면 나비 날개처럼 팔랑입니다.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">object-3d</span><span class="pill">M2 · one staged moment</span></div><p class="body">귀를 누르면 양쪽 귀가 날개처럼 접혔다 펴지고, 손그림 나비가 귀 끝에서 날아오릅니다.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.875 0.062 228)"></span><span style="flex: 3; background: oklch(0.31 0.05 42)"></span><span style="flex: 1; background: oklch(0.91 0.14 97)"></span></div><ul class="swatches"><li><i style="background: oklch(0.875 0.062 228)"></i><span>Base</span><code>oklch(0.875 0.062 228)</code></li><li><i style="background: oklch(0.31 0.05 42)"></i><span>Support</span><code>oklch(0.31 0.05 42)</code></li><li><i style="background: oklch(0.91 0.14 97)"></i><span>Accent</span><code>oklch(0.91 0.14 97)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Bagel Fat One</strong></dd><dt>body</dt><dd><strong>Pretendard</strong></dd><dt>label</dt><dd><strong>Nanum Pen Script</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>가운데 큰 강아지, 둘레에 손글씨 주석</dd><dt>Type voice</dt><dd>통통한 둥근 글자와 손글씨</dd><dt>Color anchor</dt><dd>하늘색, 코코아색, 버터 노랑</dd><dt>Move type</dt><dd>object-3d</dd><dt>Density</dt><dd>촘촘함</dd><dt>Motion</dt><dd class="same">M2 <span class="same-tag">same as <span class="id">a</span></span></dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">파피용(프랑스어로 나비)이라는 이름을 귀의 움직임으로 보여 줍니다. Charm Points 는 목록이 아니라 실제 귀, 눈, 얼굴을 가리키는 메모입니다.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><ul class="refs"><li><span class="ref">sidejob</span><span>이력을 큰 낱말로 쓰고 사진은 낱말 곁에 붙인다.</span></li><li><span class="ref">Belle Duffner</span><span>크기가 같은 둥근 카드를 옆으로 넘겨 본다.</span></li><li><span class="ref">XYZ Type</span><span>통통한 큰 글자와 단색 면만으로 성격을 만든다.</span></li></ul></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>밤비의 귀가 화면에서 가장 크고, 매력 포인트를 글보다 먼저 몸으로 보여 줍니다.</dd><dt>Gives up</dt><dd>화보보다 캐릭터 페이지에 가깝고, 모델 이력은 첫 화면에 보이지 않습니다.</dd></dl></section><section class="sec"><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>사진 한 장을 몸통과 귀 두 개로 나눠 돌린 것이라, 귀가 많이 접히는 순간 이음새를 구현 때 더 다듬어야 합니다.</li></ul></dd></dl></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+</section>
+<section class="compare" aria-label="Comparison" style="--n: 3"><h2 class="cmp-title">Comparison</h2><p class="lead">Which concept leads on each question, and why. The rows are not added up: the recommendation follows what the brief puts first.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>밤비의 얼굴과 귀, 인스타그램 버튼이 첫 화면에 있고, 색지를 누르면 모델 이력 2건도 그 자리에서 나옵니다. B와 C는 이력을 보려면 아래로 내려가야 합니다. 다만 귀에 반하게 하는 힘만 보면 C가 가장 셉니다.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="tie">Equal</span><span class="id">b</span>, <span class="id">c</span></td><td>B는 사진 한 장, C는 밤비 한 마리가 화면을 맡고 버튼은 하나뿐입니다. A는 큰 글자, 밤비, 색지 견본, 설명이 함께 보여 시선이 나뉩니다.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">c</span></td><td>파피용은 나비라는 뜻이고 C는 그 귀가 날갯짓합니다. 다른 강아지 페이지에 그대로 옮기면 말이 되지 않습니다. A의 색지와 B의 사진 판은 다른 모델에게도 쓸 수 있습니다.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="id">b</span></td><td>B는 사진을 그대로 쓰고 큰 원본 한 장만 있으면 더 좋아집니다. A와 C는 배경을 지운 컷의 털끝과 귀 이음새를 더 손봐야 합니다.</td></tr></tbody></table><div class="rec"><h3 class="lbl">Recommendation</h3><p class="rec-pick"><span class="id">a</span> 배경지 갈이</p><p class="body">첫 화면의 목적이 «귀에 반함 → 모델 이력 → 인스타그램»인데, A만 이 순서를 한 화면에서 끝냅니다. 색지 스튜디오라 화사하면서 화보 같은 느낌도 함께 납니다.</p><ul class="switch"><li>Pick <span class="id">c</span> instead when 모델 이력보다 밤비의 귀와 귀여움을 기억시키는 것이 더 중요할 때</li><li>Pick <span class="id">b</span> instead when 귀여움보다 패션 화보 같은 분위기와 사진 감상이 더 중요할 때</li></ul></div></section>
+</main>
+<dialog class="zoom" aria-labelledby="zoom-title">
+<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button type="button" class="zclose">Close</button></div>
+<div class="preview"></div>
+</dialog>
+<script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+  // Each concept is drawn at a real window size, then scaled to fit its box: [width, height, top margin].
+  const sizes = { desktop: [1440, 900, 0], mobile: [390, 844, 14] };
+  const fit = (box) => {
+    const frame = box.querySelector('iframe');
+    if (!frame) return;
+    const [w, h, pad] = sizes[root.dataset.view] ?? sizes.desktop;
+    const scale = Math.min(box.clientWidth / w, (box.clientHeight - 2 * pad) / h);
+    if (!(scale > 0)) return;
+    frame.style.width = w + 'px';
+    frame.style.height = h + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+    frame.style.left = Math.max(0, (box.clientWidth - w * scale) / 2) + 'px';
+    frame.style.top = pad + 'px';
+  };
+  const watch = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.preview').forEach((box) => watch.observe(box));
+  const switches = document.querySelectorAll('.seg button');
+  switches.forEach((button) => button.addEventListener('click', () => {
+    root.dataset.view = button.dataset.view;
+    switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    document.querySelectorAll('.preview').forEach(fit);
+  }));
+  const zoom = document.querySelector('dialog.zoom');
+  const zoomBox = zoom.querySelector('.preview');
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.expand');
+    if (!button) return;
+    zoom.querySelector('.ztitle').textContent = button.dataset.title;
+    zoom.querySelector('.zopen').href = button.dataset.src;
+    const frame = document.createElement('iframe');
+    frame.title = button.dataset.title;
+    frame.src = button.dataset.src;
+    zoomBox.replaceChildren(frame);
+    zoom.showModal();
+    fit(zoomBox);
+  });
+  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
+  zoom.addEventListener('close', () => zoomBox.replaceChildren());
+})();
+</script>
+</body>
+</html>

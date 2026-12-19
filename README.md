@@ -13,7 +13,7 @@
 | `/e2e-rail` | e2e-rail Landing | 변경 기준 Playwright E2E 플러그인 소개 랜딩 — 선택 시뮬레이터, 지문·verify 종료 코드, 섀도 모드, 락·워커·샤드, 한계, FAQ |
 | `/showpiece` | showpiece Landing | 디자인 스킬 소개 랜딩(영문) — 스크롤 스티커 보드(질문 → 레퍼런스 → 시안 셋 → 고르기 → 구현 → 검수)와 끌 수 있는 타임라인, 데모 시안 a·b·c 3폭 라이브 비교, 샘플 |
 | `/dev` | Developer Portfolio | 이승호 개발자 포트폴리오 — About · Stack · Work · Contact |
-| `/portfolio` | Bambi Portfolio | 반려견 밤비 포트폴리오 — 갤러리, 무한 스크롤, 드래그 인터랙션 |
+| `/portfolio` | Bambi Portfolio | 반려견 밤비 포트폴리오 — 누르면 팔랑이는 귀, 모델 이력, 저절로 흐르는 사진 갤러리(멈춤·끌기) |
 | `/invitation` | 초대장 | 이벤트 초대카드 인터랙티브 경험 |
 | `/letter` | 편지 | 생일 인증 후 열람하는 편지 시스템 |
 | `/stock` | 주식 대시보드 | 야후 파이낸스 API 연동 실시간 주식 차트 |
@@ -76,6 +76,7 @@ app/
 │   ├── showpiece/           # /showpiece 전용 CSS(.sp 범위)
 │   ├── dev.tsx              # /dev
 │   ├── portfolio.tsx        # /portfolio
+│   ├── portfolio/           # /portfolio 전용 첫 화면(FlapHero)·갤러리(Gallery)·CSS(.bp 범위)
 │   ├── invitation.tsx       # /invitation
 │   ├── letter.tsx           # /letter
 │   ├── stock.tsx            # /stock

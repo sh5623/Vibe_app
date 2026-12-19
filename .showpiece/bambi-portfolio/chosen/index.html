@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A + C 첫 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Black+Han+Sans&family=Nanum+Pen+Script&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--sky:oklch(0.875 0.062 228);--milk:oklch(0.985 0.006 70);--cocoa:oklch(0.31 0.05 42);--butter:oklch(0.91 0.14 97);--yellow:oklch(0.915 0.125 99);--green:oklch(0.78 0.125 150);--blue:oklch(0.48 0.13 252);
+--disp:"Bagel Fat One",sans-serif;--kr:"Bagel Fat One",sans-serif;--ls:-.03em;--h2:clamp(46px,7vw,110px)}
+*{box-sizing:border-box;margin:0}body{font-family:"Pretendard Variable",sans-serif;color:var(--cocoa);background:var(--milk);word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip}a{color:inherit}img{display:block;max-width:100%}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--cocoa);outline-offset:4px}
+.hero{position:relative;background:var(--sky);height:100svh;min-height:640px;overflow:hidden}
+.dog{--w:min(86svh,64vw);position:absolute;left:50%;top:3.5svh;width:var(--w);aspect-ratio:768/1024;margin-left:calc(var(--w)/-2);perspective:1100px}
+.dog img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.eL{transform-origin:40.625% 10.742%}.eR{transform-origin:59.375% 10.742%}
+.ear{position:absolute;z-index:4;top:4%;height:44%;width:34%}.ear.l{left:4%}.ear.r{right:6%}
+h1{position:absolute;z-index:5;left:0;right:0;bottom:3svh;text-align:center;font:400 clamp(60px,13.4vw,232px)/.95 "Bagel Fat One",sans-serif;letter-spacing:-.035em;white-space:nowrap;pointer-events:none}
+.sub{position:absolute;left:3vw;top:28px;font-weight:600;font-size:17px;line-height:1.5}
+.ig{display:inline-flex;align-items:center;height:54px;padding:0 26px;border-radius:27px;background:var(--butter);font-weight:800;font-size:16px;text-decoration:none;transition:transform .2s}.ig:hover{transform:rotate(-2deg) scale(1.03)}
+.hero .ig{position:absolute;z-index:6;right:3vw;top:24px}
+.note{position:absolute;z-index:3;font:400 clamp(28px,2.7vw,42px)/1.02 "Nanum Pen Script",cursive;white-space:nowrap}
+.ar{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:3;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.ar .o{stroke:var(--milk);stroke-width:9}.ar .o path:first-child{stroke:none}.ar.mb{display:none}
+.n1{right:109%;top:15.6%}.n2{left:50%;translate:-50% 0;top:5.2%}.n3{left:93%;top:55.5%}.hint{right:104%;top:40%;opacity:.85}
+.fly{position:absolute;z-index:7;width:58px;pointer-events:none}.fly .wl,.fly .wr,.rest .wl,.rest .wr{transform-origin:32px 28px;transform-box:view-box;animation:w .26s ease-in-out infinite alternate}@keyframes w{to{transform:scaleX(.35)}}.rest{width:64px;display:inline-block}.rest .wl,.rest .wr{animation-duration:1.5s}
+h2{font:400 var(--h2)/.95 var(--disp);letter-spacing:var(--ls)}
+section.s{padding:clamp(72px,10vw,150px) 3vw}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px}.prof{font:400 clamp(19px,1.9vw,28px)/1.35 var(--kr);text-align:right}
+.charm{display:grid;grid-template-columns:5fr 4fr 3fr;gap:20px;margin-top:44px;align-items:end;padding:0;list-style:none}
+.charm img{width:100%;object-fit:cover;border-radius:4px}.charm li:nth-child(1) img,.charm li:nth-child(2) img{aspect-ratio:1/1}.charm li:nth-child(3) img{aspect-ratio:3/4}
+.charm p{font:400 clamp(21px,2.1vw,32px)/1.25 var(--kr);margin-top:16px}
+.work{display:grid;grid-template-columns:1fr 1fr}.work a{display:block;padding:3vw 3vw 48px;text-decoration:none;background:var(--p)}.work a>img{width:100%;aspect-ratio:1;object-fit:cover}
+.work h3{font:400 clamp(28px,3.4vw,52px)/1.1 var(--kr);margin:28px 0 10px}.work p{font-size:17px;line-height:1.6}.work u{font-weight:700;text-underline-offset:5px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding:0;margin:44px -3vw 0;scrollbar-width:none;list-style:none}.strip::-webkit-scrollbar{display:none}.strip li{flex:none}.strip img{height:min(62svh,520px);width:auto;max-width:none;border-radius:4px}
+.ctl{display:flex;gap:8px}.ctl button{width:52px;height:52px;border-radius:4px;background:var(--cocoa);color:var(--milk);font-size:20px}#pp{font-size:14px}
+.end{background:var(--sky);padding:10vw 3vw;text-align:center}.end a.big{display:inline-block;padding:14px 0;font:400 clamp(34px,9vw,150px)/1 var(--disp);letter-spacing:var(--ls);color:var(--blue);text-decoration:none}.end a.big:hover{color:var(--cocoa)}
+@media(max-width:760px),(max-aspect-ratio:1/1){.dog{--w:min(104vw,48svh);top:19svh}h1{font-size:min(15.6vw,11svh);bottom:3.4svh}.sub{left:5vw;top:22px;max-width:40vw;font-size:14px}.hero .ig{right:5vw;top:18px;height:46px;padding:0 18px;font-size:14px}.ar.dt,.hint{display:none}.ar.mb{display:block;stroke-width:4.5}.ar.mb .o{stroke-width:13}.note{font-size:27px}.n1{right:auto;left:6.5%;top:-14%}.n2{top:-4.6%;left:60%}.n3{left:auto;right:21%;top:99.2%}.n3 br{display:none}}
+@media(max-width:760px){.charm{grid-template-columns:1fr 1fr}.charm li:first-child{grid-column:1/-1}.work{grid-template-columns:1fr}.work a{padding:5vw 5vw 40px}section.s{padding-inline:5vw}.strip{margin-inline:-5vw}.strip img{height:300px}.head.p{display:block}.prof{text-align:left;margin-top:18px}.prof br{display:none}.prof span{display:inline-block;margin-right:.55em;white-space:nowrap}section[aria-label="Modeling Work"]>h2{padding-inline:5vw!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section class="hero" id="hero">
+<p class="sub">The cutest Papillon<br>with big pretty ears 🦋</p><a class="ig" href="https://www.instagram.com/bambi.__.i" target="_blank" rel="noopener noreferrer">Follow on Instagram</a>
+<div class="dog" id="dog"><img src="../img/g3-body.webp" alt="정면을 보고 앉아 귀를 활짝 편 밤비"><img class="eL" id="eL" src="../img/g3-earL.webp" alt=""><img class="eR" id="eR" src="../img/g3-earR.webp" alt=""><svg class="ar dt" viewBox="0 0 768 1024" aria-hidden="true"><g class="o"><path id="q1" d="M-62 196C-30 172 6 174 44 196M28 176l17 21-27 5"/><path d="M392 104C420 128 436 158 440 200M426 184l15 19 13-21"/><path d="M706 590C640 560 520 500 428 392M434 420l-8-30 29 9"/></g><g><path d="M-62 196C-30 172 6 174 44 196M28 176l17 21-27 5"/><path d="M392 104C420 128 436 158 440 200M426 184l15 19 13-21"/><path d="M706 590C640 560 520 500 428 392M434 420l-8-30 29 9"/></g></svg><svg class="ar mb" viewBox="0 0 768 1024" aria-hidden="true"><g class="o"><path d="M120 -14C122 14 130 34 146 56M124 48l23 10 3-26"/><path d="M402 12C430 60 442 120 442 190M424 172l18 22 17-24"/><path d="M640 1030C660 1004 664 980 654 946M636 968l17-25 22 21"/></g><g><path d="M120 -14C122 14 130 34 146 56M124 48l23 10 3-26"/><path d="M402 12C430 60 442 120 442 190M424 172l18 22 17-24"/><path d="M640 1030C660 1004 664 980 654 946M636 968l17-25 22 21"/></g></svg><p class="note n1">이쁘고 아주 큰 귀<br>(나비 같은 매력!)</p><p class="note n2">반짝이는 눈망울</p><p class="note n3">활발하고 <br>사랑스러운 성격</p><p class="note hint">귀를 톡 건드려 보세요</p><button class="ear l" aria-label="왼쪽 귀 팔랑이기"></button><button class="ear r" aria-label="오른쪽 귀 팔랑이기"></button></div>
+<h1>HI, I’M BAMBI</h1></section>
+<section class="s"><div class="head p"><h2>Charm Points</h2><p class="prof"><span>밤비 (Bambi)</span><br><span>파피용 (Papillon)</span><br><span>2021년 4월생</span></p></div><ul class="charm">
+<li><img src="../img/g8.webp" alt="벚꽃 아래에서 귀가 바람에 날리는 밤비"><p>이쁘고 아주 큰 귀<br>(나비 같은 매력!)</p></li>
+<li><img src="../img/g2.webp" alt="고개를 갸웃한 밤비, 한쪽 귀털을 땋았다"><p>반짝이는 눈망울</p></li>
+<li><img src="../img/g5.webp" alt="의자 위에서 혀를 내밀고 웃는 밤비"><p>활발하고 사랑스러운 성격</p></li></ul></section>
+<section aria-label="Modeling Work"><h2 style="padding:0 3vw 36px">Modeling Work</h2><div class="work">
+<a href="https://thinkpets.co.kr/product/%EB%8D%B0%EC%9D%BC%EB%A6%AC%EC%BC%80%EC%96%BC-%EC%9D%B4%EC%A7%80%EB%B8%8C%EB%9F%AC%EC%8B%B1-%EA%B0%95%EC%95%84%EC%A7%80-%EB%AF%B8%EC%8A%A4%ED%8A%B8-150ml/297/category/76/display/1/" target="_blank" rel="noopener noreferrer" style="--p:var(--yellow);--t:inherit"><img src="../img/w1.webp" alt="노란 스튜디오에서 미스트와 함께 선 밤비"><h3 style="color:var(--ink)">강아지 미스트 모델</h3><p>펫생각 (ThinkPets)<br>데일리케어 이지브러싱 강아지 미스트 (150ml) 메인 모델<br><u>보러가기</u></p></a>
+<a href="https://drmypet.co.kr/product/%EB%A7%88%EC%9D%B4%ED%8E%AB%EB%8B%A5%ED%84%B0-%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98-%EA%B8%B0%EA%B4%80%EC%A7%80-20-%EC%98%81%EC%96%91%EC%A0%9C/948/category/90/display/1/" target="_blank" rel="noopener noreferrer" style="--p:var(--green);--t:inherit"><img src="../img/w2.webp" alt="초록 스튜디오에서 영양제 옆에 앉은 밤비"><h3 style="color:var(--ink)">강아지 영양제 모델</h3><p>마이펫닥터<br>시그니처 기관지 2.0 영양제 모델<br><u>보러가기</u></p></a></div></section>
+<section class="s"><div class="head"><h2>Photo Gallery</h2><div class="ctl"><button id="pp"></button><button id="pv" aria-label="이전 사진">←</button><button id="nx" aria-label="다음 사진">→</button></div></div><ul class="strip" id="deck" tabindex="0" aria-label="사진 갤러리, 저절로 넘어갑니다"><li><img src="../img/g8.webp" alt="벚꽃 아래에서 귀가 바람에 날리는 밤비" width="886" height="886"></li><li><img src="../img/g3.webp" alt="초록 소파에 앉아 귀를 활짝 편 밤비" width="768" height="1024"></li><li><img src="../img/g1.webp" alt="바닥에 서서 올려다보는 밤비" width="886" height="886"></li><li><img src="../img/g2.webp" alt="고개를 갸웃한 밤비, 한쪽 귀털을 땋았다" width="886" height="886"></li><li><img src="../img/g5.webp" alt="의자 위에서 혀를 내밀고 웃는 밤비" width="768" height="1024"></li><li><img src="../img/g7.webp" alt="줄무늬 쿠션에 턱을 괸 밤비" width="886" height="886"></li><li><img src="../img/g4.webp" alt="흰 울타리 앞에 앉은 밤비" width="886" height="886"></li><li><img src="../img/g6.webp" alt="소파에 엎드린 밤비와 초록 컵" width="886" height="886"></li></ul></section>
+<section class="end"><a class="big" href="https://www.instagram.com/bambi.__.i" target="_blank" rel="noopener noreferrer">Follow on Instagram</a></section>
+<template id="fly"><svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><g class="wl"><path d="M31 27C26 12 12 3 6 9c-5 6 3 18 23 19"/><path d="M30 29C18 29 10 36 14 42c5 6 14-2 17-12"/></g><g class="wr"><path d="M33 27C38 12 52 3 58 9c5 6-3 18-23 19"/><path d="M34 29c12 0 20 7 16 13-5 6-14-2-17-12"/></g><path d="M32 22v15M32 22c-1-5-4-8-7-9M32 22c1-5 4-8 7-9"/></svg></template>
+<script>
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,$=i=>document.getElementById(i),hero=$('hero'),dog=$('dog');
+const ax={eL:[-116,395],eR:[122,395]};
+function flap(id,strong=1){if(still)return;const s=id==='eL'?1:-1,[x,y]=ax[id];const r=a=>'rotate3d('+x+','+y+',0,'+(s*a*strong)+'deg)';
+ $(id).getAnimations().forEach(a=>a.cancel());$(id).animate([{transform:r(0)},{transform:r(58)},{transform:r(-12)},{transform:r(50)},{transform:r(-8)},{transform:r(26)},{transform:r(0)}],{duration:880,easing:'ease-in-out'})}
+function release(side){if(still)return;const f=document.createElement('span');f.className='fly';f.innerHTML=$('fly').innerHTML;const d=dog.getBoundingClientRect(),h=hero.getBoundingClientRect();const x=d.left-h.left+d.width*(side<0?.14:.84),y=d.top-h.top+d.height*.14;f.style.left=x-29+'px';f.style.top=y-24+'px';hero.append(f);
+ const dx=side*(120+Math.random()*220);f.animate([{transform:'translate(0,0) scale(.3) rotate(0)',opacity:0},{transform:'translate('+dx*.3+'px,-40px) scale(1) rotate('+side*18+'deg)',opacity:1,offset:.2},{transform:'translate('+dx*.55+'px,30px) rotate('+-side*10+'deg)',offset:.5},{transform:'translate('+dx+'px,'+-(y+120)+'px) rotate('+side*24+'deg)',opacity:1}],{duration:2600,easing:'ease-in-out'}).onfinish=()=>f.remove()}
+const both=(side)=>{flap('eL');flap('eR');release(side||1);if(!side)release(-1)};
+document.querySelector('.ear.l').onclick=()=>both(-1);document.querySelector('.ear.r').onclick=()=>both(1);
+document.querySelectorAll('.ear').forEach(b=>b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flap(b.classList.contains('l')?'eL':'eR',.55)}));
+setTimeout(()=>both(),900);
+// 갤러리: 초당 45px 로 흐르고, 가리키거나 만지거나 포커스가 있으면 멈춘다
+const deck=$('deck'),one=[...deck.children],N=one.length;for(let k=0;k<2;k++)one.forEach(li=>{const c=li.cloneNode(true);c.setAttribute('aria-hidden','true');c.querySelector('img').alt='';deck.append(c)});
+let run=!still,hold=0,over=false,pos=0,last=0;const loop=()=>deck.children[N].offsetLeft-deck.children[0].offsetLeft;
+const paint=()=>{$('pp').textContent=run?'❚❚':'▶';$('pp').setAttribute('aria-label',run?'자동 넘김 멈추기':'자동 넘김 켜기')};paint();$('pp').onclick=()=>{run=!run;paint()};
+deck.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')over=true});deck.addEventListener('pointerleave',()=>over=false);['pointerdown','touchmove','wheel','keydown'].forEach(t=>deck.addEventListener(t,()=>hold=performance.now()+2500,{passive:true}));
+(function tick(t){const dt=Math.min(60,t-last||0);last=t;const L=loop();if(run&&!over&&t>hold&&document.activeElement!==deck){if(Math.abs(deck.scrollLeft-pos)>2)pos=deck.scrollLeft;pos+=dt*.045;if(pos>=L)pos-=L;deck.scrollLeft=pos}else pos=deck.scrollLeft;requestAnimationFrame(tick)})(0);
+const step=n=>{hold=performance.now()+2500;const L=loop(),w=deck.firstElementChild.offsetWidth+12;if(n<0&&deck.scrollLeft<w)deck.scrollLeft+=L;if(n>0&&deck.scrollLeft>=L)deck.scrollLeft-=L;deck.scrollBy({left:n*w,behavior:still?'auto':'smooth'})};$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+</script></body></html>

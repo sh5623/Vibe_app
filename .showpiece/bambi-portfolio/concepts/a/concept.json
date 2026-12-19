@@ -1,0 +1,41 @@
+{
+  "id": "a",
+  "name": "배경지 갈이",
+  "oneLiner": "밤비가 «BAMBI»의 M 자리에 앉고, 배경지를 내릴 때마다 다른 촬영 세트가 됩니다.",
+  "axes": {
+    "layout": "전면 색지 무대, 이름 글자 사이에 강아지",
+    "typeVoice": "키 큰 포스터 산세리프",
+    "colorAnchor": "스튜디오 색지, 세트마다 한 색",
+    "wowType": "material",
+    "density": "여유로움",
+    "motionLevel": "M2"
+  },
+  "wow": "색지 견본을 누르면 새 배경지가 위에서 펼쳐져 내려오고, 밤비가 아래로 빠졌다가 다음 포즈와 다음 모델 이력으로 올라옵니다.",
+  "references": [
+    "Wild One",
+    "Watts Pet"
+  ],
+  "borrowed": "Wild One — 반려동물을 색면 하나 위에 크게 세워 사진과 배경을 한 덩어리로 보이게 한다. Watts Pet — 구간마다 바탕색을 바꿔 내용이 바뀐 것을 색으로 알린다.",
+  "invented": "모델 이력을 목록이 아니라 촬영장의 배경지로 넘깁니다. 이름의 M 자리를 밤비가 채웁니다.",
+  "tradeoff": {
+    "gain": "색지를 누르면 모델 이력 2건이 첫 화면을 떠나지 않고 실제 촬영처럼 나옵니다.",
+    "cost": "밤비가 C보다 작고, 큰 글자와 견본과 설명이 함께 있어 시선이 나뉩니다. 벚꽃 같은 일상 사진은 아래로 밀립니다."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": [
+      "배경을 자동으로 지운 컷이라 털끝과 발밑 그림자는 구현 때 더 손질해야 합니다.",
+      "초록 세트의 밤비는 원본 조명의 초록빛이 털에 남아 있습니다."
+    ]
+  },
+  "fonts": {
+    "display": "Anton + Black Han Sans",
+    "body": "Wanted Sans"
+  },
+  "colors": {
+    "base": "oklch(0.87 0.075 5)",
+    "support": "oklch(0.25 0.035 30)",
+    "accent": "oklch(0.55 0.19 12)"
+  },
+  "commonPatterns": []
+}
