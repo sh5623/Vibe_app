@@ -5,6 +5,7 @@
   "installCommand": "pnpm install",
   "regions": ["icn1"],
   "rewrites": [
+    { "source": "/ello", "destination": "/ello/index.html" },
     { "source": "/showpiece", "destination": "/showpiece/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]

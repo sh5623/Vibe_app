@@ -14,6 +14,16 @@ const OUT = path.join(ROOT, 'build', 'client')
 // title·description 은 해당 라우트 모듈의 meta() 와 같은 문구로 둔다(app/routes/<route>.tsx).
 const PAGES = [
   {
+    route: 'ello',
+    title: 'Ello · 바탕화면에서 만나는 AI 작업 알리미',
+    description:
+      'AI에게 맡긴 일이 끝났는지, 내 답변이 필요한지 엘로가 표정으로 알려드려요. Mac용 무료 베타를 준비하고 있어요.',
+    image: '/ello-assets/og.png',
+    imageWidth: 1280,
+    imageHeight: 640,
+    imageAlt: '회의록을 정리하는 엘로와 노랑, 초록, 보라 친구들',
+  },
+  {
     route: 'showpiece',
     title: 'showpiece | Claude Code · Codex Skill',
     description:

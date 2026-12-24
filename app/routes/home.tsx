@@ -25,6 +25,15 @@ export default function Home() {
       <HomeCard
         title={
           <>
+            Ello<span>Mac용 AI 작업 알리미</span>
+          </>
+        }
+        buttonText="보러가기"
+        onClick={() => void navigate('/ello')}
+      />
+      <HomeCard
+        title={
+          <>
             fe-rail<span>Claude Code Plugin</span>
           </>
         }
