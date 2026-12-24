@@ -1,6 +1,11 @@
-import { ArrowUp } from 'lucide-react'
-import { type PointerEvent, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import {
+  type CSSProperties,
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { type Color, Friend } from './Art'
 
 const friends = { yellow: '노랑', green: '초록', purple: '보라' }
@@ -16,7 +21,30 @@ type Grip = {
 }
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-function Toy({ color }: { color: Color }) {
+// 3 permanent friends + 17 guest spots. Fill distant spots first.
+const guestSlots = [
+  [28, 41],
+  [68, 62],
+  [80, 16],
+  [9, 14],
+  [51, 86],
+  [54, 34],
+  [89, 67],
+  [25, 12],
+  [39, 63],
+  [71, 38],
+  [12, 38],
+  [92, 88],
+  [30, 87],
+  [61, 11],
+  [7, 60],
+  [72, 85],
+  [23, 64],
+] as const
+const guestColors = ['green', 'yellow', 'purple'] as const
+const visitMs = 5000
+
+function Toy({ color, slot }: { color: Color; slot?: readonly [number, number] }) {
   const grip = useRef<Grip | null>(null)
   const [happy, setHappy] = useState(false)
   const [tossed, setTossed] = useState(false)
@@ -124,7 +152,16 @@ function Toy({ color }: { color: Color }) {
   return (
     <button
       type="button"
-      className={`ello-toy ello-toy-${color}`}
+      className={`ello-toy ello-toy-${color}${slot ? ' ello-guest' : ''}`}
+      style={
+        slot
+          ? ({
+              left: `${slot[0]}%`,
+              top: `${slot[1]}%`,
+              '--visit': `${visitMs}ms`,
+            } as CSSProperties)
+          : undefined
+      }
       aria-label={`${friends[color]} 친구 튕기기`}
       onPointerDown={grab}
       onPointerMove={drag}
@@ -139,32 +176,38 @@ function Toy({ color }: { color: Color }) {
   )
 }
 
+function Guest({ id, leave }: { id: number; leave: (id: number) => void }) {
+  useEffect(() => {
+    const timer = window.setTimeout(() => leave(id), visitMs)
+    return () => window.clearTimeout(timer)
+  }, [id, leave])
+  const slot = guestSlots[id % guestSlots.length]
+  const color = guestColors[id % guestColors.length] ?? 'yellow'
+  return <Toy color={color} slot={slot} />
+}
+
 export function Playground() {
+  const [guests, setGuests] = useState<number[]>([])
+  const serial = useRef(0)
+  const leave = useCallback((id: number) => {
+    setGuests((current) => current.filter((guest) => guest !== id))
+  }, [])
+  function invite() {
+    const id = serial.current++
+    // One guest per spot. At capacity a new arrival replaces the oldest visitor.
+    setGuests((current) => [...current, id].slice(-guestSlots.length))
+  }
   return (
     <footer className="ello-footer" id="friends">
-      <div className="ello-wrap">
-        <div className="ello-fun">
-          <div>
-            <h2>잠깐, 놀다 갈래요?</h2>
-            <p>친구들을 톡 누르거나 잡아당겼다 놓아 보세요.</p>
-          </div>
-          <a href="#top">
-            맨 위로 <ArrowUp size={18} aria-hidden="true" />
-          </a>
-        </div>
-        <div className="ello-play">
-          <span className="ello-word" aria-hidden="true">
-            Ello
-          </span>
-          <Toy color="yellow" />
-          <Toy color="green" />
-          <Toy color="purple" />
-        </div>
-        <div className="ello-bottom">
-          <span>Ello for Mac</span>
-          <Link to="/">Vibe App 홈</Link>
-        </div>
-      </div>
+      <button className="ello-word" type="button" aria-label="Ello 친구 추가하기" onClick={invite}>
+        Ello
+      </button>
+      <Toy color="yellow" />
+      <Toy color="green" />
+      <Toy color="purple" />
+      {guests.map((id) => (
+        <Guest key={id} id={id} leave={leave} />
+      ))}
     </footer>
   )
 }

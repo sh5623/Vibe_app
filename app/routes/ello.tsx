@@ -1,7 +1,8 @@
-import { ArrowDownRight, Gamepad2, Plus } from 'lucide-react'
-import { useState } from 'react'
-import { Friend, Hills, Mascot, type Mood, Scene, Star } from './ello/Art'
+import { Plus } from 'lucide-react'
+import { type PointerEvent, useState } from 'react'
+import { Friend, Hills, Mascot, type Mood, Star } from './ello/Art'
 import { Playground } from './ello/Playground'
+import { Prelude, Story } from './ello/Story'
 import './ello/ello.css'
 
 export function meta() {
@@ -29,15 +30,32 @@ const moods = [
   ['rest', '휴식', '오늘 할 일을 마쳤어요'],
 ] as const
 
+function followPointer(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return
+  const sky = event.currentTarget
+  const box = sky.getBoundingClientRect()
+  const x = (event.clientX - box.left) / box.width
+  const y = (event.clientY - box.top) / box.height
+  sky.style.setProperty('--look-x', String(Math.max(-1, Math.min(1, (x - 0.7) * 3))))
+  sky.style.setProperty('--look-y', String(y * 2 - 1))
+}
+
 function Demo() {
   const [mood, setMood] = useState<Mood>('work')
-  const message = moods.find(([id]) => id === mood)?.[2]
+  const index = moods.findIndex(([id]) => id === mood)
+  const message = moods[index]?.[2]
+  const next = moods[(index + 1) % moods.length] ?? moods[0]
   return (
     <div className="ello-demo">
       <p className="ello-bubble" aria-live="polite" aria-atomic="true">
         {message}
       </p>
-      <div className="ello-stage">
+      <button
+        type="button"
+        className="ello-stage"
+        aria-label={`엘로의 다음 표정 보기, ${next[1]}`}
+        onClick={() => setMood(next[0])}
+      >
         <Mascot key={mood} mood={mood} />
         <span className="ello-orbit ello-mint">
           <Friend color="green" happy={mood === 'done'} />
@@ -51,7 +69,7 @@ function Demo() {
         <svg className="ello-star ello-tiny" viewBox="-14 -14 28 28" aria-hidden="true">
           <Star />
         </svg>
-      </div>
+      </button>
       <fieldset className="ello-choices" aria-label="엘로의 상태를 바꿔 보세요">
         {moods.map(([id, label]) => (
           <button type="button" key={id} aria-pressed={mood === id} onClick={() => setMood(id)}>
@@ -65,7 +83,15 @@ function Demo() {
 
 function Intro() {
   return (
-    <section className="ello-sky" id="top">
+    <section
+      className="ello-sky"
+      id="top"
+      onPointerMove={followPointer}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty('--look-x')
+        event.currentTarget.style.removeProperty('--look-y')
+      }}
+    >
       <Hills />
       <header className="ello-wrap ello-header">
         <a href="#top" className="ello-brand">
@@ -75,11 +101,6 @@ function Intro() {
         <nav aria-label="엘로 둘러보기">
           <a href="#story">엘로 소개</a>
           <a href="#faq">자주 묻는 질문</a>
-          <a href="#friends">
-            <Gamepad2 size={20} aria-hidden="true" />
-            친구들과 놀기
-            <ArrowDownRight size={16} aria-hidden="true" />
-          </a>
         </nav>
       </header>
       <div className="ello-hero ello-wrap">
@@ -109,20 +130,6 @@ function Intro() {
   )
 }
 
-const steps = [
-  [
-    'yellow',
-    '정리하는 동안',
-    '노란 친구가 움직이면 아직 작업 중이에요. 창을 오가며 확인할 필요가 없어요.',
-  ],
-  [
-    'purple',
-    '내 답이 필요할 때',
-    '“참석자에게도 보낼까요?”처럼 결정이 필요하면 엘로가 물음표를 띄워요.',
-  ],
-  ['green', '정리가 끝나면', '엘로가 웃으며 초록색 체크 표시를 보여줘요. 그때 결과를 확인하세요.'],
-] as const
-
 const questions = [
   [
     '지금 다운로드할 수 있나요?',
@@ -142,23 +149,6 @@ const questions = [
   ],
 ]
 
-function Story() {
-  return (
-    <section id="story" className="ello-wrap ello-story">
-      <h2>맡긴 일은 엘로가 지켜볼게요.</h2>
-      <p>회의록 정리를 맡겼다면, 엘로는 이렇게 알려줘요.</p>
-      <ol>
-        {steps.map(([color, title, text]) => (
-          <li key={color}>
-            <Scene color={color} />
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )
-}
 function Questions() {
   return (
     <section id="faq" className="ello-wrap ello-faq">
@@ -183,6 +173,7 @@ export default function Ello() {
     <div className="ello-root">
       <main>
         <Intro />
+        <Prelude />
         <Story />
         <Questions />
       </main>

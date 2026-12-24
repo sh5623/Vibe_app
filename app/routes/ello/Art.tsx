@@ -51,9 +51,6 @@ const poses = {
   rest: ['translate(86 97) scale(.88)', 'translate(112 72) scale(.88)'],
 }
 export function Mascot({ mood }: { mood: Mood }) {
-  const [body, piece] = poses[mood]
-  const done = mood === 'done'
-  const rest = mood === 'rest'
   return (
     <svg
       className="ello-mascot"
@@ -66,61 +63,74 @@ export function Mascot({ mood }: { mood: Mood }) {
     >
       <ellipse cx="99" cy="157" rx="36" ry="4" fill="#403755" opacity=".12" stroke="none" />
       <g className="ello-body">
-        {mood === 'work' && <path d="M41 39l-9 -7 M51 34l-3 -12" strokeWidth="5" />}
-        <g transform={body}>
-          <path
-            fill="#fff8e6"
-            strokeWidth="5.2"
-            d="M-54 -30 Q-54 -49 -36 -49 L-19 -49 Q-2 -49 -2 -32 L-2 -9 Q-2 -2 5 -2 L38 -2 Q55 -2 55 15 L55 30 Q55 48 37 48 L-35 48 Q-54 48 -54 29 Z"
-          />
-          <path
-            d={
-              rest
-                ? 'M-19 0q6 5 12 0 M7 0q6 5 12 0'
-                : done
-                  ? 'M-19 2q6 -10 12 0 M7 2q6 -10 12 0'
-                  : 'M-13 -6v12 M13 -6v12'
-            }
-            transform={mood === 'ask' ? 'translate(-17 12)' : 'translate(-17 18)'}
-            stroke="#352d4a"
-            strokeWidth={rest || done ? 6 : 8.7}
-          />
-        </g>
-        <g transform={piece}>
-          <g className={mood === 'work' ? 'ello-hop' : undefined}>
-            <Tile
-              color={done ? 'green' : 'yellow'}
-              face={done ? 'check' : rest ? 'asleep' : 'awake'}
-            />
-          </g>
-        </g>
-        {done && (
-          <>
-            <g transform="translate(164 30)">
-              <Star />
-            </g>
-            <g transform="translate(36 30) scale(.6)">
-              <Star />
-            </g>
-          </>
-        )}
-        {rest && (
-          <path
-            transform="translate(147 34) rotate(-6)"
-            d="M-11 0h11l-11 12H0 M6 -19H21L6 -4H21"
-            stroke="#7154bd"
-            strokeWidth="4.5"
-          />
-        )}
-        {mood === 'ask' && (
-          <path
-            transform="translate(165 23) rotate(6)"
-            d="M-9 -6 C-9 -17 9 -17 9 -7 C9 0 0 -2 0 3 M0 12v.5"
-            strokeWidth="5.5"
-          />
-        )}
+        <Character mood={mood} />
       </g>
     </svg>
+  )
+}
+
+function Character({ mood, companion = 'yellow' }: { mood: Mood; companion?: Color }) {
+  const [body, piece] = poses[mood]
+  const done = mood === 'done'
+  const rest = mood === 'rest'
+  return (
+    <g strokeWidth="1">
+      {mood === 'work' && <path d="M41 39l-9 -7 M51 34l-3 -12" strokeWidth="5" />}
+      <g transform={body}>
+        <path
+          fill="#fff8e6"
+          strokeWidth="5.2"
+          d="M-54 -30 Q-54 -49 -36 -49 L-19 -49 Q-2 -49 -2 -32 L-2 -9 Q-2 -2 5 -2 L38 -2 Q55 -2 55 15 L55 30 Q55 48 37 48 L-35 48 Q-54 48 -54 29 Z"
+        />
+        <path
+          className={rest ? undefined : 'ello-eyes'}
+          d={
+            rest
+              ? 'M-19 0q6 5 12 0 M7 0q6 5 12 0'
+              : done
+                ? 'M-19 2q6 -10 12 0 M7 2q6 -10 12 0'
+                : 'M-13 -6v12 M13 -6v12'
+          }
+          transform={mood === 'ask' ? 'translate(-17 12)' : 'translate(-17 18)'}
+          stroke="#352d4a"
+          strokeWidth={rest || done ? 6 : 8.7}
+        />
+      </g>
+      <g transform={piece}>
+        <g className={mood === 'work' ? 'ello-hop' : undefined}>
+          <Tile
+            color={done ? 'green' : companion}
+            face={done ? 'check' : rest ? 'asleep' : 'awake'}
+          />
+        </g>
+      </g>
+      {done && (
+        <>
+          <g transform="translate(164 30)">
+            <Star />
+          </g>
+          <g transform="translate(36 30) scale(.6)">
+            <Star />
+          </g>
+        </>
+      )}
+      {rest && (
+        <path
+          transform="translate(147 34) rotate(-6)"
+          d="M-11 0h11l-11 12H0 M6 -19H21L6 -4H21"
+          stroke="#7154bd"
+          strokeWidth="4.5"
+        />
+      )}
+      {mood === 'ask' && (
+        <path
+          className="ello-question-mark"
+          transform="translate(165 24) rotate(6) scale(1.24)"
+          d="M-9 -6 C-9 -17 9 -17 9 -7 C9 0 0 -2 0 3 M0 12v.5"
+          strokeWidth="5.5"
+        />
+      )}
+    </g>
   )
 }
 
@@ -158,10 +168,12 @@ export function Scene({ color }: { color: Color }) {
             <rect x="-53" y="-62" width="105" height="125" rx="12" fill="#fff8e6" />
             <rect x="-62" y="-70" width="105" height="125" rx="12" fill="#fff" />
             <path d="M-41 -40h38" stroke="#b5a5ff" strokeWidth="10" />
-            <path d="M-41 -17h62M-41 1h54M-41 19h37" />
+            <path className="ello-write" pathLength="1" d="M-41 -17h62M-41 1h54M-41 19h37" />
           </g>
           <g transform="translate(94 122) rotate(-11) scale(1.45)">
-            <Tile color={color} />
+            <g className="ello-working">
+              <Tile color={color} />
+            </g>
           </g>
           <path d="M56 95l-10 -4 M63 80l-7 -10 M78 76l-2 -12" />
           <g transform="translate(240 56)">
@@ -169,27 +181,27 @@ export function Scene({ color }: { color: Color }) {
           </g>
         </>
       ) : color === 'purple' ? (
-        <>
-          <path
-            d="M138 76q0 -18 20 -18h60q20 0 20 18v25q0 18 -20 18h-1v19l-25 -19h-36q-18 0 -18 -18Z"
-            fill="#e6defd"
-          />
-          <path
-            d="M191 49q0 -20 -20 -20H84q-20 0 -20 20v30q0 20 20 20h10v24l29 -24h48q20 0 20 -20Z"
-            fill="white"
-          />
-          <path strokeWidth="10" d="M102 65h.5 M127 65h.5 M152 65h.5" />
-          <g transform="translate(173 127) rotate(8) scale(1.42)">
-            <Tile color={color} />
-          </g>
-          <path d="M215 38l8 -12M225 48l14 -6" />
-        </>
+        <g transform="translate(44 2) scale(1.05)">
+          <Character mood="ask" companion="purple" />
+        </g>
       ) : (
         <>
           <g transform="translate(136 87) rotate(-9)">
             <circle r="62" fill="#fff" />
-            <path d="M-29 -2l20 20 38 -41" strokeWidth="15" stroke="#403755" />
-            <path d="M-29 -2l20 20 38 -41" strokeWidth="8" stroke="#76d8c6" />
+            <path
+              className="ello-tick"
+              pathLength="1"
+              d="M-29 -2l20 20 38 -41"
+              strokeWidth="15"
+              stroke="#403755"
+            />
+            <path
+              className="ello-tick"
+              pathLength="1"
+              d="M-29 -2l20 20 38 -41"
+              strokeWidth="8"
+              stroke="#76d8c6"
+            />
           </g>
           <g transform="translate(190 126) rotate(12) scale(1.4)">
             <Tile color={color} face="smile" />

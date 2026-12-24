@@ -302,8 +302,9 @@
   .ello-header nav {
     font-size: 14px;
   }
-  .ello-header nav a:not(:last-child) {
-    display: none;
+  .ello-header nav {
+    gap: 14px;
+    font-size: clamp(12px, 3.6vw, 14px);
   }
   .ello-hero {
     flex-direction: column;
@@ -368,9 +369,93 @@
   font: 400 clamp(36px, 3.65vw, 56px) / 1.22 var(--display);
   letter-spacing: -0.04em;
 }
-.ello-story {
-  padding: clamp(80px, 8vw, 136px) 0;
-  text-align: center;
+.ello-stage {
+  border-radius: 40px;
+}
+.ello-header nav a {
+  position: relative;
+}
+.ello-header nav a::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  background: var(--accent);
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--speed);
+}
+.ello-header nav a:hover::after,
+.ello-header nav a:focus-visible::after {
+  scale: 1 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ello-stage .ello-orbit,
+  .ello-stage .ello-eyes {
+    transition: translate 200ms ease-out;
+  }
+  .ello-stage .ello-eyes {
+    translate: calc(4px * var(--look-x, 0)) calc(3px * var(--look-y, 0));
+  }
+  .ello-stage .ello-mint {
+    translate: calc(-12px * var(--look-x, 0)) calc(-11px * var(--look-y, 0));
+  }
+  .ello-stage .ello-lilac {
+    translate: calc(16px * var(--look-x, 0)) calc(14px * var(--look-y, 0));
+  }
+  .ello-stage .ello-mascot {
+    transition: scale 220ms ease-out;
+  }
+  .ello-stage:hover .ello-mascot {
+    scale: 1.035;
+  }
+  .ello-stage:active .ello-mascot {
+    scale: 0.96;
+  }
+  .ello-root details[open] p {
+    animation: ello-copy-in 230ms ease-out;
+  }
+}
+.ello-prelude {
+  display: grid;
+  place-items: center;
+  padding: clamp(95px, 15svh, 170px) 0 clamp(36px, 6vh, 88px);
+}
+.ello-prelude p {
+  font: 400 clamp(30px, 5.2vw, 85px) / 1.34 var(--display);
+  letter-spacing: -0.04em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ello-phrase {
+  display: flex;
+  align-items: center;
+  gap: 0.23em;
+}
+.ello-phrase:nth-child(2) {
+  padding-left: 1.15em;
+}
+.ello-phrase:last-child {
+  color: var(--accent);
+}
+.ello-inset {
+  flex: none;
+}
+.ello-inset svg {
+  width: 0.94em;
+  height: 0.94em;
+}
+@media (max-width: 760px) {
+  .ello-prelude p {
+    font-size: 6.9vw;
+    line-height: 1.45;
+  }
+  .ello-phrase:nth-child(2) {
+    padding-left: 0.55em;
+  }
 }
 .ello-story p,
 .ello-faq p {
@@ -379,47 +464,351 @@
   line-height: 1.7;
   text-wrap: pretty;
 }
-.ello-story > p {
-  margin: 12px 0 60px;
-  font-size: clamp(17px, 1.5vw, 22px);
-}
-.ello-story ol {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6%;
-}
-.ello-story li {
+.ello-story {
+  overflow-x: clip;
   position: relative;
+  height: 248svh;
 }
-.ello-scene {
-  width: min(100%, 300px);
-  margin: auto;
+.ello-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  align-items: center;
 }
-.ello-story h3 {
-  font-weight: 850;
-  letter-spacing: -0.035em;
-  font-size: clamp(22px, 1.85vw, 28px);
-  margin: 18px 0 8px;
+.ello-story-inner {
+  max-width: 1180px;
+  display: grid;
+  gap: clamp(22px, 5vh, 72px);
 }
-.ello-story li p {
-  max-width: 17em;
-  margin: auto;
-  text-wrap: balance;
+.ello-frames {
+  position: relative;
+  display: grid;
+  isolation: isolate;
 }
-.ello-story li + li:before {
+.ello-frames article {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  align-items: center;
+  visibility: hidden;
+}
+.ello-frames article[data-active="true"] {
+  visibility: visible;
+}
+.ello-frames [data-color="yellow"] {
+  --wash: #fff0c7;
+}
+.ello-frames [data-color="purple"] {
+  --wash: #e6dfff;
+}
+.ello-frames [data-color="green"] {
+  --wash: #d3f7ea;
+}
+.ello-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.ello-shape {
+  position: absolute;
+  width: 42%;
+  top: 50%;
+  left: 24%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  z-index: -2;
+  border-radius: 50% 50% 50% 10%;
+  background: #ffe6a1;
+  transition:
+    background-color 0.36s,
+    border-radius 0.38s,
+    rotate 0.38s;
+  rotate: -8deg;
+}
+.ello-shape[data-phase="1"] {
+  background: #e1d9ff;
+  border-radius: 27% 50% 12% 48%;
+  rotate: 8deg;
+}
+.ello-shape[data-phase="2"] {
+  background: #bcf2df;
+  border-radius: 50%;
+  rotate: 18deg;
+}
+.ello-trail {
+  aspect-ratio: 1;
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  width: 82%;
+  border: 2px dashed #40375542;
+}
+.ello-trail svg {
+  width: 9%;
+  position: absolute;
+  top: 45%;
+  left: -4.5%;
+}
+.ello-trail:after {
   content: "";
   position: absolute;
-  top: min(7vw, 96px);
-  left: -33%;
-  transform: rotate(-7deg);
-  width: 46%;
-  height: 48px;
-  border-top: 3px dashed #c6b9ed;
+  right: -2%;
+  top: 48%;
+  width: 4%;
+  aspect-ratio: 1;
   border-radius: 50%;
+  background: var(--wash);
+  border: 2px solid var(--ink);
 }
-.ello-story li:last-child:before {
-  transform: scaleY(-1) rotate(6deg);
-  top: min(4vw, 52px);
+.ello-scene {
+  width: 100%;
+  position: relative;
+}
+.ello-copy {
+  padding-left: 4%;
+}
+.ello-chapter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: clamp(14px, 1.24vw, 18px);
+}
+.ello-chapter svg {
+  width: 32px;
+  height: 32px;
+  rotate: -7deg;
+}
+.ello-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-left: 6px;
+  color: var(--accent);
+}
+.ello-copy h2 {
+  font-size: clamp(32px, 3.8vw, 60px);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.ello-copy p {
+  font-size: clamp(17px, 1.5vw, 22px);
+  max-width: 21em;
+  margin-top: 20px;
+}
+.ello-timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: min(80%, 520px);
+  margin: clamp(26px, 4.7vw, 84px) auto 0;
+}
+.ello-progress {
+  height: 3px;
+  position: absolute;
+  top: 15px;
+  left: 44px;
+  right: 44px;
+  background: #ded8ed;
+}
+.ello-progress div {
+  background: var(--accent);
+  height: 100%;
+  transform-origin: left;
+}
+.ello-timeline button {
+  position: relative;
+  min-width: 88px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 16px;
+  transition: color var(--speed);
+}
+.ello-timeline button:before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #bfafd9;
+  box-shadow: 0 0 0 5px var(--paper);
+  margin: 10px;
+  transition:
+    background var(--speed),
+    scale var(--speed);
+}
+.ello-timeline button[aria-pressed="true"],
+.ello-timeline button:hover {
+  color: var(--accent);
+}
+.ello-timeline button[aria-pressed="true"]:before,
+.ello-timeline button:hover:before {
+  scale: 1.28;
+  background: var(--accent);
+}
+@keyframes ello-art-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(-5deg) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ello-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ello-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ello-pop {
+  from {
+    scale: 0;
+  }
+  70% {
+    scale: 1.18;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes ello-busy {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 2px -10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 481px) {
+  .ello-frames[data-visible="true"] [data-active="true"] .ello-art {
+    animation: ello-art-in 0.38s ease-out;
+  }
+  .ello-frames[data-visible="true"] [data-active="true"] .ello-copy {
+    animation: ello-copy-in 0.31s ease-out;
+  }
+  .ello-frames[data-visible="true"] [data-active="true"] .ello-question-mark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ello-pop 0.32s 0.17s ease-out backwards;
+  }
+  .ello-frames[data-visible="true"] [data-active="true"] :is(.ello-write, .ello-tick) {
+    stroke-dasharray: 1;
+    animation: ello-draw 0.38s 0.18s ease-out backwards;
+  }
+  .ello-frames[data-visible="true"] [data-active="true"] .ello-working {
+    animation: ello-busy 0.76s ease-in-out 5;
+  }
+}
+@media (max-width: 760px) {
+  .ello-story {
+    height: 208svh;
+  }
+  .ello-frames article {
+    grid-template-columns: 1fr;
+    gap: clamp(62px, 9svh, 84px);
+  }
+  .ello-shape {
+    width: min(81%, 37svh, 355px);
+    left: 50%;
+    top: min(27.5vw, 13.95svh, 133px);
+  }
+  .ello-art {
+    width: min(96%, 44svh, 420px);
+    margin: auto;
+  }
+  .ello-copy {
+    text-align: center;
+    padding: 0;
+  }
+  .ello-copy p {
+    font-size: 16px;
+    margin: 12px auto 0;
+    max-width: 21em;
+    text-wrap: balance;
+  }
+  .ello-chapter {
+    margin: 0 auto 12px;
+    justify-content: center;
+  }
+  .ello-chapter svg {
+    width: 26px;
+    height: 26px;
+  }
+  .ello-timeline {
+    width: min(100%, 380px);
+    margin-top: 0;
+  }
+  .ello-timeline button {
+    font-size: 14px;
+  }
+  .ello-story-inner {
+    gap: clamp(20px, 4svh, 42px);
+  }
+}
+@media (min-width: 761px) and (max-height: 680px) {
+  .ello-shape {
+    width: min(42%, 61svh);
+  }
+  .ello-art {
+    width: min(100%, 72svh);
+    margin: auto;
+  }
+  .ello-story-inner {
+    gap: 20px;
+  }
+  .ello-timeline {
+    margin-top: 5svh;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 480px),
+  (max-width: 760px) and (max-height: 589px) {
+  .ello-story {
+    height: auto;
+    padding: 72px 0;
+  }
+  .ello-pin {
+    height: auto;
+    position: static;
+  }
+  .ello-frames {
+    gap: clamp(100px, 14vw, 180px);
+  }
+  .ello-frames article {
+    visibility: visible;
+    grid-area: auto;
+  }
+  .ello-art {
+    width: min(100%, 380px);
+    margin: auto;
+  }
+  .ello-timeline,
+  .ello-shape,
+  .ello-trail {
+    display: none;
+  }
 }
 .ello-faq {
   display: grid;
@@ -451,52 +840,47 @@
   padding: 0 6% 28px 0;
 }
 .ello-footer {
-  background: #29213f;
-  color: #f7f4ff;
-  overflow: hidden;
-  padding-top: clamp(56px, 6vw, 88px);
-  border-radius: 48px 48px 0 0;
-}
-.ello-fun,
-.ello-bottom,
-.ello-footer a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.ello-footer a {
-  min-height: 44px;
-  font-weight: 700;
-}
-.ello-footer a:hover {
-  text-decoration: underline;
-}
-.ello-fun p {
-  color: #d9d1ef;
-  margin-top: 12px;
-  font-size: clamp(16px, 1.4vw, 21px);
-}
-.ello-play {
-  isolation: isolate;
   position: relative;
-  height: clamp(290px, 39vw, 600px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  isolation: isolate;
+  overflow: clip;
+  height: max(246px, 49vw);
+  border-radius: clamp(24px, 3vw, 48px) clamp(24px, 3vw, 48px) 0 0;
+  background: #29213f;
   user-select: none;
 }
 .ello-word {
-  font-size: clamp(138px, 36vw, 550px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 63vw;
   font-weight: 900;
-  line-height: 1;
+  line-height: 0.6;
   letter-spacing: -0.058em;
   padding-right: 0.058em;
   color: #8875b9;
+  transition: color var(--speed);
+  -webkit-tap-highlight-color: transparent;
+}
+.ello-word:hover,
+.ello-word:focus-visible {
+  color: #9c87d0;
+}
+.ello-word:active {
+  color: #b5a5ff;
+}
+.ello-footer .ello-word:focus-visible {
+  outline: 3px solid #f7f4ff;
+  outline-offset: -5px;
 }
 .ello-toy {
   position: absolute;
-  width: clamp(62px, 9vw, 134px);
+  --size: max(52px, 10vw);
+  width: var(--size);
+  margin: calc(var(--size) / -2);
   touch-action: none;
   cursor: grab;
   border-radius: 28%;
@@ -518,82 +902,58 @@
   transform: scale(1.08) rotate(0);
 }
 .ello-toy-yellow {
-  left: 9%;
-  bottom: 17%;
+  left: 12%;
+  top: 85%;
   --tilt: -14deg;
 }
 .ello-toy-green {
-  right: 8%;
-  top: 30%;
+  left: 90%;
+  top: 40%;
   --tilt: 16deg;
 }
 .ello-toy-purple {
-  left: 42%;
-  top: 9%;
+  left: 43%;
+  top: 14%;
   --tilt: 12deg;
 }
-.ello-bottom {
-  padding: 16px 0 22px;
-  border-top: 1px solid #564b71;
-  color: #e2dbf5;
-  font-size: 15px;
+.ello-guest {
+  --size: max(44px, 7vw);
+}
+@keyframes ello-arrive {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+  65% {
+    scale: 1.16;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ello-leave {
+    to {
+      opacity: 0;
+      scale: 0.55;
+    }
+  }
+  .ello-guest {
+    animation:
+      ello-arrive 0.32s ease-out,
+      ello-leave 0.24s ease-in calc(var(--visit) - 0.24s) forwards;
+  }
 }
 @media (max-width: 760px) {
-  .ello-story ol,
   .ello-faq {
     display: block;
-  }
-  .ello-story li + li:before {
-    display: none;
-  }
-  .ello-story li + li {
-    margin-top: 54px;
-  }
-  .ello-story > p {
-    margin: 14px 0 34px;
-    text-wrap: balance;
-  }
-  .ello-story h2 {
-    text-wrap: balance;
-  }
-  .ello-scene {
-    max-width: 230px;
   }
   .ello-faq h2 {
     margin: 0 0 16px;
   }
   .ello-faq summary {
     padding: 20px 0;
-  }
-  .ello-footer {
-    border-radius: 28px 28px 0 0;
-  }
-  .ello-fun {
-    display: block;
-    position: relative;
-  }
-  .ello-fun h2 {
-    font-size: clamp(25px, 6.8vw, 36px);
-  }
-  .ello-fun a {
-    position: absolute;
-    top: -6px;
-    right: 0;
-    font-size: 14px;
-    gap: 4px;
-  }
-  .ello-fun p {
-    font-size: 15px;
-  }
-  .ello-toy-purple {
-    top: 12%;
-  }
-  .ello-toy-yellow {
-    left: 5%;
-    bottom: 13%;
-  }
-  .ello-toy-green {
-    right: 3%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
