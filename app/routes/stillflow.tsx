@@ -6,7 +6,7 @@ export function meta() {
     {
       name: 'description',
       content:
-        'Follow Claude Code, Codex, Orca, and Bambi on a live Mac board. See what is running and what needs your reply.',
+        'Follow Claude Code, Codex, Orca sessions, and bot assignments on a live Mac board. See what is running and what needs your reply.',
     },
   ]
 }

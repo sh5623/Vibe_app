@@ -17,7 +17,7 @@ const PAGES = [
     route: 'stillflow',
     title: 'Stillflow for Mac — Many agents. One clear view.',
     description:
-      'Follow Claude Code, Codex, Orca, and Bambi on a live Mac board. See what is running and what needs your reply.',
+      'Follow Claude Code, Codex, Orca sessions, and bot assignments on a live Mac board. See what is running and what needs your reply.',
     document: 'stillflow-assets/index.html',
     image: '/stillflow-assets/og.png',
     imageWidth: 1280,
