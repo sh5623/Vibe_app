@@ -92,9 +92,9 @@ footer .wrap{min-height:126px;gap:22px;font-size:14px;color:var(--dim)}footer bu
 #strands path{stroke:#9ed6af;stroke-width:2.8;fill:none;opacity:.92;stroke-linecap:round}
 #strands path:nth-child(2){stroke:#e4f7e5;stroke-width:3.4}
 #strands path:last-child{stroke:#69987a}
-#garden .toys button{width:var(--diam);height:var(--diam);min-height:0;position:absolute;left:0;top:0;display:grid;place-items:center;background:white;border-radius:27%;box-shadow:inset 0 0 0 1px #1c422914,0 6px 17px #061b1640;touch-action:none;user-select:none;cursor:grab;will-change:transform;overflow:hidden;border:0;transition:box-shadow .22s}
+#garden .toys button{width:var(--diam);height:var(--diam);min-height:0;position:absolute;left:0;top:0;background:white;border-radius:27%;box-shadow:inset 0 0 0 1px #1c422914,0 6px 17px #061b1640;touch-action:none;user-select:none;cursor:grab;will-change:transform;overflow:hidden;border:0;transition:box-shadow .22s}
 .toys img{width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:24%}
-#garden .toys button:is(.claude,.codex) img{width:73%;height:73%}
+#garden .toys button:is(.claude,.codex) img{width:73%;height:73%;object-fit:contain}
 #garden .toys button.crest{background:#12603e;outline:1px solid #eff9eff0}
 #garden .toys button.knot{background:#e4f2e7;border-radius:50%}
 #garden .toys button.knot img{width:82%;height:80%;object-fit:contain}
