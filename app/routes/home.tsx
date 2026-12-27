@@ -25,11 +25,11 @@ export default function Home() {
       <HomeCard
         title={
           <>
-            Ello<span>Mac용 AI 작업 알리미</span>
+            Stillflow<span>여러 AI의 일을 한눈에 보는 Mac 앱</span>
           </>
         }
         buttonText="보러가기"
-        onClick={() => void navigate('/ello')}
+        onClick={() => window.location.assign('/stillflow')}
       />
       <HomeCard
         title={

@@ -14,14 +14,15 @@ const OUT = path.join(ROOT, 'build', 'client')
 // title·description 은 해당 라우트 모듈의 meta() 와 같은 문구로 둔다(app/routes/<route>.tsx).
 const PAGES = [
   {
-    route: 'ello',
-    title: 'Ello · 바탕화면에서 만나는 AI 작업 알리미',
+    route: 'stillflow',
+    title: 'Stillflow for Mac — Many agents. One clear view.',
     description:
-      'AI에게 맡긴 일이 끝났는지, 내 답변이 필요한지 엘로가 표정으로 알려드려요. Mac용 무료 베타를 준비하고 있어요.',
-    image: '/ello-assets/og.png',
+      'Follow Claude Code, Codex, Orca, and Bambi on a live Mac board. See what is running and what needs your reply.',
+    document: 'stillflow-assets/index.html',
+    image: '/stillflow-assets/og.png',
     imageWidth: 1280,
     imageHeight: 640,
-    imageAlt: '회의록을 정리하는 엘로와 노랑, 초록, 보라 친구들',
+    imageAlt: 'Stillflow for Mac. Many agents. One clear view.',
   },
   {
     route: 'showpiece',
@@ -80,9 +81,14 @@ if (!shell.includes('</head>'))
 for (const page of PAGES) {
   const dir = path.join(OUT, page.route)
   mkdirSync(dir, { recursive: true })
+  const template = page.document
+    ? readFileSync(path.join(OUT, page.document), 'utf8').replace(/<title>[^<]*<\/title>/, '')
+    : shell
+  if (!template.includes('</head>') || !readFileSync(path.join(OUT, page.image)).length)
+    throw new Error(`Missing social preview for ${page.route}`)
   writeFileSync(
     path.join(dir, 'index.html'),
-    shell.replace('</head>', () => `${socialTags(page)}</head>`)
+    template.replace('</head>', () => `${socialTags(page)}</head>`)
   )
   process.stdout.write(`social shell: /${page.route}\n`)
 }

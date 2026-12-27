@@ -2,7 +2,8 @@ import { index, layout, type RouteConfig, route } from '@react-router/dev/routes
 
 export default [
   index('routes/home.tsx'),
-  route('ello', 'routes/ello.tsx'),
+  route('stillflow', 'routes/stillflow.tsx'),
+  route('ello', 'routes/stillflow-redirect.tsx'),
   route('fe-rail', 'routes/fe-rail.tsx'),
   route('self-improvement', 'routes/self-improvement.tsx'),
   route('parallel-worktree', 'routes/parallel-worktree.tsx'),
