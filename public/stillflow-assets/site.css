@@ -533,7 +533,26 @@ dialog.media p {
   box-shadow: none;
 }
 footer {
-  background: #103729;
+  --forest: #103729;
+  --fade: clamp(132px, 17vw, 320px);
+  padding: var(--fade) 0 clamp(23px, 4.4vw, 82px);
+  background:
+    radial-gradient(
+      ellipse 67% 50% at 50% 50%,
+      color-mix(in srgb, var(--offset) 54%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      var(--base),
+      color-mix(in srgb, var(--base) 96%, var(--forest)) 13%,
+      color-mix(in srgb, var(--base) 79%, var(--forest)) 30%,
+      color-mix(in srgb, var(--base) 21%, var(--forest)) 70%,
+      color-mix(in srgb, var(--base) 4%, var(--forest)) 87%,
+      var(--forest)
+    );
+  background-size: 100% var(--fade);
+  background-repeat: no-repeat;
+  background-color: var(--forest);
   color: #f4f8ec;
   overflow: hidden;
 }
@@ -1256,9 +1275,6 @@ main {
     max-height: 58vh;
   }
 }
-footer {
-  padding: clamp(23px, 4.4vw, 82px) 0;
-}
 .endword canvas {
   margin-top: 1.5vw;
 }
@@ -1844,7 +1860,7 @@ header .tools .github,
 }
 /* Applying a guideline in another session */
 #again {
-  padding: clamp(72px, 8vw, 135px) 0 clamp(64px, 7.4vw, 118px);
+  padding: clamp(72px, 8vw, 135px) 0 24px;
   text-align: center;
 }
 .follow p {
