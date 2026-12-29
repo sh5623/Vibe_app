@@ -39,7 +39,7 @@ const projects: Project[] = [
   {
     name: 'showpiece',
     fill: 'pink',
-    desc: '웹 화면을 요청에서 검수된 코드까지 끌고 가는 Claude Code · Codex 디자인 스킬. 필요한 것만 묻고, 실제 사이트를 레퍼런스로 모으고, 서로 확연히 다른 HTML 시안 두세 개를 그린 뒤 사람이 고른 하나만 구현. 단계마다 관문 스크립트가 순서를 지키고, 결과는 실제 브라우저에서 재고 만들지 않은 리뷰어가 캡처로 판정.',
+    desc: 'Claude Code와 Codex를 위한 웹 디자인 스킬. 실제 사이트를 참고해 만든 시안 두세 개를 HTML 파일 하나에서 비교합니다. 한 시안의 레이아웃에 다른 시안의 서체나 색상을 조합해 보고, 확인한 디자인만 구현한 뒤 브라우저에서 검수합니다.',
     tags: ['Claude Code', 'Codex', 'UI Design', 'Playwright', 'Node CLI'],
     href: '/showpiece',
   },

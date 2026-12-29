@@ -29,7 +29,7 @@ const PAGES = [
     route: 'showpiece',
     title: 'showpiece | Claude Code · Codex Skill',
     description:
-      'A design skill for AI coding agents. It asks first, scouts real sites, draws three directions and builds only the one you pick, then checks it in a real browser.',
+      'Compare interactive web designs in one HTML file. Pick a layout, borrow fonts or colors from another concept, and see the mix before Claude Code or Codex builds it.',
     image: '/showpiece-assets/og.png',
     imageWidth: 1280,
     imageHeight: 640,

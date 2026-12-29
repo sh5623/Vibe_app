@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Download } from 'lucide-react'
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import type { LinksFunction } from 'react-router'
 import type { Route } from './+types/showpiece'
@@ -7,7 +7,7 @@ import './showpiece/showpiece.css'
 /* /showpiece — 디자인 스킬 showpiece 소개 랜딩.
  * 방향: .showpiece/showpiece-landing/DIRECTION.md (a + c 혼합 «Sticker board × Timeline»).
  * 스토리는 스크롤 위치로 보드 요소의 클래스만 바꾼다(React 상태 없음) — 스크롤마다 다시 그리지 않기 위해서다.
- * 데모 시안 a·b·c 는 showpiece 레포 examples/demo-job/concepts 의 사본(public/showpiece-assets/demo)이다. */
+ * 데모 시안 a·b·c와 비교 보드는 showpiece 레포 examples/demo-job/concepts 의 사본이다. */
 
 export const links: LinksFunction = () => [
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -25,13 +25,14 @@ export function meta(_: Route.MetaArgs) {
     {
       name: 'description',
       content:
-        'A design skill for AI coding agents. It asks first, scouts real sites, draws three directions and builds only the one you pick, then checks it in a real browser.',
+        'Compare interactive web designs in one HTML file. Pick a layout, borrow fonts or colors from another concept, and see the mix before Claude Code or Codex builds it.',
     },
   ]
 }
 
 const GITHUB_URL = 'https://github.com/sh5623/showpiece'
 const ASSETS = '/showpiece-assets'
+const BOARD_URL = `${ASSETS}/demo/showpiece.html`
 const DEMO = {
   a: `${ASSETS}/demo/a.html`,
   b: `${ASSETS}/demo/b.html`,
@@ -49,10 +50,10 @@ const FINAL: Record<ConceptId, { name: string; verdict: string }> = {
 
 const CAPS: readonly (readonly [string, string, string])[] = [
   ['00', 'One prompt', 'Where most agents start coding.'],
-  ['01', 'Ask', 'Five questions at most. Each with a recommended answer.'],
-  ['02', 'Scout', 'Real sites, captured at three widths and measured.'],
+  ['01', 'Ask', 'Up to five questions per round, each with a suggested answer.'],
+  ['02', 'Scout', 'Study real sites at desktop and phone widths.'],
   ['03', 'Draw three', 'Directions that differ on at least four of six axes.'],
-  ['04', 'You pick', 'Nothing gets built until you say so.'],
+  ['04', 'You pick', 'Pick one design or ask to see a mix before the build.'],
   ['05', 'Build', 'Your stack. Real states. One bold move.'],
   ['06', 'Check', 'Measured in a real browser. Unrun checks never pass.'],
 ]
@@ -239,7 +240,7 @@ const WHY: readonly { k: string; r: string; t: string; d: string }[] = [
     k: 'k-sky',
     r: '-2deg',
     t: 'Asks first',
-    d: 'Five questions at most, each with a recommended answer.',
+    d: 'Up to five questions per round, each with a suggested answer.',
   },
   {
     k: 'k-lime',
@@ -251,7 +252,7 @@ const WHY: readonly { k: string; r: string; t: string; d: string }[] = [
     k: 'k-pink',
     r: '-1deg',
     t: 'You pick',
-    d: 'Nothing is built before you choose, in your words.',
+    d: 'Try the designs in one HTML file. Pick a favorite or mix fonts and colors.',
   },
   {
     k: 'k-mint',
@@ -829,6 +830,14 @@ function GithubButton({ className, children }: { className: string; children: Re
   )
 }
 
+function BoardLink() {
+  return (
+    <a className="btn btn-ink btn-lg" href={BOARD_URL} target="_blank" rel="noreferrer">
+      Try the board <ArrowUpRight aria-hidden="true" />
+    </a>
+  )
+}
+
 function Final() {
   const [id, setId] = useState<ConceptId>('b')
   const info = FINAL[id]
@@ -871,10 +880,15 @@ function Final() {
           </a>
         </p>
       </div>
+      <p className="lede board-tip">
+        Try all three side by side. Pick B, take A’s heading and body fonts, then copy the request
+        into your chat. Your agent shows you the mix before building it.
+      </p>
       <div className="ctas">
-        <GithubButton className="btn btn-ink btn-lg">
-          View on GitHub <ArrowRight aria-hidden="true" />
-        </GithubButton>
+        <BoardLink />
+        <a className="btn btn-ghost btn-lg" href={BOARD_URL} download="showpiece.html">
+          Download HTML <Download aria-hidden="true" />
+        </a>
       </div>
     </section>
   )
@@ -1171,20 +1185,18 @@ export default function ShowpiecePage() {
       <main id="top">
         <section className="hero">
           <div className="mesh" aria-hidden="true" />
-          <p className="kick">A design skill for AI coding agents</p>
+          <p className="kick">A design skill for Claude Code and Codex</p>
           <h1>
             Pick before
             <br />
             it’s <span className="stk k-violet">built.</span>
           </h1>
           <p className="lede">
-            Your agent asks, scouts real sites and draws three directions. It builds only the one
-            you pick.
+            Compare working designs in one HTML file. Pick a layout, borrow another design’s fonts
+            or colors, and see the mix before your agent builds it.
           </p>
           <div className="ctas">
-            <GithubButton className="btn btn-ink btn-lg">
-              View on GitHub <ArrowRight aria-hidden="true" />
-            </GithubButton>
+            <BoardLink />
             <a className="btn btn-ghost btn-lg" href="#install">
               Install
             </a>
@@ -1209,7 +1221,7 @@ export default function ShowpiecePage() {
               <span className="ic k-violet">7</span>
               <b>Scout</b>
               <time>2 min ago</time>
-              <p>7 real sites, measured at 1440 · 768 · 390</p>
+              <p>7 real sites at desktop and phone widths</p>
             </div>
             <div className="note n3">
               <span className="ic k-peach">3</span>

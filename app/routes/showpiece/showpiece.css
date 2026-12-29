@@ -1166,8 +1166,11 @@
   background: var(--pink);
   color: var(--ink);
 }
+.sp .final .board-tip {
+  max-width: 62ch;
+}
 .sp .final .ctas {
-  margin-top: 40px;
+  margin-top: 20px;
 }
 .sp .why {
   padding: 0 var(--pad) clamp(80px, 12vh, 140px);
