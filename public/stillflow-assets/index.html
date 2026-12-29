@@ -111,10 +111,9 @@
         </h1>
         <p class="intro">
           <span class="en"
-            >Follow work across Claude Code, Codex and Orca.<br />Spot the one thread that needs your
-            reply.</span
+            >See what needs your reply in Claude Code, Codex and Orca.<br />Carry approved guidelines into your next session.</span
           ><span class="ko"
-            >Claude Code, Codex, Orca의 작업을 한눈에.<br />내 답이 필요한 곳엔 분홍 매듭이 생겨요.</span
+            >Claude Code, Codex, Orca에서 내 차례는 분홍 매듭으로.<br />내가 승인한 기준은 다음 세션으로.</span
           >
         </p>
         <div class="center">
@@ -135,7 +134,10 @@
       <div class="lower">
         <span
           ><span class="en">Mac beta · Apple silicon · macOS 14+ · Not notarized</span
-          ><span class="ko">Mac 베타 · Apple silicon · macOS 14 이상 · 공증 전</span></span
+          ><span class="ko">Mac 베타 · Apple silicon · macOS 14 이상 · 공증 전</span>
+          <button class="howto" aria-haspopup="dialog">
+            <span class="en">How to install</span><span class="ko">설치 방법</span>
+          </button></span
         ><button class="ask">
           <span class="beacon"></span> <span class="en">Your turn</span><span class="ko">내 차례</span>
           <b class="number">1</b>
@@ -268,10 +270,10 @@
           </h2>
           <p>
             <span class="en"
-              >Two tasks are running. One is waiting for you. Choose a reply below to see the knot come
+              >Two tasks are running. One is waiting for you. Pick a reply and send it to see the knot come
               undone.</span
             ><span class="ko"
-              >두 작업은 진행 중이고, 하나는 내 답을 기다려요. 아래에서 답변을 고르면 매듭이 풀립니다.</span
+              >두 작업은 진행 중이고, 하나는 내 답을 기다려요. 답변을 골라 보내면 매듭이 풀립니다.</span
             >
           </p>
         </div>
@@ -333,7 +335,7 @@
                   >
                 </div>
               </div>
-              <button class="task needs" aria-controls="pending resolved">
+              <button class="task needs" aria-controls="pending checking resolved">
                 <svg aria-hidden="true" viewBox="0 0 350 72" preserveAspectRatio="none">
                   <path d="M3 36C51 -6 122 79 182 36M3 36C65 24 133 94 182 36M3 36C63 -23 132 62 182 36" />
                   <path
@@ -347,7 +349,8 @@
                     ><span class="en">Spring show invitation</span
                     ><span class="ko">봄 전시 초대장 제목</span></b
                   ><small
-                    >agent　·　<span class="before"
+                    ><span data-when="orca"><span class="en">Orca bot</span><span class="ko">Orca 봇</span></span
+                    ><span data-when="cli" hidden>Codex CLI</span>　·　<span class="before"
                       ><span class="en">Awaiting reply</span><span class="ko">내 답변 대기</span></span
                     ><span class="after"
                       ><span class="en">In progress</span><span class="ko">진행 중</span></span
@@ -357,12 +360,23 @@
               </button>
             </div>
             <aside>
-              <div id="pending">
+              <div class="from" role="group" aria-label="Where the question came from · 질문이 온 곳">
+                <button data-source="orca" aria-pressed="true">
+                  <span class="en">Orca bot</span><span class="ko">Orca 봇</span></button
+                ><button data-source="cli" aria-pressed="false">Codex CLI</button>
+              </div>
+              <div id="pending" data-when="ask">
                 <b
                   ><span class="en">Spring show invitation</span
                   ><span class="ko">봄 전시 초대장 제목</span></b
                 >
-                <small><span class="en">Agent summary</span><span class="ko">agent 요약</span></small>
+                <small
+                  ><span data-when="orca"
+                    ><span class="en">Agent summary</span><span class="ko">agent 요약</span></span
+                  ><span data-when="cli" hidden
+                    ><span class="en">Background</span><span class="ko">작업 배경</span></span
+                  ></small
+                >
                 <p>
                   <span class="en"
                     >A long subject can hide the date on phones. Putting it first keeps it in view.</span
@@ -385,47 +399,159 @@
                   </button>
                 </div>
               </div>
-              <div id="resolved" hidden role="status">
+              <div id="checking" data-when="check" hidden>
+                <div data-when="orca">
+                  <b><span class="en">Check before sending</span><span class="ko">보내기 전에 확인하세요</span></b>
+                  <small><span class="en">To</span><span class="ko">받는 곳</span></small>
+                  <p>
+                    <span class="en">Original Orca thread · Verified ✓</span
+                    ><span class="ko">원래 Orca 대화 · 확인됨 ✓</span>
+                  </p>
+                  <div class="outbox">
+                    <small><span class="en">Your reply</span><span class="ko">보낼 답변</span></small>
+                    <p>
+                      <span data-when="first" hidden
+                        ><span class="en">Start with the date.</span
+                        ><span class="ko">날짜를 맨 앞에 넣어 주세요.</span></span
+                      ><span data-when="keep" hidden
+                        ><span class="en">Keep the original subject.</span
+                        ><span class="ko">기존 제목을 유지해 주세요.</span></span
+                      >
+                    </p>
+                  </div>
+                  <p class="hint">
+                    <span class="en">If the thread can’t be verified, nothing is sent from the app.</span
+                    ><span class="ko">대화를 확인할 수 없으면 앱에서 보내지 않아요.</span>
+                  </p>
+                </div>
+                <div data-when="cli" hidden>
+                  <b><span class="en">Answer in the original window</span><span class="ko">원래 창에서 답하세요</span></b>
+                  <p>
+                    <span class="en"
+                      >Stillflow copies your reply and brings the terminal forward. It never types for you.</span
+                    ><span class="ko"
+                      >Stillflow는 답변을 복사하고 터미널 창을 앞으로 가져옵니다. 대신 입력하지는 않아요.</span
+                    >
+                  </p>
+                  <div class="terminal">
+                    <small>Terminal · gallery</small>
+                    <p>
+                      <span class="en">? Which subject line should we use?</span
+                      ><span class="ko">? 제목을 어떻게 바꿀까요?</span>
+                    </p>
+                    <p>
+                      › <span data-when="first" hidden
+                        ><span class="en">Start with the date.</span
+                        ><span class="ko">날짜를 맨 앞에 넣어 주세요.</span></span
+                      ><span data-when="keep" hidden
+                        ><span class="en">Keep the original subject.</span
+                        ><span class="ko">기존 제목을 유지해 주세요.</span></span
+                      ><i aria-hidden="true"></i>
+                    </p>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button class="line" id="back"><span class="en">Back</span><span class="ko">이전</span></button>
+                  <button class="fill" id="send">
+                    <span data-when="orca"
+                      ><span class="en">Send via Orca</span><span class="ko">Orca로 보내기</span></span
+                    ><span data-when="cli" hidden
+                      ><span class="en">Paste and press Return ↩</span
+                      ><span class="ko">붙여 넣고 Return ↩</span></span
+                    >
+                  </button>
+                </div>
+              </div>
+              <div id="resolved" data-when="done" hidden role="status">
                 <div class="tick">✓</div>
                 <b><span class="en">Reply confirmed</span><span class="ko">답변이 확인됐어요</span></b>
-                <p id="answer"></p>
-                <p>
-                  <span class="en">The work continues. The knot is gone.</span
-                  ><span class="ko">답변한 매듭만 풀리고 업무는 계속 진행돼요.</span>
+                <p id="answer">
+                  <span data-when="first" hidden
+                        ><span class="en">Start with the date.</span
+                        ><span class="ko">날짜를 맨 앞에 넣어 주세요.</span></span
+                      ><span data-when="keep" hidden
+                        ><span class="en">Keep the original subject.</span
+                        ><span class="ko">기존 제목을 유지해 주세요.</span></span
+                      >
                 </p>
-                <button id="undo">
-                  <span class="en">Undo sample reply</span><span class="ko">예시 답변 되돌리기</span> ↶
-                </button>
+                <p>
+                  <span data-when="orca"
+                    ><span class="en">The bot continues the work and keeps its own memory.</span
+                    ><span class="ko">봇이 업무를 이어 가고, 봇의 기억도 그대로 봇이 관리해요.</span></span
+                  ><span data-when="cli" hidden
+                    ><span class="en">The session continues in your terminal.</span
+                    ><span class="ko">터미널에서 하던 작업이 이어져요.</span></span
+                  >
+                </p>
+                <p class="hint">
+                  <span class="en">This reply alone doesn’t create a guideline.</span
+                  ><span class="ko">답변만으로 기준이 생기지는 않아요.</span>
+                </p>
+                <div class="row-actions">
+                  <button class="line" id="undo">
+                    <span class="en">Undo sample reply</span><span class="ko">예시 답변 되돌리기</span> ↶
+                  </button>
+                  <button class="fill" id="decide">
+                    <span class="en">Use it next time?</span><span class="ko">다음에도 쓸까요?</span> ↓
+                  </button>
+                </div>
               </div>
             </aside>
           </div>
         </div>
-        <div class="under">
-          <p>
-            <span class="en"
-              >In the app, a verified Slack question opens in its original thread. Once the bot confirms your
-              reply, it leaves Your turn. You can also mark a question answered elsewhere and undo it.</span
-            ><span class="ko"
-              >앱에서는 원문이 확인된 질문을 Slack 스레드에서 열 수 있어요. 봇이 답변을 확인하면 내 차례에서
-              빠집니다. 외부에서 이미 답했다면 직접 표시하고 되돌릴 수도 있어요.</span
-            >
-          </p>
+        <div class="routes">
+          <div>
+            <h3><span class="en">Orca bot</span><span class="ko">Orca 봇</span></h3>
+            <p>
+              <span class="en"
+                >Review the reply, then send it from the app to a verified thread. If the destination is
+                unclear, open the linked Slack thread and answer there.</span
+              ><span class="ko"
+                >받는 대화가 확인된 질문만 내용을 검토한 뒤 앱에서 보냅니다. 받는 곳이 불분명하면 연결된 Slack
+                원문을 열어 직접 답하세요.</span
+              >
+            </p>
+          </div>
+          <div>
+            <h3>Claude Code · Codex CLI</h3>
+            <p>
+              <span class="en"
+                >Jump to the terminal that’s waiting. Type your reply and approve commands there. Codex can
+                also show the question and its choices.</span
+              ><span class="ko"
+                >기다리는 터미널 창으로 이동해 답변과 실행 승인을 직접 하세요. Codex는 질문과 선택지도 미리
+                보여 줘요.</span
+              >
+            </p>
+          </div>
+          <div>
+            <h3><span class="en">Your existing bot</span><span class="ko">쓰던 봇은 그대로</span></h3>
+            <p>
+              <span class="en"
+                >Delegation, interviews, automations and memory stay with your bot. Local project guidelines
+                are a separate option.</span
+              ><span class="ko"
+                >위임과 인터뷰, 자동화, 기억은 원래 봇이 계속 맡아요. 로컬 프로젝트 기준은 따로 켜는 선택
+                기능입니다.</span
+              >
+            </p>
+          </div>
         </div>
       </section>
       <section class="learning" id="memory">
         <div class="memory-pin">
           <div class="chapter-head">
             <h2>
-              <span class="en">From one reply<br />to a guideline.</span
-              ><span class="ko">한 번의 답변이<br />다음 일의 기준으로.</span>
+              <span class="en">Just this once,<br />or every time?</span
+              ><span class="ko">이번만 쓸까요,<br />다음에도 쓸까요?</span>
             </h2>
             <p>
               <span class="en"
-                >Which part of this conversation could help next time? You can keep just one guideline, like
-                checking how a subject line looks on a phone.</span
+                >A reply applies to the task at hand. It becomes a project guideline only when you approve
+                it.</span
               ><span class="ko"
-                >다음 초대장에도 필요한 건 무엇일까요? 휴대폰에서 날짜가 보이는지 확인하자는 기준만 골라 남길
-                수 있어요.</span
+                >답변은 지금 하는 일에만 쓰여요. 다음에도 필요한 내용만 직접 승인해 프로젝트 기준으로
+                남기세요.</span
               >
             </p>
           </div>
@@ -434,13 +560,12 @@
               <button data-step="0" aria-pressed="true">
                 <i>1</i
                 ><span
-                  ><b><span class="en">Write a note</span><span class="ko">남길 내용 적기</span></b
+                  ><b><span class="en">Draft it</span><span class="ko">후보 적기</span></b
                   ><small
                     ><span class="en"
-                      >In Memory, add the rule to check the date on a phone before sending. Save it for
-                      review.</span
+                      >In a local project, open Rules &amp; delivery to write a guideline. Optional reviews can suggest one.</span
                     ><span class="ko"
-                      >기억에서 ‘발송 전에 휴대폰에서 날짜를 확인한다’고 적고 검토 후보로 저장하세요.</span
+                      >로컬 프로젝트의 ‘기준과 전달’에 직접 적으세요. 학습을 켜면 결과에서 제안도 받아요.</span
                     ></small
                   ></span
                 >
@@ -448,12 +573,12 @@
               <button data-step="1" aria-pressed="false">
                 <i>2</i
                 ><span
-                  ><b><span class="en">Approve</span><span class="ko">검토하고 승인하기</span></b
+                  ><b><span class="en">Decide</span><span class="ko">이번만 또는 승인</span></b
                   ><small
                     ><span class="en"
-                      >Open Review later. Keep the guideline and leave out one-time approvals.</span
+                      >Choose Just once for a one-time answer. Save it as a guideline if it applies next time.</span
                     ><span class="ko"
-                      >나중에 검토에서 한 번만 쓸 승인은 빼고, 다음에도 적용할 판단 기준만 저장하세요.</span
+                      >한 번이면 충분한 답은 이번만, 계속 쓸 내용은 프로젝트 기준으로 저장하세요.</span
                     ></small
                   ></span
                 >
@@ -461,13 +586,12 @@
               <button data-step="2" aria-pressed="false">
                 <i>3</i
                 ><span
-                  ><b><span class="en">Link to project</span><span class="ko">프로젝트에 연결하기</span></b
+                  ><b><span class="en">Share</span><span class="ko">다음 세션에 전달</span></b
                   ><small
                     ><span class="en"
-                      >Link this revision to Gallery for handoff drafts and connected sessions.</span
+                      >Only approved guidelines reach new sessions in connected tools.</span
                     ><span class="ko"
-                      >Gallery에 연결합니다. 로컬 agent의 인계 초안과 연결된 새 세션에서 이 버전을 쓸 수
-                      있어요.</span
+                      >승인한 기준만 이 프로젝트에 연결한 도구의 새 세션으로 보냅니다.</span
                     ></small
                   ></span
                 >
@@ -475,49 +599,181 @@
             </div>
             <div class="shots">
               <div class="frame on">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  alt="Save for review"
-                  class="en"
-                  src="/stillflow-assets/media/note-en.webp"
-                /><img
-                  loading="lazy"
-                  decoding="async"
-                  alt="검토 후보로 저장"
-                  class="ko"
-                  src="/stillflow-assets/media/note-ko.webp"
-                />
+                <div class="app-card">
+                  <div class="card-bar">
+                    <strong><span class="en">Rules &amp; delivery</span><span class="ko">기준과 전달</span></strong>
+                    <small><span class="en">Gallery · Local project</span><span class="ko">Gallery · 로컬 프로젝트</span></small>
+                  </div>
+                  <div data-when="ask|check">
+                    <h3>
+                      <span class="en">Which answer should we follow?</span
+                      ><span class="ko">어떤 답으로 이어 볼까요?</span>
+                    </h3>
+                    <button class="path" data-preset="first">
+                      <small><span class="en">Start with the date</span><span class="ko">날짜를 맨 앞에 넣기</span></small>
+                      <span class="en">→ Start invitation subjects with the date.</span
+                      ><span class="ko">→ 초대장 제목은 날짜로 시작한다.</span>
+                    </button>
+                    <button class="path" data-preset="keep">
+                      <small><span class="en">Keep the original</span><span class="ko">기존 제목 유지</span></small>
+                      <span class="en">→ Preview the subject on a phone before sending.</span
+                      ><span class="ko">→ 초대장을 보내기 전에 휴대폰에서 제목을 확인한다.</span>
+                    </button>
+                  </div>
+                  <div data-when="done" hidden>
+                    <h3>
+                      <span class="en">Worth keeping?</span><span class="ko">다음에도 쓸 내용인가요?</span>
+                    </h3>
+                    <p>
+                      <span class="en">Your answer</span><span class="ko">내 답변</span> ·
+                      <span data-when="first" hidden
+                        ><span class="en">Start with the date</span
+                        ><span class="ko">날짜를 맨 앞에 넣기</span></span
+                      ><span data-when="keep" hidden
+                        ><span class="en">Keep the original</span><span class="ko">기존 제목 유지</span></span
+                      >
+                    </p>
+                    <div class="rule-text">
+                      <span data-when="first" hidden
+                      ><span class="en">Start invitation subjects with the date.</span
+                      ><span class="ko">초대장 제목은 날짜로 시작한다.</span></span
+                    ><span data-when="keep" hidden
+                      ><span class="en">Preview the subject on a phone before sending.</span
+                      ><span class="ko">초대장을 보내기 전에 휴대폰에서 제목을 확인한다.</span></span
+                    >
+                    </div>
+                    <p>
+                      <span class="en">This is a draft. Nothing is shared until you approve it.</span
+                      ><span class="ko">아직 후보예요. 승인하기 전에는 전달되지 않습니다.</span>
+                    </p>
+                    <div class="row-actions">
+                      <button class="fill" data-go="1">
+                        <span class="en">Review</span><span class="ko">검토하기</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="frame">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  alt="Approve and save"
-                  class="en"
-                  src="/stillflow-assets/media/approve-en.webp"
-                /><img
-                  loading="lazy"
-                  decoding="async"
-                  alt="승인하고 저장"
-                  class="ko"
-                  src="/stillflow-assets/media/approve-ko.webp"
-                />
+                <div class="app-card">
+                  <div class="card-bar">
+                    <strong><span class="en">Rules &amp; delivery</span><span class="ko">기준과 전달</span></strong>
+                    <small><span class="en">Gallery · Local project</span><span class="ko">Gallery · 로컬 프로젝트</span></small>
+                  </div>
+                  <div data-when="ask|check">
+                    <h3>
+                      <span class="en">Pick an answer first</span><span class="ko">먼저 답변을 골라 주세요</span>
+                    </h3>
+                    <p>
+                      <span class="en">The draft to review depends on your answer.</span
+                      ><span class="ko">고른 답에 맞는 후보를 이곳에서 검토합니다.</span>
+                    </p>
+                    <div class="row-actions">
+                      <button class="fill" data-go="0">
+                        <span class="en">Choose an answer</span><span class="ko">답변 고르기</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div data-when="done" hidden>
+                    <h3>
+                      <span class="en">Use this next time?</span
+                      ><span class="ko">다음에도 이 기준을 쓸까요?</span>
+                    </h3>
+                    <div class="rule-text">
+                      <span data-when="first" hidden
+                      ><span class="en">Start invitation subjects with the date.</span
+                      ><span class="ko">초대장 제목은 날짜로 시작한다.</span></span
+                    ><span data-when="keep" hidden
+                      ><span class="en">Preview the subject on a phone before sending.</span
+                      ><span class="ko">초대장을 보내기 전에 휴대폰에서 제목을 확인한다.</span></span
+                    >
+                    </div>
+                    <p>
+                      <span class="en">Applies to · Gallery project</span
+                      ><span class="ko">적용할 곳 · Gallery 프로젝트</span>
+                    </p>
+                    <div class="row-actions">
+                      <button class="line" data-scope="once" aria-pressed="false">
+                        <span class="en">Just once</span><span class="ko">이번만</span>
+                      </button>
+                      <button class="fill" data-scope="rule" aria-pressed="false">
+                        <span class="en">Save as guideline</span><span class="ko">프로젝트 기준으로 저장</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="frame">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  alt="Linked to Gallery"
-                  class="en"
-                  src="/stillflow-assets/media/linked-en.webp"
-                /><img
-                  loading="lazy"
-                  decoding="async"
-                  alt="프로젝트 연결 확인"
-                  class="ko"
-                  src="/stillflow-assets/media/linked-ko.webp"
-                />
+                <div class="app-card">
+                  <div class="card-bar">
+                    <strong><span class="en">Rules &amp; delivery</span><span class="ko">기준과 전달</span></strong>
+                    <small><span class="en">Gallery · Local project</span><span class="ko">Gallery · 로컬 프로젝트</span></small>
+                  </div>
+                  <div data-when="undecided">
+                    <h3>
+                      <span class="en">No approved guideline</span><span class="ko">승인한 기준이 없어요</span>
+                    </h3>
+                    <p>
+                      <span class="en">Nothing reaches the next session until you approve it.</span
+                      ><span class="ko">승인하지 않으면 다음 세션에 아무것도 전달하지 않습니다.</span>
+                    </p>
+                    <div class="row-actions">
+                      <button class="fill" data-go="1">
+                        <span class="en">Decide now</span><span class="ko">고르러 가기</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div data-when="once" hidden>
+                    <h3>
+                      <span class="en">Used just once</span><span class="ko">이번 초대장에만 썼어요</span>
+                    </h3>
+                    <p>
+                      <span class="en">This answer stays with this task. No guideline was saved.</span
+                      ><span class="ko">기준으로 저장하지 않아 다음 세션에 전달되지 않아요.</span>
+                    </p>
+                    <div class="row-actions">
+                      <button class="line" data-go="1">
+                        <span class="en">Change</span><span class="ko">다시 고르기</span></button
+                      ><a class="fill" href="#again"
+                        ><span class="en">See the next invitation</span
+                        ><span class="ko">다음 초대장 보기</span> ↓</a
+                      >
+                    </div>
+                  </div>
+                  <div data-when="rule" hidden>
+                    <h3>
+                      <span data-when="applied" hidden
+                        ><span class="en">Ready for new sessions</span
+                        ><span class="ko">다음 새 세션부터 전달해요</span></span
+                      ><span data-when="unshared" hidden
+                        ><span class="en">Saved, but not shared</span
+                        ><span class="ko">저장했지만 전달은 꺼 뒀어요</span></span
+                      >
+                    </h3>
+                    <div class="rule-text">
+                      <span data-when="first" hidden
+                      ><span class="en">Start invitation subjects with the date.</span
+                      ><span class="ko">초대장 제목은 날짜로 시작한다.</span></span
+                    ><span data-when="keep" hidden
+                      ><span class="en">Preview the subject on a phone before sending.</span
+                      ><span class="ko">초대장을 보내기 전에 휴대폰에서 제목을 확인한다.</span></span
+                    >
+                    </div>
+                    <p class="receivers" data-when="applied" hidden>
+                      <span class="en">Connected</span><span class="ko">연결한 도구</span>
+                      <img src="/stillflow-assets/asset-3.svg" alt="" />Claude Code
+                      <img src="/stillflow-assets/asset-5.svg" alt="" />Codex
+                    </p>
+                    <div class="row-actions">
+                      <button class="line" data-go="1">
+                        <span class="en">Change</span><span class="ko">다시 고르기</span></button
+                      ><a class="fill" href="#again"
+                        ><span class="en">See the next invitation</span
+                        ><span class="ko">다음 초대장 보기</span> ↓</a
+                      >
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -530,11 +786,11 @@
           </h2>
           <p>
             <span class="en"
-              >One invitation can leave you with a lesson, a guideline or a workflow. Choose what to keep as
-              Markdown on your Mac.</span
+              >Write notes yourself or open a Markdown folder you already have. They stay separate from project
+              guidelines, and replies are never added automatically.</span
             ><span class="ko"
-              >일하면서 배운 점과 다음에 쓸 절차를 골라 남기세요. Mac에 마크다운 문서로 쌓여 언제든 검색할 수
-              있어요.</span
+              >직접 적은 메모와 쓰던 마크다운 폴더를 함께 검색하세요. 프로젝트 기준과 따로 보관하며, 답변이
+              저절로 쌓이지 않습니다.</span
             >
           </p>
         </div>
@@ -606,8 +862,8 @@
                   ><svg aria-hidden="true"><use href="#zoom" /></svg
                 ></span>
                 <strong
-                  ><span class="en">Start the subject<br />with the date.</span
-                  ><span class="ko">초대장 제목은<br />날짜로 시작한다.</span></strong
+                  ><span class="en">Spell artist names<br />as in the catalog.</span
+                  ><span class="ko">작가 이름은<br />도록 표기를 따른다.</span></strong
                 >
                 <span class="paper-drawing" aria-hidden="true"
                   ><svg viewBox="0 0 270 84">
@@ -618,7 +874,9 @@
                       stroke-linejoin="round"
                       fill="none"
                     >
-                      <path d="M254 21Q134 110 15 27l38-8M15 27l22 37" />
+                      <path
+                        d="M14 50C28 14 46 16 40 44S64 54 74 32S94 28 96 44S122 52 134 34M14 68H172M200 42l18 18 36-42"
+                      />
                     </g></svg
                 ></span>
               </span>
@@ -631,8 +889,8 @@
                   ><svg aria-hidden="true"><use href="#zoom" /></svg
                 ></span>
                 <strong
-                  ><span class="en">Preview on a phone<br />before sending.</span
-                  ><span class="ko">발송 전에 휴대폰으로<br />미리 확인한다.</span></strong
+                  ><span class="en">Test the booking link<br />before sending.</span
+                  ><span class="ko">발송 전에 예약 링크를<br />직접 열어 본다.</span></strong
                 >
                 <span class="paper-drawing" aria-hidden="true"
                   ><svg viewBox="0 0 270 84">
@@ -648,63 +906,70 @@
             </button>
           </div>
           <div class="pocket" aria-hidden="true">
-            <span><img src="/stillflow-assets/mark.svg" alt="" />Gallery</span>
+            <span
+              ><img src="/stillflow-assets/mark.svg" alt="" /><span class="en">My notes</span
+              ><span class="ko">내 지식 폴더</span></span
+            >
           </div>
         </div>
         <p class="inspect">
           <svg aria-hidden="true"><use href="#zoom" /></svg
-          ><span class="en">Open a note to see the app view.</span
-          ><span class="ko">기록을 눌러 실제 앱 화면을 확대해 보세요.</span>
+          ><span class="en">Sample notes, separate from your answer above. Open one to read it.</span
+          ><span class="ko">위에서 고른 답과 별개인 예시예요. 기록을 눌러 펼쳐 보세요.</span>
         </p>
         <template id="records">
-          <img
-            loading="lazy"
-            decoding="async"
-            data-doc="lessons"
-            src="/stillflow-assets/media/lessons-ko.webp"
-            class="ko"
-            alt="기억의 교훈 화면. 좁은 화면에서 잘린 초대장"
-          />
-          <img
-            loading="lazy"
-            decoding="async"
-            data-doc="lessons"
-            src="/stillflow-assets/media/lessons-en.webp"
-            class="en"
-            alt="Lessons in Memory"
-          />
-          <img
-            loading="lazy"
-            decoding="async"
-            data-doc="rules"
-            src="/stillflow-assets/media/rules-ko.webp"
-            class="ko"
-            alt="기억의 판단 기준 화면. 초대장 제목은 날짜부터"
-          />
-          <img
-            loading="lazy"
-            decoding="async"
-            data-doc="rules"
-            src="/stillflow-assets/media/rules-en.webp"
-            class="en"
-            alt="Guidelines in Memory"
-          />
-          <img
-            loading="lazy"
-            decoding="async"
-            data-doc="process"
-            src="/stillflow-assets/media/process-ko.webp"
-            class="ko"
-            alt="기억의 업무 절차 화면. 초대장 발송 전 검토"
-          />
-          <img
-            loading="lazy"
-            decoding="async"
-            data-doc="process"
-            src="/stillflow-assets/media/process-en.webp"
-            class="en"
-            alt="Workflows in Memory"
-          />
+          <article class="record" data-doc="lessons" tabindex="0">
+            <small
+              ><span class="en">Lesson · March 16, 2026</span><span class="ko">교훈 · 2026년 3월 16일</span></small
+            >
+            <h2><span class="en">Subject cut off on a phone</span><span class="ko">좁은 화면에서 잘린 초대장</span></h2>
+            <code>lessons/mobile.md</code>
+            <h3><span class="en">What happened</span><span class="ko">봄 전시에서 배운 점</span></h3>
+            <p>
+              <span class="en">The date at the end of the subject was hidden on phones.</span
+              ><span class="ko">휴대폰에서 제목 끝의 날짜가 보이지 않았다.</span>
+            </p>
+            <h3><span class="en">Next time</span><span class="ko">다음에는</span></h3>
+            <p>
+              <span class="en">Check a small screen, even when the subject looks short.</span
+              ><span class="ko">짧은 제목도 작은 화면에서 직접 확인한다.</span>
+            </p>
+          </article>
+          <article class="record" data-doc="rules" tabindex="0">
+            <small
+              ><span class="en">Guideline · March 16, 2026</span><span class="ko">판단 기준 · 2026년 3월 16일</span></small
+            >
+            <h2><span class="en">How to write artist names</span><span class="ko">작가 이름 표기</span></h2>
+            <code>judgment/credits.md</code>
+            <h3><span class="en">Guideline</span><span class="ko">기준</span></h3>
+            <p>
+              <span class="en">Use the spelling printed in the exhibition catalog.</span
+              ><span class="ko">작가 이름은 전시 도록의 표기를 따른다.</span>
+            </p>
+            <h3><span class="en">Why</span><span class="ko">근거</span></h3>
+            <p>
+              <span class="en">The catalog and the wall text used different spellings.</span
+              ><span class="ko">도록과 전시 안내문의 영문 표기가 서로 달랐다.</span>
+            </p>
+          </article>
+          <article class="record" data-doc="process" tabindex="0">
+            <small
+              ><span class="en">Workflow · March 16, 2026</span><span class="ko">업무 절차 · 2026년 3월 16일</span></small
+            >
+            <h2><span class="en">Before sending an invitation</span><span class="ko">초대장 발송 전 검토</span></h2>
+            <code>loops/review.md</code>
+            <h3><span class="en">Checklist</span><span class="ko">발송 전 확인</span></h3>
+            <ol>
+              <li><span class="en">Open the booking link.</span><span class="ko">예약 링크를 열어 본다.</span></li>
+              <li>
+                <span class="en">Review the recipient list.</span><span class="ko">받는 사람 목록을 확인한다.</span>
+              </li>
+              <li>
+                <span class="en">Ask the owner for final approval.</span
+                ><span class="ko">담당자에게 최종 확인을 받는다.</span>
+              </li>
+            </ol>
+          </article>
         </template>
       </section>
       <section id="again">
@@ -715,18 +980,26 @@
           </h2>
           <p>
             <span class="en"
-              >Link an approved guideline to a project and enable the session start hook. New Claude Code and
-              Codex sessions in that project receive the guideline.</span
+              >Connect Claude Code or Codex to share approved guidelines with new sessions in the same folder. Your Orca bot keeps its own memory.</span
             ><span class="ko"
-              >승인한 기준을 프로젝트에 연결하고 세션 시작 연동을 켜세요. 같은 프로젝트에서 새로 연
-              Claude Code나 Codex 세션에 기준이 전달돼요.</span
+              >같은 폴더에서 새로 연 Claude Code나 Codex에 승인한 기준을 전달해요. 연결한 도구만 기준을 받고, 기존 Orca 봇은 원래 기억을 씁니다.</span
             >
           </p>
         </div>
         <div class="compare">
           <div class="sample past">
-            <h3><span class="en">Original invitation</span><span class="ko">지난 초대장</span></h3>
-            <div class="by"><img src="/stillflow-assets/asset-3.svg" alt="" />Claude Code</div>
+            <h3><span class="en">This invitation</span><span class="ko">이번 초대장</span></h3>
+            <div class="by">
+              <span data-when="orca"
+                ><svg viewBox="0 0 56 56" aria-hidden="true">
+                  <rect x="5" y="11" width="46" height="35" rx="16" fill="#214e36" />
+                  <rect x="17" y="22" width="5" height="13" rx="2.5" fill="#edffd1" />
+                  <rect x="34" y="22" width="5" height="13" rx="2.5" fill="#edffd1" /></svg
+                ><span class="en">Orca bot</span><span class="ko">Orca 봇</span></span
+              ><span data-when="cli" hidden
+                ><img src="/stillflow-assets/asset-5.svg" alt="" />Codex CLI</span
+              >
+            </div>
             <div class="handset">
               <div class="glass">
                 <div class="status" aria-hidden="true">
@@ -745,15 +1018,29 @@
                   <div>
                     <b>Gallery</b>
                     <p class="subject">
-                      <span class="en">Spring show · April 12</span
-                      ><span class="ko">봄 특별전 초대 · 4월 12일</span>
+                      <span data-when="ask|check|keep"
+                        ><span class="en">Spring show · April 12</span
+                        ><span class="ko">봄 특별전 초대 · 4월 12일</span></span
+                      ><span data-when="done first" hidden
+                        ><span class="en">April 12 · Spring show</span
+                        ><span class="ko">4월 12일 · 봄 특별전 초대</span></span
+                      >
                     </p>
                   </div>
                 </div>
               </div>
             </div>
             <p>
-              <span class="en">The date comes last.</span><span class="ko">제목 끝에 날짜를 썼어요.</span>
+              <span data-when="ask|check"
+                ><span class="en">Still waiting for your reply.</span
+                ><span class="ko">아직 내 답을 기다려요.</span></span
+              ><span data-when="done first" hidden
+                ><span class="en">You put the date first.</span
+                ><span class="ko">고른 답대로 날짜를 앞에 썼어요.</span></span
+              ><span data-when="done keep" hidden
+                ><span class="en">You kept the original subject.</span
+                ><span class="ko">고른 답대로 제목을 유지했어요.</span></span
+              >
             </p>
           </div>
           <div class="carry">
@@ -770,27 +1057,56 @@
             <button
               type="button"
               class="apply"
+              id="share"
+              data-when="rule"
               role="switch"
-              aria-checked="true"
-              aria-label="Apply the saved guideline · 저장한 기준 적용"
+              aria-checked="false"
+              hidden
             >
               <span class="tag"
-                ><svg><use href="#clip" /></svg
-                ><small><span class="en">Saved guideline</span><span class="ko">저장한 기준</span></small
-                ><b><span class="en">Date first</span><span class="ko">날짜부터 쓰기</span></b></span
+                ><svg aria-hidden="true"><use href="#clip" /></svg
+                ><small><span class="en">Approved guideline</span><span class="ko">승인한 기준</span></small
+                ><b
+                  ><span data-when="first" hidden
+                    ><span class="en">Date first</span><span class="ko">날짜부터 쓰기</span></span
+                  ><span data-when="keep" hidden
+                    ><span class="en">Check on a phone</span><span class="ko">휴대폰 미리보기</span></span
+                  ></b
+                ></span
               >
               <span class="track" aria-hidden="true"></span>
               <span class="apply-label"
-                ><span class="with"><span class="en">Applied</span><span class="ko">기준 적용 중</span></span
-                ><span class="without"
-                  ><span class="en">Apply guideline</span><span class="ko">기준 적용하기</span></span
+                ><span class="en">Share with new sessions</span><span class="ko">새 세션에 전달</span></span
+              >
+            </button>
+            <button type="button" class="apply" id="choose" data-when="undecided|once">
+              <span class="tag"
+                ><svg aria-hidden="true"><use href="#clip" /></svg
+                ><small><span class="en">Next session</span><span class="ko">다음 세션</span></small
+                ><b
+                  ><span data-when="undecided"
+                    ><span class="en">None yet</span><span class="ko">아직 없음</span></span
+                  ><span data-when="once" hidden
+                    ><span class="en">Just once</span><span class="ko">이번만 사용</span></span
+                  ></b
                 ></span
+              >
+              <span class="apply-label"
+                ><span data-when="undecided"
+                  ><span class="en">Decide what to keep</span><span class="ko">남길 기준 고르기</span></span
+                ><span data-when="once" hidden
+                  ><span class="en">Change your choice</span><span class="ko">다시 고르기</span></span
+                >
+                ↑</span
               >
             </button>
           </div>
           <div class="sample next">
             <h3><span class="en">Next invitation</span><span class="ko">다음 초대장</span></h3>
-            <div class="by"><img src="/stillflow-assets/asset-5.svg" alt="" />Codex</div>
+            <div class="by">
+              <img src="/stillflow-assets/asset-3.svg" alt="" />Claude Code ·
+              <span class="en">New session</span><span class="ko">새 세션</span>
+            </div>
             <div class="handset">
               <div class="glass">
                 <div class="status" aria-hidden="true">
@@ -809,29 +1125,50 @@
                   <div>
                     <b>Gallery</b>
                     <p class="subject">
-                      <span class="with"
+                      <span data-when="applied first" hidden
                         ><mark><span class="en">May 18</span><span class="ko">5월 18일</span></mark> ·
                         <span class="en">Photo show</span><span class="ko">사진전 초대</span></span
-                      ><span class="without"
+                      ><span data-when="plain|keep"
                         ><span class="en">Photo show · May 18</span
                         ><span class="ko">사진전 초대 · 5월 18일</span></span
                       >
+                    </p>
+                    <p class="subject" data-when="applied keep" hidden>
+                      <mark>✓ <span class="en">Checked on a phone</span><span class="ko">휴대폰에서 확인함</span></mark>
                     </p>
                   </div>
                 </div>
               </div>
             </div>
             <p aria-live="polite">
-              <span class="with"
-                ><span class="en">The date comes first.</span
-                ><span class="ko">날짜가 먼저 보여요.</span></span
-              ><span class="without"
-                ><span class="en">The date stays at the end.</span
-                ><span class="ko">날짜가 끝에 남아요.</span></span
+              <span data-when="applied first" hidden
+                ><span class="en">The guideline puts the date first.</span
+                ><span class="ko">기준을 받아 날짜를 먼저 썼어요.</span></span
+              ><span data-when="applied keep" hidden
+                ><span class="en">The guideline adds a phone check.</span
+                ><span class="ko">기준을 받아 휴대폰에서 확인했어요.</span></span
+              ><span data-when="unshared" hidden
+                ><span class="en">Sharing is off, so nothing changes.</span
+                ><span class="ko">전달을 꺼서 기준을 받지 않았어요.</span></span
+              ><span data-when="once" hidden
+                ><span class="en">Your one-time answer doesn’t carry over.</span
+                ><span class="ko">이번만 쓴 답은 이어지지 않아요.</span></span
+              ><span data-when="undecided"
+                ><span class="en">No guideline to follow yet.</span
+                ><span class="ko">전달된 기준이 없어요.</span></span
               >
             </p>
           </div>
         </div>
+        <p class="fineprint">
+          <span class="en"
+            >Sample result. This project is linked to a local agent, not managed by an Orca bot. The app records
+            delivery, so check the result to see whether the AI followed the guideline.</span
+          ><span class="ko"
+            >예시 결과예요. Orca 봇이 맡지 않은 프로젝트를 로컬 agent에 연결한 경우입니다. 앱은 전달 여부를
+            기록하므로, AI가 기준을 따랐는지는 결과에서 확인하세요.</span
+          >
+        </p>
       </section>
     </main>
     <footer>
@@ -847,6 +1184,73 @@
     <dialog class="media" id="preview" aria-label="Stillflow">
       <button class="close" aria-label="Close / 닫기">×</button>
       <div id="body"></div>
+    </dialog>
+    <dialog id="install" aria-labelledby="install-title">
+      <button class="close" aria-label="Close / 닫기">×</button>
+      <h2 id="install-title"><span class="en">Install Stillflow</span><span class="ko">Stillflow 설치하기</span></h2>
+      <p>
+        <span class="en">For Apple silicon Macs running macOS 14 or later.</span
+        ><span class="ko">Apple silicon Mac, macOS 14 이상에서 쓸 수 있어요.</span>
+      </p>
+      <ol>
+        <li>
+          <strong><span class="en">Download the ZIP</span><span class="ko">ZIP 내려받기</span></strong>
+          <p>
+            <a href="https://github.com/sh5623/stillflow/releases/latest/download/Stillflow-macOS.zip"
+              ><span class="en">Download for Mac</span><span class="ko">Mac용 다운로드</span></a
+            >
+          </p>
+        </li>
+        <li>
+          <strong><span class="en">Verify the file</span><span class="ko">파일 확인하기</span></strong>
+          <p>
+            <span class="en">Run this in Terminal. The result should match the SHA-256 on the </span
+            ><span class="ko">터미널에서 실행한 결과가 </span
+            ><a href="https://github.com/sh5623/stillflow/releases/latest" target="_blank" rel="noopener"
+              ><span class="en">release page</span><span class="ko">릴리스 페이지</span></a
+            ><span class="en">.</span><span class="ko">의 SHA-256 값과 같은지 보세요.</span>
+          </p>
+          <code tabindex="0">shasum -a 256 ~/Downloads/Stillflow-macOS.zip</code>
+          <p>
+            <span class="en">If Safari unzipped it for you, look for the original ZIP in the Trash.</span
+            ><span class="ko">Safari가 압축을 자동으로 풀었다면 원본 ZIP은 휴지통에 있을 수 있어요.</span>
+          </p>
+        </li>
+        <li>
+          <strong><span class="en">Open the app</span><span class="ko">앱 열기</span></strong>
+          <p>
+            <span class="en"
+              >Unzip it, move Stillflow.app to Applications and open it. Apple hasn’t notarized this beta. If macOS blocks it, check the download source and read
+              <a href="https://support.apple.com/guide/mac-help/mh40616/mac" target="_blank" rel="noopener">Apple’s guidance</a>
+              before deciding whether to open it.</span
+            ><span class="ko"
+              >압축을 풀고 Stillflow.app을 응용 프로그램 폴더로 옮겨 여세요. Apple 공증 전 베타라 macOS가 실행을 차단할 수 있어요. 다운로드 출처와
+              <a href="https://support.apple.com/ko-kr/guide/mac-help/mh40616/mac" target="_blank" rel="noopener">Apple의 경고 안내</a>를 확인한 뒤 열지 결정하세요.</span
+            >
+          </p>
+        </li>
+        <li>
+          <strong><span class="en">Start with your work</span><span class="ko">업무부터 보기</span></strong>
+          <p>
+            <span class="en"
+              >Choose “View work only” to start without AI calls or hooks. You can set up project guidelines later.</span
+            ><span class="ko"
+              >‘업무만 보기’로 시작하면 AI를 호출하거나 훅을 설치하지 않아요. 프로젝트 기준은 나중에 만들 수
+              있습니다.</span
+            >
+          </p>
+        </li>
+      </ol>
+      <p>
+        <span class="en">Updating? Quit with ⌘Q before replacing the app. You can also </span
+        ><span class="ko">업데이트할 때는 ⌘Q로 종료한 뒤 앱을 교체하세요. </span
+        ><a
+          href="https://github.com/sh5623/stillflow/blob/main/CONTRIBUTING.md"
+          target="_blank"
+          rel="noopener"
+          ><span class="en">build from source</span><span class="ko">직접 빌드하기</span></a
+        ><span class="en">.</span>
+      </p>
     </dialog>
   </body>
 </html>

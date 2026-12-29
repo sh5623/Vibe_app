@@ -6,19 +6,34 @@ const ko = () => root.lang === 'ko',
   pop = $('#preview')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const reduce = () => motion.matches
-let done = false,
-  choice = '',
-  tween = 0,
+let tween = 0,
   memStep = -1
+// One sample decision drives the reply, the draft and the next session.
+const story = { source: 'orca', phase: 'ask', choice: '', scope: 'undecided', sharing: true }
 const clamp = (x) => Math.max(0, Math.min(1, x))
+function facts() {
+  const { source, phase, choice, scope, sharing } = story
+  const applied = scope === 'rule' && sharing
+  return new Set([
+    source,
+    phase,
+    choice,
+    scope,
+    applied ? 'applied' : 'plain',
+    scope === 'rule' && !sharing ? 'unshared' : '',
+  ])
+}
+// data-when="a b|c" shows a node when a and b hold, or when c holds.
+const holds = (rule, now) => rule.split('|').some((group) => group.split(' ').every((fact) => now.has(fact)))
 function sync() {
-  $('#pending').hidden = !!done
-  $('#resolved').hidden = !done
+  const now = facts(),
+    done = story.phase === 'done'
+  $$('[data-when]').forEach((n) => (n.hidden = !holds(n.dataset.when, now)))
+  $$('[data-source]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.source === story.source)))
+  $$('[data-scope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === story.scope)))
+  $('#share').setAttribute('aria-checked', String(now.has('applied')))
+  $('.compare').classList.toggle('off', !now.has('applied'))
   $('#num').textContent = done ? 0 : 1
-  $('#answer').textContent =
-    choice === 'first'
-      ? l('날짜를 제목 맨 앞에 넣기', 'Start with the date.')
-      : l('기존 제목 유지', 'Keep the original subject.')
   document.body.classList.toggle('replied', done)
   $$('.number').forEach((e) => (e.textContent = done ? '0' : '1'))
 }
@@ -61,11 +76,17 @@ function show(...nodes) {
   $('#body').replaceChildren(...nodes)
   pop.showModal()
 }
-$('.close').onclick = () => pop.close()
-pop.addEventListener('close', () => $('#body').replaceChildren())
-pop.onclick = (e) => {
-  if (e.target === pop) pop.close()
-}
+$$('dialog').forEach((d) => {
+  d.querySelector('.close').onclick = () => d.close()
+  d.onclick = (e) => {
+    if (e.target === d) d.close()
+  }
+})
+pop.addEventListener('close', () => {
+  $('#body').replaceChildren()
+  pop.classList.remove('reading')
+})
+$('.howto').onclick = () => $('#install').showModal()
 function tour() {
   const video = document.createElement('video')
   video.playsInline = video.controls = video.muted = video.autoplay = true
@@ -86,7 +107,7 @@ function tour() {
   const toolbar = document.createElement('div')
   toolbar.className = 'doc-bar'
   const title = document.createElement('b')
-  title.textContent = l('26초 소개', '26s tour')
+  title.textContent = l('Orca 답변 예시 · v0.6.2', 'Orca reply example · v0.6.2')
   toolbar.append(title)
   if (document.fullscreenEnabled || video.webkitEnterFullscreen) {
     const expand = document.createElement('button')
@@ -184,28 +205,46 @@ function morph(final) {
   }
   frame(start)
 }
+// Focus the next visible action without moving the page.
+function focusIn(node) {
+  const next = [...node.querySelectorAll('button, a')].find((n) => !n.closest('[hidden]'))
+  next?.focus({ preventScroll: true })
+}
+function restart(source) {
+  const tied = story.phase === 'done'
+  Object.assign(story, { source, phase: 'ask', choice: '', scope: 'undecided', sharing: true })
+  sync()
+  if (tied) morph(0)
+}
+function answer(choice) {
+  Object.assign(story, { choice, phase: 'done', scope: 'undecided', sharing: true })
+  sync()
+  morph(1)
+}
+$$('[data-source]').forEach((b) => (b.onclick = () => restart(b.dataset.source)))
 $$('[data-choice]').forEach(
   (b) =>
     (b.onclick = () => {
-      choice = b.dataset.choice
-      done = true
+      story.choice = b.dataset.choice
+      story.phase = 'check'
       sync()
-      morph(1)
-      $('#undo').focus({ preventScroll: true })
+      $('#send').focus({ preventScroll: true })
     }),
 )
-$('#undo').onclick = () => {
-  done = false
-  sync()
-  morph(0)
-  $('.prompt button').focus({ preventScroll: true })
+$('#send').onclick = () => {
+  answer(story.choice)
+  $('#undo').focus({ preventScroll: true })
+}
+$('#back').onclick = $('#undo').onclick = () => {
+  restart(story.source)
+  focusIn($('.prompt'))
 }
 $('.needs').onclick = () => {
-  const target = $(done ? '#undo' : '.prompt button')
+  const target = $({ ask: '.prompt button', check: '#send', done: '#undo' }[story.phase])
   target.focus({ preventScroll: true })
   target.scrollIntoView({ block: 'nearest' })
 }
-// Sticky screenshots and keyboard-accessible steps share the same index.
+// Sticky panels and keyboard-accessible steps share the same index.
 const steps = $$('[data-step]'),
   shots = $$('.frame')
 function display(i) {
@@ -214,7 +253,7 @@ function display(i) {
   steps.forEach((b, j) => {
     b.setAttribute('aria-pressed', String(i === j))
     shots[j].classList.toggle('on', j === i)
-    shots[j].setAttribute('aria-hidden', String(i !== j))
+    shots[j].inert = i !== j
   })
 }
 const memory = $('#memory'),
@@ -230,14 +269,44 @@ function progress() {
   if (!s) return
   display(Math.min(2, Math.floor(clamp(-s.r.top / s.space) * 3)))
 }
-steps.forEach(
-  (b, j) =>
+function go(j, outside) {
+  display(j)
+  const s = state()
+  if (s) scrollTo({ top: scrollY + s.r.top + s.space * (0.15 + j * 0.345), behavior: 'instant' })
+  else if (outside) memory.scrollIntoView()
+}
+steps.forEach((b, j) => (b.onclick = () => go(j)))
+$$('[data-preset]').forEach(
+  (b) =>
     (b.onclick = () => {
-      display(j)
-      const s = state()
-      if (s) scrollTo({ top: scrollY + s.r.top + s.space * (0.15 + j * 0.345), behavior: 'instant' })
+      answer(b.dataset.preset)
+      focusIn(shots[0])
     }),
 )
+$$('[data-go]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      const next = story.phase === 'done' ? Number(b.dataset.go) : 0
+      go(next)
+      focusIn(shots[next])
+    }),
+)
+$$('[data-scope]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      story.scope = b.dataset.scope
+      story.sharing = true
+      sync()
+      go(2)
+      focusIn(shots[2])
+      if (story.scope === 'rule') announce()
+    }),
+)
+$('#decide').onclick = $('#choose').onclick = () => {
+  const next = story.phase === 'done' ? 1 : 0
+  go(next, true)
+  focusIn(shots[next])
+}
 display(0)
 progress()
 addEventListener('scroll', progress, { passive: true })
@@ -333,10 +402,9 @@ addEventListener('scroll', schedule, { passive: true })
 addEventListener('resize', schedule)
 motion.addEventListener('change', schedule)
 onstage()
-// A note opens an image from the static sample set, never a local file.
+// A note opens a document from the static sample set, never a local file.
 const archive = $('.archive'),
-  compare = $('.compare'),
-  apply = $('.apply')
+  compare = $('.compare')
 function whenSeen(element, percentage, onAppear) {
   if (reduce() || !('IntersectionObserver' in window)) {
     onAppear(false)
@@ -365,43 +433,14 @@ whenSeen(archive, 0.17, expand)
 archive.addEventListener('focusin', expand)
 $$('.file').forEach((file) => {
   file.onclick = () => {
-    const image = $('#records').content.querySelector(
-      'img.' + root.lang + '[data-doc="' + file.dataset.doc + '"]',
-    )
-    const title = file.querySelector('.category b .' + root.lang).textContent
+    const record = $('#records').content.querySelector('[data-doc="' + file.dataset.doc + '"]')
     const toolbar = document.createElement('div')
     toolbar.className = 'doc-bar'
     const heading = document.createElement('b')
-    heading.textContent = title
-    const zoom = document.createElement('button')
-    zoom.className = 'magnify'
-    zoom.textContent = l('원본 크기', 'Actual size')
-    zoom.setAttribute('aria-pressed', 'false')
-    toolbar.append(heading, zoom)
-    const windowPane = document.createElement('div')
-    windowPane.className = 'doc-window'
-    windowPane.tabIndex = 0
-    const copy = image.cloneNode()
-    copy.loading = 'eager'
-    windowPane.append(copy)
-    show(toolbar, windowPane)
-    zoom.onclick = () => {
-      const large = windowPane.classList.toggle('actual')
-      zoom.setAttribute('aria-pressed', String(large))
-      zoom.textContent = large ? l('전체 보기', 'Fit to view') : l('원본 크기', 'Actual size')
-      const focusNote = () => {
-        if (!windowPane.isConnected || large !== windowPane.classList.contains('actual')) return
-        windowPane.scrollTo({
-          left: large ? windowPane.scrollWidth * 0.426 : 0,
-          top: large ? windowPane.scrollHeight * 0.163 : 0,
-          behavior: 'instant',
-        })
-      }
-      const shot = windowPane.querySelector('img')
-      if (shot.complete) focusNote()
-      else shot.addEventListener('load', focusNote, { once: true })
-    }
-    if (matchMedia('(max-width:760px)').matches) zoom.click()
+    heading.textContent = file.querySelector('.category b .' + root.lang).textContent
+    toolbar.append(heading)
+    pop.classList.add('reading')
+    show(toolbar, record.cloneNode(true))
   }
   file.onpointermove = (e) => {
     if (e.pointerType !== 'mouse' || reduce()) return
@@ -414,16 +453,17 @@ $$('.file').forEach((file) => {
     file.style.removeProperty('--ry')
   }
 })
-// Demo only. The comparison switch has no connection to a real agent.
+// Demo only. The sharing switch has no connection to a real agent.
 let animations = []
 function deliver() {
   animations.forEach((a) => a.cancel())
   if (reduce()) return
-  const from = $('.tag').getBoundingClientRect(),
+  const tag = $('#share .tag'),
+    from = tag.getBoundingClientRect(),
     to = $('.next .subject').getBoundingClientRect()
   const x = to.x + to.width * 0.22 - from.x - from.width * 0.5,
     y = to.y + to.height * 0.5 - from.y - from.height * 0.5
-  const fly = $('.tag').cloneNode(true)
+  const fly = tag.cloneNode(true)
   fly.setAttribute('aria-hidden', 'true')
   fly.classList.add('travel')
   const dest = compare.getBoundingClientRect()
@@ -457,7 +497,8 @@ function deliver() {
     ],
     { duration: 320, delay: 310, fill: 'backwards', easing: 'ease-out' },
   )
-  const c = $('.subject mark').animate([{ backgroundSize: '0% 92%' }, { backgroundSize: '100% 92%' }], {
+  const mark = $$('.next mark').find((m) => !m.closest('[hidden]'))
+  const c = mark.animate([{ backgroundSize: '0% 92%' }, { backgroundSize: '100% 92%' }], {
     duration: 310,
     delay: 400,
     fill: 'backwards',
@@ -465,17 +506,18 @@ function deliver() {
   })
   animations = [a, b, c]
 }
-let interacted = false
-apply.onclick = () => {
-  interacted = true
-  const on = !compare.classList.toggle('off')
-  apply.setAttribute('aria-checked', String(on))
+$('#share').onclick = () => {
+  story.sharing = !story.sharing
+  sync()
   animations.forEach((a) => a.cancel())
-  if (on) deliver()
+  if (story.sharing) deliver()
 }
-whenSeen($('.next'), 0.58, (animate) => {
-  if (!interacted && animate) deliver()
-})
+// Play the hand-off once the approved guideline's result is on screen.
+function announce() {
+  whenSeen($('.next'), 0.58, (animate) => {
+    if (animate && facts().has('applied')) deliver()
+  })
+}
 motion.addEventListener('change', () => {
   progress()
   expand()
