@@ -2,11 +2,11 @@ import { useLocation } from 'react-router'
 
 export function meta() {
   return [
-    { title: 'Stillflow for Mac — Many agents. One flow.' },
+    { title: 'Stillflow for Mac — Many agents. Your turn.' },
     {
       name: 'description',
       content:
-        'See work across Claude Code, Codex and Orca. Catch questions that need a reply and share approved guidelines with your next AI session on Mac.',
+        'Find the coding session waiting for you in Claude Code, Codex or Orca. Return to the original window, then check the result on your Mac.',
     },
   ]
 }

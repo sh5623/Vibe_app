@@ -9,7 +9,7 @@ const reduce = () => motion.matches
 let tween = 0,
   memStep = -1
 // One sample decision drives the reply, the draft and the next session.
-const story = { source: 'orca', phase: 'ask', choice: '', scope: 'undecided', sharing: true }
+const story = { source: 'cli', phase: 'ask', choice: '', scope: 'undecided', sharing: false, reviewed: false, feedback: '' }
 const clamp = (x) => Math.max(0, Math.min(1, x))
 function facts() {
   const { source, phase, choice, scope, sharing } = story
@@ -26,6 +26,7 @@ function facts() {
 // data-when="a b|c" shows a node when a and b hold, or when c holds.
 const holds = (rule, now) => rule.split('|').some((group) => group.split(' ').every((fact) => now.has(fact)))
 function sync() {
+  $('.front h1').setAttribute('aria-label', l('여러 세션 중 지금 내 차례.', 'Many agents. Your turn.'))
   const now = facts(),
     done = story.phase === 'done'
   $$('[data-when]').forEach((n) => (n.hidden = !holds(n.dataset.when, now)))
@@ -34,10 +35,38 @@ function sync() {
   $('#share').setAttribute('aria-checked', String(now.has('applied')))
   $('.compare').classList.toggle('off', !now.has('applied'))
   $('#num').textContent = done ? 0 : 1
+  $('#proof').hidden = !story.reviewed
+  $('#check-result').setAttribute('aria-expanded', String(story.reviewed))
+  $('#decide').hidden = !story.reviewed
+  $('#confirmed-use').setAttribute('aria-pressed', String(story.feedback === 'used'))
+  $('#repeat-rule').setAttribute('aria-pressed', String(story.feedback === 'repeat'))
+  $('#feedback-result').textContent = story.feedback === 'used'
+    ? l('사용을 확인했어요. 기준은 언제든 수정하거나 철회할 수 있습니다.', 'Use confirmed. You can edit or revoke the guideline at any time.')
+    : story.feedback === 'repeat'
+      ? l('다시 물은 기준을 검토하세요. 같은 키에 요청 내용이 다를 때의 예외가 필요할까요?', 'Revisit the rule. What if the same key arrives with a different payload?')
+      : ''
   document.body.classList.toggle('replied', done)
   $$('.number').forEach((e) => (e.textContent = done ? '0' : '1'))
 }
-$$('.ask').forEach((n) => (n.onclick = () => $('#turn').scrollIntoView()))
+function showDemo(instant = false) {
+  const panel = $('#turn .mac')
+  const target = panel.offsetHeight <= innerHeight ? panel : $('#turn aside')
+  target.scrollIntoView({block:'center',behavior:instant || reduce() ? 'instant' : 'smooth'})
+}
+$$('.ask, .try-orders, nav a[href="#turn"]').forEach(n => {
+  n.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    history.replaceState(null, '', '#turn')
+    showDemo()
+    focusIn($('#turn aside'))
+  }
+})
+function enterDemo(){
+  if(location.hash === '#turn') requestAnimationFrame(() => showDemo(true))
+}
+addEventListener('load', () => document.fonts.ready.then(enterDemo), {once:true})
+addEventListener('hashchange', enterDemo)
 
 // Keep previously shared language, playback and section links working.
 const search = new URLSearchParams(location.search)
@@ -90,14 +119,14 @@ $('.howto').onclick = () => $('#install').showModal()
 function tour() {
   const video = document.createElement('video')
   video.playsInline = video.controls = video.muted = video.autoplay = true
-  video.poster = '/stillflow-assets/media/light-' + root.lang + '.webp'
+  video.poster = '/stillflow-assets/media/developer-' + root.lang + '.png'
   video.addEventListener('error', () => {
     if (!video.isConnected) return
     const link = document.createElement('a')
-    link.href = 'https://github.com/sh5623/stillflow/releases/latest/download/Stillflow-' + root.lang + '.mp4'
+    link.href = 'https://github.com/sh5623/stillflow/releases/download/v0.11.0/Stillflow-' + root.lang + '.mp4'
     link.textContent = l(
-      '재생할 수 없습니다. 26초 영상을 내려받으세요.',
-      'Unable to play. Download the 26s video.',
+      '재생할 수 없습니다. 15초 영상을 내려받으세요.',
+      'Unable to play. Download the 15s video.',
     )
     const message = document.createElement('p')
     message.append(link)
@@ -107,7 +136,7 @@ function tour() {
   const toolbar = document.createElement('div')
   toolbar.className = 'doc-bar'
   const title = document.createElement('b')
-  title.textContent = l('Orca 답변 예시 · v0.6.2', 'Orca reply example · v0.6.2')
+  title.textContent = l('개발 예시 · v0.11.0', 'Coding demo · v0.11.0')
   toolbar.append(title)
   if (document.fullscreenEnabled || video.webkitEnterFullscreen) {
     const expand = document.createElement('button')
@@ -212,12 +241,12 @@ function focusIn(node) {
 }
 function restart(source) {
   const tied = story.phase === 'done'
-  Object.assign(story, { source, phase: 'ask', choice: '', scope: 'undecided', sharing: true })
+  Object.assign(story, { source, phase: 'ask', choice: '', scope: 'undecided', sharing: false, reviewed: false, feedback: '' })
   sync()
   if (tied) morph(0)
 }
 function answer(choice) {
-  Object.assign(story, { choice, phase: 'done', scope: 'undecided', sharing: true })
+  Object.assign(story, { choice, phase: 'done', scope: 'undecided', sharing: false, reviewed: false, feedback: '' })
   sync()
   morph(1)
 }
@@ -233,14 +262,25 @@ $$('[data-choice]').forEach(
 )
 $('#send').onclick = () => {
   answer(story.choice)
-  $('#undo').focus({ preventScroll: true })
+  $('#check-result').focus({ preventScroll: true })
+}
+$('#check-result').onclick = () => {
+  story.reviewed = !story.reviewed
+  sync()
+  if (story.reviewed) $('#decide').scrollIntoView({ block: 'nearest' })
+}
+for (const [id, feedback] of [['#confirmed-use','used'], ['#repeat-rule','repeat']]) {
+  $(id).onclick = () => {
+    story.feedback = story.feedback === feedback ? '' : feedback
+    sync()
+  }
 }
 $('#back').onclick = $('#undo').onclick = () => {
   restart(story.source)
   focusIn($('.prompt'))
 }
 $('.needs').onclick = () => {
-  const target = $({ ask: '.prompt button', check: '#send', done: '#undo' }[story.phase])
+  const target = $({ ask: '.prompt button', check: '#send', done: '#check-result' }[story.phase])
   target.focus({ preventScroll: true })
   target.scrollIntoView({ block: 'nearest' })
 }
@@ -295,11 +335,12 @@ $$('[data-scope]').forEach(
   (b) =>
     (b.onclick = () => {
       story.scope = b.dataset.scope
-      story.sharing = true
+      story.feedback = ''
+      story.sharing = false
       sync()
       go(2)
       focusIn(shots[2])
-      if (story.scope === 'rule') announce()
+
     }),
 )
 $('#decide').onclick = $('#choose').onclick = () => {
@@ -508,15 +549,10 @@ function deliver() {
 }
 $('#share').onclick = () => {
   story.sharing = !story.sharing
+  story.feedback = ''
   sync()
   animations.forEach((a) => a.cancel())
   if (story.sharing) deliver()
-}
-// Play the hand-off once the approved guideline's result is on screen.
-function announce() {
-  whenSeen($('.next'), 0.58, (animate) => {
-    if (animate && facts().has('applied')) deliver()
-  })
 }
 motion.addEventListener('change', () => {
   progress()

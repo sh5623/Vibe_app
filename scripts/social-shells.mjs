@@ -15,15 +15,15 @@ const OUT = path.join(ROOT, 'build', 'client')
 const PAGES = [
   {
     route: 'stillflow',
-    title: 'Stillflow for Mac — Many agents. One flow.',
+    title: 'Stillflow for Mac — Many agents. Your turn.',
     description:
-      'See work across Claude Code, Codex and Orca. Catch questions that need a reply and share approved guidelines with your next AI session on Mac.',
+      'Find the coding session waiting for you in Claude Code, Codex or Orca. Return to the original window, then check the result on your Mac.',
     document: 'stillflow-assets/index.html',
     image: '/stillflow-assets/og.png',
     imageWidth: 1280,
     imageHeight: 640,
     imageAlt:
-      'Stillflow for Mac. Many agents. One flow. A pink knot marks the task waiting for your reply.',
+      'Stillflow for Mac. Many agents. Your turn. A pink knot marks the coding session waiting for you.',
   },
   {
     route: 'showpiece',
