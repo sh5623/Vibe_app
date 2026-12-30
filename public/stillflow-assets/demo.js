@@ -1,4 +1,4 @@
-// Stillflow 0.12.0 (27). Scope the desktop interface to this page's fictional sessions.
+// Stillflow 0.12.1 (28). Scope the desktop interface to this page's fictional sessions.
 // The bundled UI reads window.stillflowSample instead of a native WebKit handler.
 import { samples } from "./app/samples.js";
 
@@ -137,4 +137,4 @@ window.stillflowSample = {
 };
 
 // Load after installing the in-memory bridge so the first render is the board.
-await import("./app/index-DlSdcBXM.js");
+await import("./app/index-CF2EUQsW.js");

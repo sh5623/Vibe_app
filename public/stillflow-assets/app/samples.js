@@ -1,4 +1,4 @@
-// Stillflow 0.12.0, build 27. Fictional sessions from web/e2e/support/fixtures.mjs.
+// Stillflow 0.12.1, build 28. Fictional sessions from web/e2e/support/fixtures.mjs.
 // All times are relative to the instant this tab opened.
 export function samples(language, checked) {
   const ko = language === "ko";
@@ -11,7 +11,8 @@ export function samples(language, checked) {
       title,
       project,
       state,
-      started: checked - (mins + 15) * 60000,
+      sessionStarted: checked - (mins <= 7 ? 65 - 5 * mins : mins + 25) * 60000,
+      started: checked - (mins <= 7 ? 20 - 1.5 * mins : mins + 8) * 60000,
       updated: checked - mins * 60000,
     };
   }

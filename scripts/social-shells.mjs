@@ -17,7 +17,7 @@ const PAGES = [
     route: 'stillflow',
     title: 'Stillflow for Mac — Which agent needs you?',
     description:
-      'Track Claude, Codex, Gemini and Grok on your Mac. A pink knot marks a question. Open the original session and search your local task history.',
+      'Follow Claude, Codex, Gemini and Grok on your Mac. Sessions stay in place, timers show elapsed time and a pink knot marks questions.',
     document: 'stillflow-assets/index.html',
     image: '/stillflow-assets/og.png',
     imageWidth: 1280,
