@@ -1,8 +1,11 @@
-import { ArrowUpRight, Download } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Download } from 'lucide-react'
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import type { LinksFunction } from 'react-router'
 import type { Route } from './+types/showpiece'
+import { Compare } from './showpiece/Compare'
+import { firstBrief, type Mix } from './showpiece/live-shop'
 import './showpiece/showpiece.css'
+import './showpiece/compare.css'
 
 /* /showpiece — 디자인 스킬 showpiece 소개 랜딩.
  * 방향: .showpiece/showpiece-landing/DIRECTION.md (a + c 혼합 «Sticker board × Timeline»).
@@ -855,12 +858,12 @@ function ReplayExample() {
           Still <span className="stk k-peach">sold out?</span>
         </h2>
         <p className="lede">
-          In design B, open the zipper, choose 5 L in Lake and try A’s fonts and colors. The bag
-          stays sold out. Will the same choice still block a purchase after the build?
+          Both builds say “Sold out.” One still lets you buy the bag. Showpiece replays the same
+          steps on your local build and shows you where the behavior changed.
         </p>
         <div className="ctas">
           <a className="btn btn-ink" href={MIX_URL} target="_blank" rel="noreferrer">
-            Mix the designs <ArrowUpRight size={18} aria-hidden="true" />
+            Open full board <ArrowUpRight size={18} aria-hidden="true" />
           </a>
           <a className="btn btn-ghost" href={MIX_URL} download="shop.html">
             Save board <Download size={18} aria-hidden="true" />
@@ -879,7 +882,7 @@ function ReplayExample() {
       <div className="replay-result">
         <div>
           <h3>Replay the same choice</h3>
-          <p>Compare two local test runs. Both builds display “Sold out.”</p>
+          <p>Compare the 5 L Lake test on desktop and phone.</p>
           <fieldset className="seg">
             <legend className="vh">Choose a recorded test run</legend>
             <button type="button" aria-pressed={!broken} onClick={() => setBroken(false)}>
@@ -956,7 +959,7 @@ function OfflineBoards() {
   // The static SPA shell has no hash target until the route mounts.
   useEffect(() => {
     const hash = window.location.hash
-    if (!['#offline', '#replay'].includes(hash)) return
+    if (!['#offline', '#replay', '#install', '#story', '#samples'].includes(hash)) return
     const reveal = () => {
       if (window.scrollY === 0 && window.location.hash === hash) {
         document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
@@ -1177,65 +1180,45 @@ const COPY_TEXT: Record<CopyState, { button: string; status: string }> = {
   copied: { button: 'Copied', status: 'Copied to your clipboard.' },
   failed: {
     button: 'Copy failed',
-    status: 'Couldn’t copy. The command is selected — press ⌘C or Ctrl+C.',
+    status: 'Text selected. Use your device’s Copy command.',
   },
 }
 
-function Install() {
-  const [tab, setTab] = useState(0)
+function CopyBlock({ text, label }: { text: string; label: string }) {
   const [copy, setCopy] = useState<CopyState>('idle')
   const pre = useRef<HTMLPreElement>(null)
-  const timer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const cmd = INSTALL[tab]?.cmd ?? ''
+  useEffect(() => {
+    if (copy === 'idle') return
+    const timer = window.setTimeout(() => setCopy('idle'), copy === 'copied' ? 2200 : 5500)
+    return () => window.clearTimeout(timer)
+  }, [copy])
 
   const doCopy = async () => {
-    window.clearTimeout(timer.current)
     try {
-      await navigator.clipboard.writeText(cmd)
+      await navigator.clipboard.writeText(text)
       setCopy('copied')
-      timer.current = window.setTimeout(() => setCopy('idle'), 2000)
     } catch {
-      setCopy('failed')
       const node = pre.current
-      const sel = window.getSelection()
-      if (node && sel) {
+      const selection = window.getSelection()
+      if (node && selection) {
         const range = document.createRange()
         range.selectNodeContents(node)
-        sel.removeAllRanges()
-        sel.addRange(range)
+        selection.removeAllRanges()
+        selection.addRange(range)
       }
-      timer.current = window.setTimeout(() => setCopy('idle'), 5000)
+      setCopy('failed')
     }
   }
-
   return (
-    <section className="install" id="install" aria-labelledby="installH">
-      <h2 id="installH">Install</h2>
-      <fieldset className="tabs">
-        <legend className="vh">Where to install</legend>
-        {INSTALL.map((it, k) => (
-          <button
-            key={it.label}
-            type="button"
-            aria-pressed={tab === k}
-            onClick={() => {
-              setTab(k)
-              window.clearTimeout(timer.current)
-              setCopy('idle')
-            }}
-          >
-            {it.label}
-          </button>
-        ))}
-      </fieldset>
+    <div className="copy-block">
       <div className="code">
-        <pre ref={pre}>{cmd}</pre>
+        <pre ref={pre}>{text}</pre>
         <button
           className="btn btn-paper"
           type="button"
           data-state={copy}
-          onClick={() => void doCopy()}
+          aria-label={copy === 'idle' ? `Copy ${label}` : COPY_TEXT[copy].button}
+          onClick={doCopy}
         >
           {COPY_TEXT[copy].button}
         </button>
@@ -1243,11 +1226,78 @@ function Install() {
       <output className="copy-status" aria-live="polite">
         {COPY_TEXT[copy].status}
       </output>
+    </div>
+  )
+}
+
+function Install({ mix }: { mix: Mix | null }) {
+  const [tab, setTab] = useState(0)
+  const item = INSTALL[tab] ?? INSTALL[0]
+  const [sample, setSample] = useState(false)
+  const prompt = firstBrief(mix, sample)
+  return (
+    <section className="install" id="install" aria-labelledby="installH">
+      <p className="kick">Claude Code &amp; Codex · MIT license</p>
+      <h2 id="installH">Try it in your project.</h2>
+      <div className="install-steps">
+        <div>
+          <h3>
+            <b className="k-sky">1</b> Install showpiece
+          </h3>
+          <fieldset className="tabs">
+            <legend className="vh">Installation method</legend>
+            {INSTALL.map((it, k) => (
+              <button
+                key={it.label}
+                type="button"
+                aria-pressed={tab === k}
+                onClick={() => setTab(k)}
+              >
+                {it.label}
+              </button>
+            ))}
+          </fieldset>
+          <p>
+            {tab === 0
+              ? 'Run each command in Claude Code, in order.'
+              : 'Run in your terminal from the project folder.'}
+          </p>
+          {item?.cmd.split('\n').map((cmd, i) => (
+            <CopyBlock key={cmd} label={`${item.label} command ${i + 1}`} text={cmd} />
+          ))}
+        </div>
+        <div>
+          <h3>
+            <b className="k-lime">2</b> Give it a brief
+          </h3>
+          <p>
+            Start a new {tab === 2 ? 'Codex' : 'Claude Code'} chat.{' '}
+            {mix
+              ? 'This prompt uses the direction you picked.'
+              : 'Use your own project or try the shop example.'}
+          </p>
+          <fieldset className="tabs">
+            <legend className="vh">Prompt for</legend>
+            <button type="button" aria-pressed={!sample} onClick={() => setSample(false)}>
+              My project
+            </button>
+            <button type="button" aria-pressed={sample} onClick={() => setSample(true)}>
+              Demo shop
+            </button>
+          </fieldset>
+          <CopyBlock key={prompt} text={prompt} label="first prompt" />
+          <p>You’ll get an HTML board to try. Your agent waits for your choice before building.</p>
+          <a href={MIX_URL} target="_blank" rel="noreferrer">
+            See an example board ↗
+          </a>
+        </div>
+      </div>
     </section>
   )
 }
 
 export default function ShowpiecePage() {
+  const [mix, setMix] = useState<Mix | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLElement>(null)
   const boardRef = useRef<HTMLDivElement>(null)
@@ -1383,10 +1433,10 @@ export default function ShowpiecePage() {
           showpiece
         </a>
         <nav className="pill" aria-label="Page">
-          <a href="#replay">Live mix</a>
-          <a href="#offline">Offline demos</a>
+          <a href="#top">Live demo</a>
+          <a href="#replay">Replay</a>
+          <a href="#offline">Examples</a>
           <a href="#story">How it works</a>
-          <a href="#samples">Samples</a>
           <a href="#install">Install</a>
         </nav>
         <GithubButton className="btn btn-ink">
@@ -1397,70 +1447,8 @@ export default function ShowpiecePage() {
       </header>
 
       <main id="top">
-        <section className="hero">
-          <div className="mesh" aria-hidden="true" />
-          <p className="kick">v0.2.0 · A design skill for Claude Code and Codex</p>
-          <h1>
-            Pick before
-            <br />
-            it’s <span className="stk k-violet">built.</span>
-          </h1>
-          <p className="lede">
-            Try working designs side by side. Mix fonts and colors live, then replay the actions you
-            approved after the build.
-          </p>
-          <div className="ctas">
-            <a className="btn btn-ink btn-lg" href={MIX_URL} target="_blank" rel="noreferrer">
-              Try the live mix <ArrowUpRight aria-hidden="true" />
-            </a>
-            <a className="btn btn-ghost btn-lg" href="#install">
-              Install
-            </a>
-          </div>
-          <div className="floaters" aria-hidden="true">
-            <div className="hero-win">
-              <div className="bar">
-                <i />
-                <i />
-                <i />
-                <span>conelark.app — concept b, picked and checked</span>
-              </div>
-              <img src={`${ASSETS}/demo-b-1440.png`} alt="" width={1440} height={900} />
-            </div>
-            <div className="note n1">
-              <span className="ic k-sky">?</span>
-              <b>Ask</b>
-              <time>now</time>
-              <p>Who is this page for?</p>
-            </div>
-            <div className="note n2">
-              <span className="ic k-violet">7</span>
-              <b>Scout</b>
-              <time>2 min ago</time>
-              <p>7 real sites at desktop and phone widths</p>
-            </div>
-            <div className="note n3">
-              <span className="ic k-peach">3</span>
-              <b>Draw</b>
-              <time>6 min ago</time>
-              <p>a · b · c — 6 of 6 axes apart</p>
-            </div>
-            <div className="note n4">
-              <span className="ic k-pink">✓</span>
-              <b>You</b>
-              <time>8 min ago</time>
-              <p>“Go with b.”</p>
-            </div>
-            <div className="note n5">
-              <span className="ic k-mint">!</span>
-              <b>Check</b>
-              <time>21 min ago</time>
-              <p>8 pass · 1 needs a reason</p>
-            </div>
-            <div className="badge bd1 k-pink">PICK!</div>
-            <div className="badge bd2 k-ink">1440 · 768 · 390</div>
-          </div>
-        </section>
+        <Compare url={MIX_URL} mix={mix} setMix={setMix} />
+        <Install mix={mix} />
 
         <ReplayExample />
         <OfflineBoards />
@@ -1485,7 +1473,11 @@ export default function ShowpiecePage() {
           ))}
         </section>
 
-        <Install />
+        <div className="finish-link">
+          <a className="btn btn-ink btn-lg" href="#install">
+            Install showpiece <ArrowUp aria-hidden="true" />
+          </a>
+        </div>
       </main>
 
       <footer className="foot">

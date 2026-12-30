@@ -224,21 +224,6 @@
   color: var(--ink);
 }
 /* hero */
-.sp .hero {
-  position: relative;
-  min-height: 100svh;
-  padding: 120px var(--pad) clamp(40px, 7vh, 72px);
-  display: grid;
-  align-content: end;
-  overflow: hidden;
-  --spm1: var(--peach);
-  --spm2: var(--pink);
-  --spm3: var(--violet);
-}
-.sp .hero .mesh {
-  opacity: 0.55;
-  inset: -10% -10% -10% 30%;
-}
 .sp .kick {
   font: 400 13px / 1 var(--mono);
   margin: 0 0 20px;
@@ -247,20 +232,6 @@
   color: var(--mute);
   text-transform: uppercase;
   letter-spacing: 0.02em;
-}
-.sp .hero h1 {
-  font-weight: 500;
-  font-size: clamp(60px, 9vw, 150px);
-  line-height: 0.86;
-  letter-spacing: -0.05em;
-  margin: 0;
-  position: relative;
-  z-index: 2;
-}
-.sp .hero h1 .stk {
-  font-size: 0.36em;
-  vertical-align: 0.5em;
-  margin-left: 0.08em;
 }
 .sp .lede {
   font-size: clamp(17px, 1.45vw, 21px);
@@ -279,27 +250,6 @@
   position: relative;
   z-index: 2;
 }
-.sp .floaters {
-  position: absolute;
-  top: 96px;
-  bottom: 40px;
-  left: 56%;
-  right: 0;
-  z-index: 1;
-}
-.sp .hero-win {
-  position: absolute;
-  left: 8%;
-  top: 12%;
-  width: 88%;
-  rotate: -4deg;
-  translate: calc(var(--mx, 0) * 0.4px) calc(var(--my, 0) * 0.4px);
-  transition: translate 0.6s var(--ease);
-  background: var(--paper);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 40px 70px -40px oklch(0.22 0.01 270 / 0.45);
-}
 .sp .bar {
   display: flex;
   gap: 6px;
@@ -317,121 +267,6 @@
 }
 .sp .bar span {
   margin-left: 8px;
-}
-.sp .note {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w, 310px);
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  gap: 2px 12px;
-  align-items: center;
-  background: oklch(0.995 0.003 85 / 0.86);
-  backdrop-filter: blur(12px);
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: 0 22px 40px -22px oklch(0.22 0.01 270 / 0.35);
-  rotate: var(--r, 0deg);
-  translate: calc(var(--mx, 0) * var(--z, 1) * 1px) calc(var(--my, 0) * var(--z, 1) * 1px);
-  animation: sp-bob var(--t, 6s) ease-in-out infinite alternate;
-  transition: translate 0.6s var(--ease);
-}
-.sp .note .ic {
-  grid-row: span 2;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font: 400 15px / 1 var(--stk);
-}
-.sp .note b {
-  font-size: 13px;
-  font-weight: 650;
-}
-.sp .note time {
-  font: 400 11px / 1 var(--mono);
-  color: var(--mute);
-}
-.sp .note p {
-  grid-column: 2 / span 2;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.3;
-}
-.sp .badge {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  font: 400 var(--fs, 20px) / 1 var(--stk);
-  padding: 18px 20px 16px;
-  border-radius: 14px;
-  rotate: var(--r);
-  translate: calc(var(--mx, 0) * var(--z, 1) * 1px) calc(var(--my, 0) * var(--z, 1) * 1px);
-  box-shadow: 0 20px 34px -20px oklch(0.22 0.01 270 / 0.4);
-  animation: sp-bob var(--t, 7s) ease-in-out infinite alternate;
-  transition: translate 0.6s var(--ease);
-  white-space: nowrap;
-}
-.sp .n1 {
-  --x: 0%;
-  --y: 2%;
-  --r: -2deg;
-  --z: 0.6;
-  --t: 6s;
-}
-.sp .n2 {
-  --x: 50%;
-  --y: 24%;
-  --r: 2.5deg;
-  --z: 1.1;
-  --t: 7s;
-}
-.sp .n3 {
-  --x: 4%;
-  --y: 50%;
-  --r: -1deg;
-  --z: 0.8;
-  --t: 5.5s;
-}
-.sp .n4 {
-  --x: 52%;
-  --y: 62%;
-  --r: 1.5deg;
-  --z: 1.3;
-  --t: 6.5s;
-}
-.sp .n5 {
-  --x: 10%;
-  --y: 80%;
-  --r: -2.5deg;
-  --z: 0.7;
-  --t: 7.5s;
-}
-.sp .bd1 {
-  --x: 76%;
-  --y: 4%;
-  --r: 12deg;
-  --z: 1.6;
-  --fs: 26px;
-  --t: 5s;
-}
-.sp .bd2 {
-  --x: 66%;
-  --y: 88%;
-  --r: -8deg;
-  --z: 1.4;
-  --fs: 16px;
-  --t: 6s;
-}
-@keyframes sp-bob {
-  from {
-    transform: translateY(-7px);
-  }
-  to {
-    transform: translateY(7px);
-  }
 }
 /* story board */
 .sp .story {
@@ -831,10 +666,6 @@
   scale: var(--k, 0.25);
   pointer-events: none;
 }
-.sp .hero-win img {
-  display: block;
-  width: 100%;
-}
 .sp .cursor {
   width: auto;
 }
@@ -1173,7 +1004,7 @@
   margin-top: 20px;
 }
 .sp .why {
-  padding: 0 var(--pad) clamp(80px, 12vh, 140px);
+  padding: 0 var(--pad) 50px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
@@ -1205,7 +1036,8 @@
   font-weight: 500;
 }
 .sp .install {
-  padding: 0 var(--pad) clamp(80px, 12vh, 140px);
+  padding: 96px var(--pad) 70px;
+  background: var(--board);
 }
 .sp .install h2 {
   font-weight: 500;
@@ -1245,7 +1077,7 @@
   background: var(--panel);
   color: var(--paper);
   border-radius: 16px;
-  padding: 18px 18px 18px 22px;
+  padding: 12px 14px;
   max-width: 860px;
 }
 .sp .code pre {
@@ -1265,9 +1097,9 @@
   color: var(--ink);
 }
 .sp .copy-status {
-  min-height: 1.5em;
-  font-size: 15px;
-  margin: 12px 0 0;
+  display: block;
+  font-size: 14px;
+  margin: 6px 0 0;
   color: var(--mute);
 }
 .sp .foot {
@@ -1398,24 +1230,6 @@
   z-index: 2;
   font-size: 12px;
   rotate: 7deg;
-}
-@media (min-width: 761px) and (max-width: 1020px) {
-  .sp .floaters {
-    left: 50%;
-  }
-  .sp .note {
-    --w: 240px;
-  }
-  .sp .n2,
-  .sp .n4 {
-    --x: 20%;
-  }
-  .sp .bd1 {
-    --x: 58%;
-  }
-  .sp .bd2 {
-    --x: 40%;
-  }
 }
 @media (max-width: 1020px) {
   .sp .why {
@@ -1655,67 +1469,6 @@
 @media (max-width: 760px) {
   .sp .nav .pill {
     display: none;
-  }
-  .sp .hero {
-    padding-top: 76px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
-  .sp .hero .kick {
-    margin-top: 20px;
-  }
-  .sp .hero .mesh {
-    inset: -10%;
-  }
-  .sp .floaters {
-    position: relative;
-    inset: auto;
-    order: -1;
-    height: calc(66vw + 40px);
-    margin: 0 calc(-1 * var(--pad)) auto;
-  }
-  .sp .hero-win {
-    left: 4%;
-    top: 8%;
-    width: 92%;
-  }
-  .sp .note {
-    --w: 250px;
-    padding: 11px 12px;
-    grid-template-columns: 34px 1fr auto;
-  }
-  .sp .note .ic {
-    width: 34px;
-    height: 34px;
-  }
-  .sp .note p {
-    font-size: 13px;
-  }
-  .sp .n3,
-  .sp .n4,
-  .sp .n5,
-  .sp .bd2 {
-    display: none;
-  }
-  .sp .n1 {
-    --x: 2%;
-    --y: 52%;
-  }
-  .sp .n2 {
-    --x: 30%;
-    --y: 70%;
-  }
-  .sp .bd1 {
-    --x: 72%;
-    --y: 40%;
-  }
-  .sp .badge {
-    --fs: 15px;
-    padding: 13px 14px 11px;
-  }
-  .sp .hero h1 {
-    font-size: clamp(54px, 17vw, 84px);
   }
   .sp .scene {
     left: 12px;
