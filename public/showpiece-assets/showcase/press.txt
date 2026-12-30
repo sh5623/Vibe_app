@@ -1,0 +1,3 @@
+Design Overtone, a browser-based generative print studio. Let me create a print with three forms (Bloom, Orbit, Tide), three inks (Cobalt, Citron, Poppy) and a density slider with 12 to 84 lines in steps of four. Start with 48 lines. Update the actual vector art on every edit. Pin one version locally and let me recall it after editing or resetting.
+
+Show two distinct working web concepts, then wait for my choice. Standalone HTML and system fonts. Keyboard and touch at 1440 × 900 and 390 × 844. Keep all actions local with sample data. No external requests, real orders, payments or sign-in. Original SVG and CSS. No external assets.

@@ -79,14 +79,20 @@ const bridge = `<script>
 })()
 </script>`
 
-export function readShop(html: string) {
+export function readBoard(html: string) {
   // A template keeps the outer board inert, including its scripts and frames.
   const template = document.createElement('template')
   template.innerHTML = html
   const frames = template.content.querySelectorAll<HTMLIFrameElement>('.concept iframe[srcdoc]')
   const sources = Array.from(frames, (frame) => frame.srcdoc)
+  if (sources.length !== 2 || !sources.every((source) => source.trim()))
+    throw new Error('Invalid design pair')
+  return sources
+}
+
+export function readShop(html: string) {
+  const sources = readBoard(html)
   if (
-    sources.length !== 2 ||
     !sources.every(
       (s) => s.includes('sp-change') && s.includes('function draw()') && s.includes('id="choice"')
     )

@@ -1,0 +1,3 @@
+Create a product page for the Chord lounge chair by Foldform. Use the supplied photograph. Show the tangerine upholstery and tubular chrome frame in detail. The chair measures W 81 × D 85 × H 78 cm and has a 42 cm seat height. Offer one to three chairs at $1,240 each with free studio pickup or a single $75 home delivery charge. Let buyers add an order, inspect their bag and remove it.
+
+Show two distinct working web concepts, then wait for my choice. Standalone HTML and system fonts. Keyboard and touch at 1440 × 900 and 390 × 844. Keep all actions local with sample data. No external requests, real orders, payments or sign-in. A fictional campaign image generated separately for this brief, supplied as local WebP. No third-party photos or fonts.

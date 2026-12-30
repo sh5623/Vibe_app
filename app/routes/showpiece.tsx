@@ -1,9 +1,9 @@
-import { ArrowUp, ArrowUpRight, Download } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Download, Maximize2, X } from 'lucide-react'
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef, useState } from 'react'
 import type { LinksFunction } from 'react-router'
 import type { Route } from './+types/showpiece'
 import { Compare } from './showpiece/Compare'
-import { firstBrief, type Mix } from './showpiece/live-shop'
+import { firstBrief, type Mix, readBoard } from './showpiece/live-shop'
 import './showpiece/showpiece.css'
 import './showpiece/compare.css'
 
@@ -37,7 +37,6 @@ const GITHUB_URL = 'https://github.com/sh5623/showpiece'
 const ASSETS = '/showpiece-assets'
 const BOARD_URL = `${ASSETS}/demo/showpiece.html`
 const MIX_URL = `${ASSETS}/boards/shop.html`
-const RELEASE_URL = `${GITHUB_URL}/releases/tag/v0.2.0`
 const DEMO = {
   a: `${ASSETS}/demo/a.html`,
   b: `${ASSETS}/demo/b.html`,
@@ -848,41 +847,13 @@ function ReplayExample() {
   const report = broken ? 'different' : 'preserved'
   return (
     <section className="replay-case" id="replay" aria-labelledby="replayTitle">
-      <div className="replay-copy">
-        <p className="kick">
-          <a href={RELEASE_URL} target="_blank" rel="noreferrer">
-            New in v0.2.0 ↗
-          </a>
-        </p>
-        <h2 id="replayTitle">
-          Still <span className="stk k-peach">sold out?</span>
-        </h2>
-        <p className="lede">
-          Both builds say “Sold out.” One still lets you buy the bag. Showpiece replays the same
-          steps on your local build and shows you where the behavior changed.
-        </p>
-        <div className="ctas">
-          <a className="btn btn-ink" href={MIX_URL} target="_blank" rel="noreferrer">
-            Open full board <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-          <a className="btn btn-ghost" href={MIX_URL} download="shop.html">
-            Save board <Download size={18} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-      <a className="replay-image" href={MIX_URL} target="_blank" rel="noreferrer">
-        <img
-          src={`${ASSETS}/live-mix.png`}
-          width={1180}
-          height={824}
-          loading="lazy"
-          alt="Open the Switch sling board. B uses A’s type and colors while 5 L Lake remains sold out at $86."
-        />
-      </a>
       <div className="replay-result">
         <div>
-          <h3>Replay the same choice</h3>
-          <p>Compare the 5 L Lake test on desktop and phone.</p>
+          <h2 id="replayTitle">Did the build keep your choice?</h2>
+          <p>
+            Both builds say “Sold out.” Only one blocks the purchase. Compare the same test on
+            desktop and phone.
+          </p>
           <fieldset className="seg">
             <legend className="vh">Choose a recorded test run</legend>
             <button type="button" aria-pressed={!broken} onClick={() => setBroken(false)}>
@@ -909,145 +880,253 @@ function ReplayExample() {
   )
 }
 
-const OFFLINE_BOARDS = [
+const SHOWCASE_URL = `${ASSETS}/showcase`
+const SHOWCASE = [
   {
-    id: 'shop',
-    label: 'Shopping',
-    name: 'Switch sling',
-    language: 'English',
-    views: ['Studio', 'Inside pocket'],
-    task: 'Open the zipper in B, pack a camera, then try Lake. Switch to Clay to keep the larger size.',
+    id: 'stay',
+    label: 'Hotel',
+    name: 'Nagi',
+    views: ['First light', 'The guest ledger'],
+    task: 'Find a weekend for two at a lakeside retreat. Try the full dates, then save another stay.',
   },
   {
-    id: 'dispatch',
-    label: 'Dispatch',
-    name: '마중',
-    language: '한국어',
-    views: ['배송 현황표', '마감 시계'],
-    task: '지연된 배송만 표시하고 M-44를 한별에게 재배정한 뒤 필터를 유지한 채 취소해 보세요.',
+    id: 'chair',
+    label: 'Furniture',
+    name: 'Foldform',
+    views: ['Material study', 'Plan view'],
+    task: 'Inspect the velvet or the frame. Add two chairs and check that delivery is charged once.',
   },
   {
-    id: 'festival',
-    label: 'Film festival',
-    name: '토요일 상영표',
-    language: '한국어',
-    views: ['작품 목록', '상영 시간표'],
-    task: '구름 우편국을 담고 강이 잠든 뒤를 선택해 보세요. 두 작품의 상영 시간이 겹칩니다.',
+    id: 'run',
+    label: 'Race',
+    name: 'Nightshift',
+    views: ['After dark', 'River loop'],
+    task: 'Pick a Seoul night run. Try the full 10K, then make a sample bib for the 21K.',
   },
   {
-    id: 'transit',
-    label: 'Transit',
-    name: 'Rimway',
-    language: 'English',
-    views: ['Harbor chart', 'Arrival board'],
-    task: 'Turn on Bikes only. Trace the fastest available ferry and compare the stops.',
+    id: 'pulse',
+    label: 'API',
+    name: 'Pulse',
+    views: ['Night globe', 'Distance chart'],
+    task: 'Follow a slow API route. Open the incident, then return to the overview.',
   },
   {
-    id: 'learn',
-    label: 'Learning',
-    name: 'Fold School',
-    language: 'English',
-    views: ['Paper strips', 'Orange slices'],
-    task: 'Start at one sixth. Add two more and see why three sixths cover half the picture.',
+    id: 'press',
+    label: 'Print',
+    name: 'Overtone',
+    views: ['The workbench', 'Ink field'],
+    task: 'Change the form, ink and line density. Pin a print, make another, then recall the first.',
   },
 ] as const
 
-function OfflineBoards() {
-  const [selected, setSelected] = useState(0)
-  const board = OFFLINE_BOARDS[selected] ?? OFFLINE_BOARDS[0]
-  const url = `${ASSETS}/boards/${board.id}`
-  // The static SPA shell has no hash target until the route mounts.
+function DesignPreview({
+  board,
+  initial,
+  phone,
+  onDismiss,
+}: {
+  board: (typeof SHOWCASE)[number]
+  initial: number
+  phone: boolean
+  onDismiss: () => void
+}) {
+  const [active, setActive] = useState(initial)
+  const [sources, setSources] = useState<string[]>()
+  const [failed, setFailed] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const url = `${SHOWCASE_URL}/${board.id}.html`
+
   useEffect(() => {
-    const hash = window.location.hash
-    if (!['#offline', '#replay', '#install', '#story', '#samples'].includes(hash)) return
-    const reveal = () => {
-      if (window.scrollY === 0 && window.location.hash === hash) {
-        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
-      }
+    const modal = dialog.current
+    if (!modal) return
+    modal.showModal()
+    const ctrl = new AbortController()
+    fetch(url, { signal: ctrl.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('Board unavailable')
+        return res.text()
+      })
+      .then((html) => {
+        if (!ctrl.signal.aborted) setSources(readBoard(html))
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setFailed(true)
+      })
+    const onFrameClose = (event: MessageEvent) => {
+      const frame = modal.querySelector<HTMLIFrameElement>('iframe:not([hidden])')
+      if (frame && event.source === frame.contentWindow && event.data?.kind === 'sp-close')
+        modal.close()
     }
-    if (document.readyState === 'complete') reveal()
-    else window.addEventListener('load', reveal, { once: true })
-    return () => window.removeEventListener('load', reveal)
-  }, [])
+    window.addEventListener('message', onFrameClose)
+    return () => {
+      ctrl.abort()
+      window.removeEventListener('message', onFrameClose)
+      modal.close()
+    }
+  }, [url])
+
+  return (
+    <dialog
+      ref={dialog}
+      className="design-preview"
+      aria-label={board.name}
+      data-phone={phone}
+      onClose={(e) => {
+        if (!e.currentTarget.open) onDismiss()
+      }}
+    >
+      <div className="preview-bar">
+        <strong>{board.name}</strong>
+        <fieldset className="seg">
+          <legend className="vh">Design</legend>
+          {board.views.map((name, i) => (
+            <button
+              type="button"
+              key={name}
+              aria-label={`View ${name}`}
+              aria-pressed={active === i}
+              onClick={() => setActive(i)}
+            >
+              {i === 0 ? 'A' : 'B'}
+            </button>
+          ))}
+        </fieldset>
+        <a className="board-text-link" href={url} target="_blank" rel="noreferrer">
+          Mix both ↗
+        </a>
+        <button
+          type="button"
+          className="btn btn-ink"
+          aria-label="Close preview"
+          onClick={() => dialog.current?.close()}
+        >
+          <X aria-hidden="true" />
+        </button>
+      </div>
+      {sources ? (
+        sources.map((src, i) => (
+          <iframe
+            key={board.views[i]}
+            hidden={i !== active}
+            title={`${board.name} · ${board.views[i]}`}
+            sandbox="allow-scripts"
+            srcDoc={src}
+          />
+        ))
+      ) : (
+        <p role="status">
+          {failed
+            ? 'Preview unavailable. Use Mix both to open the original board.'
+            : 'Loading designs…'}
+        </p>
+      )}
+    </dialog>
+  )
+}
+
+function Showcase() {
+  const [selected, setSelected] = useState(0)
+  const [preview, setPreview] = useState<number | null>(null)
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 700px)').matches)
+  const board = SHOWCASE[selected] ?? SHOWCASE[0]
+  const url = `${SHOWCASE_URL}/${board.id}`
   return (
     <section className="offline-boards" id="offline" aria-labelledby="offlineH">
-      <p className="kick">
-        <a href={`${GITHUB_URL}/releases/download/v0.2.0/showpiece-offline-boards.zip`}>
-          Download the offline set · v0.2.0 ↗
+      <div className="gallery-title">
+        <h2 id="offlineH">
+          Five briefs. <span className="stk k-mint">Ten designs.</span>
+        </h2>
+        <a className="board-text-link" href={`${SHOWCASE_URL}/showpiece-gallery.zip`} download>
+          Download all five <Download size={17} aria-hidden="true" />
         </a>
-      </p>
-      <h2 id="offlineH">
-        Five briefs. <span className="stk k-mint">Ten designs.</span>
-      </h2>
+      </div>
       <p className="lede">
-        Each board pairs two working designs for the same task. Save one HTML file and try both
-        offline. Mix the shopping designs live. The other four boards let you draft a request.
+        Open a preview to try it here. Each board lets you mix both designs in one offline HTML
+        file.
       </p>
-      <fieldset className="seg">
-        <legend className="vh">Choose a product to preview</legend>
-        {OFFLINE_BOARDS.map((item, i) => (
+      <fieldset className="gallery-list">
+        <legend className="vh">Choose a brief</legend>
+        {SHOWCASE.map((item, i) => (
           <button
-            key={item.id}
             type="button"
+            key={item.id}
             aria-pressed={selected === i}
             onClick={() => setSelected(i)}
           >
-            {item.label}
+            <img
+              src={`${SHOWCASE_URL}/${item.id}-cover.jpg`}
+              width={320}
+              height={180}
+              loading="lazy"
+              alt=""
+            />
+            <span>{item.label}</span>
           </button>
         ))}
       </fieldset>
-      <div aria-live="polite" aria-atomic="true" className="brief-line">
-        <h3>
-          {board.name} <small>{board.language}</small>
-        </h3>
-        <p lang={board.language === '한국어' ? 'ko' : 'en'}>{board.task}</p>
+      <div className="gallery-bar">
+        <div className="brief-line" aria-live="polite" aria-atomic="true">
+          <h3>
+            {board.name}
+            {board.id === 'run' && <small lang="ko">한국어</small>}
+          </h3>
+          <p>{board.task}</p>
+        </div>
+        <fieldset className="seg">
+          <legend className="vh">Preview size</legend>
+          <button type="button" onClick={() => setPhone(false)} aria-pressed={!phone}>
+            Desktop
+          </button>
+          <button type="button" onClick={() => setPhone(true)} aria-pressed={phone}>
+            Phone
+          </button>
+        </fieldset>
       </div>
-      <a
-        className="board-pair"
-        key={board.id}
-        href={`${url}.html`}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Open both ${board.name} concepts in a new tab`}
-      >
+      <div className="board-pair" data-phone={phone} key={board.id}>
         {board.views.map((view, i) => (
-          <figure key={view}>
+          <button
+            key={view}
+            type="button"
+            aria-label={`Try ${board.name} · ${view}`}
+            aria-haspopup="dialog"
+            onClick={() => setPreview(i)}
+          >
             <img
-              src={`${url}-${i === 0 ? 'a' : 'b'}.jpg`}
-              width={900}
-              height={563}
-              alt=""
+              src={`${url}-${i === 0 ? 'a' : 'b'}${phone ? '-phone' : ''}.jpg`}
+              width={phone ? 390 : 1440}
+              height={phone ? 844 : 900}
+              alt={`${board.name} · ${view}`}
               loading="lazy"
             />
-            <figcaption>
+            <span className="board-label">
               <b className={i === 0 ? 'k-sky' : 'k-pink'}>{i === 0 ? 'A' : 'B'}</b> {view}
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </figcaption>
-          </figure>
+              <Maximize2 size={17} aria-hidden="true" />
+            </span>
+          </button>
         ))}
-      </a>
+      </div>
+      {preview !== null && (
+        <DesignPreview
+          board={board}
+          initial={preview}
+          phone={phone}
+          onDismiss={() => setPreview(null)}
+        />
+      )}
       <div className="ctas">
         <a className="btn btn-ink" href={`${url}.html`} target="_blank" rel="noreferrer">
-          Open board <ArrowUpRight aria-hidden="true" />
+          Mix both designs <ArrowUpRight aria-hidden="true" />
         </a>
         <a className="btn btn-ghost" href={`${url}.html`} download={`${board.id}.html`}>
           Save HTML <Download aria-hidden="true" />
         </a>
-        <a
-          className="board-text-link"
-          href={`${GITHUB_URL}/blob/main/evals/blind/${board.id}.txt`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Read the prompt ↗
+        <a className="board-text-link" href={`${url}.txt`} target="_blank" rel="noreferrer">
+          Read the brief ↗
         </a>
       </div>
       <p className="board-how">
-        <code>--offline</code> blocks web requests during preview. <code>--expect</code> helps spot
-        missing details. Use <code>--expect-id</code> to check for the actual form or control.{' '}
-        <a href={`${GITHUB_URL}/blob/main/evals/blind/README.md`} target="_blank" rel="noreferrer">
-          See the blind review method ↗
-        </a>
+        Fictional products, working controls. The hotel, chair and race briefs include AI-generated
+        photography.
       </p>
     </section>
   )
@@ -1297,6 +1376,20 @@ function Install({ mix }: { mix: Mix | null }) {
 }
 
 export default function ShowpiecePage() {
+  // The static SPA shell has no hash target until this route mounts.
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!['#offline', '#replay', '#install', '#story', '#samples'].includes(hash)) return
+    const reveal = () => {
+      if (window.scrollY === 0 && window.location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+      }
+    }
+    if (document.readyState === 'complete') reveal()
+    else window.addEventListener('load', reveal, { once: true })
+    return () => window.removeEventListener('load', reveal)
+  }, [])
+
   const [mix, setMix] = useState<Mix | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLElement>(null)
@@ -1434,8 +1527,8 @@ export default function ShowpiecePage() {
         </a>
         <nav className="pill" aria-label="Page">
           <a href="#top">Live demo</a>
-          <a href="#replay">Replay</a>
           <a href="#offline">Examples</a>
+          <a href="#replay">Replay</a>
           <a href="#story">How it works</a>
           <a href="#install">Install</a>
         </nav>
@@ -1450,8 +1543,8 @@ export default function ShowpiecePage() {
         <Compare url={MIX_URL} mix={mix} setMix={setMix} />
         <Install mix={mix} />
 
+        <Showcase />
         <ReplayExample />
-        <OfflineBoards />
         <section
           ref={storyRef}
           className={reduce ? 'story is-static' : 'story'}
