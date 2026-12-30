@@ -4,14 +4,12 @@ const board = document.querySelector('#board')
 const dialog = document.querySelector('#trailer')
 const movie = dialog.querySelector('video')
 const locale = document.querySelector('#locale')
-const install = document.querySelector('#install')
 
 function updateLinks() {
   const url = new URL(location.href)
   url.searchParams.set('lang', ko ? 'en' : 'ko')
   if (url.hash === '#ko') url.hash = ''
   locale.href = url.href
-  if (url.hash === '#install') install.open = true
 }
 
 function sizeBoard() {
@@ -40,7 +38,6 @@ new ResizeObserver(sizeBoard).observe(board.parentElement)
 sizeBoard()
 updateLinks()
 window.addEventListener('hashchange', updateLinks)
-document.querySelector('a[href="#install"]').addEventListener('click', () => { install.open = true })
 document.querySelector('[data-watch]').addEventListener('click', () => {
   if (!movie.src) movie.src = '/stillflow-assets/media/tour-' + lang + '.mp4'
   dialog.showModal()
