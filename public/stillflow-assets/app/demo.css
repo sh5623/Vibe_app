@@ -144,3 +144,26 @@ body:has(.board-foot) .sample-controls {
     padding-inline: 10px;
   }
 }
+@media (max-width: 420px) {
+  .toolbar .needs {
+    white-space: nowrap;
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px;
+  }
+  .toolbar .needs svg {
+    width: 24px;
+  }
+  .toolbar .sort-control option {
+    color: var(--ink);
+    background: var(--bg);
+  }
+}
+@media (max-width: 330px) {
+  .toolbar .brand {
+    display: none;
+  }
+  .toolbar .summary {
+    margin-right: auto;
+  }
+}
