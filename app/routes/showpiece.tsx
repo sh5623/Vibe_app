@@ -926,7 +926,7 @@ const OFFLINE_BOARDS = [
   {
     id: 'festival',
     label: 'Film festival',
-    name: '막간',
+    name: '토요일 상영표',
     language: '한국어',
     views: ['작품 목록', '상영 시간표'],
     task: '구름 우편국을 담고 강이 잠든 뒤를 선택해 보세요. 두 작품의 상영 시간이 겹칩니다.',
@@ -1046,23 +1046,6 @@ function OfflineBoards() {
           See the blind review method ↗
         </a>
       </p>
-      <a
-        className="interval-link"
-        href={`${ASSETS}/demo/intermission.html`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <span className="stk k-sky" lang="ko">
-          막간
-        </span>
-        <span>
-          <b>Make a festival poster out of your schedule.</b>
-          <span lang="ko">
-            구름 우편국과 스텝을 담아 보세요. 두 영화 사이의 5분이 포스터가 됩니다.
-          </span>
-        </span>
-        <ArrowUpRight aria-hidden="true" />
-      </a>
     </section>
   )
 }

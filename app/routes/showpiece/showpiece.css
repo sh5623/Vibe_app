@@ -1518,36 +1518,6 @@
   font-weight: 600;
   text-decoration: underline;
 }
-.sp .interval-link {
-  margin-top: 36px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 24px;
-  background: var(--paper);
-  border-radius: 16px;
-  text-decoration: none;
-}
-.sp .interval-link .stk {
-  flex-shrink: 0;
-  font: 800 24px / 1.3 var(--sans);
-  letter-spacing: -0.05em;
-}
-.sp .interval-link b {
-  display: block;
-  font-size: 19px;
-  margin-bottom: 6px;
-}
-.sp .interval-link [lang="ko"] {
-  word-break: keep-all;
-}
-.sp .interval-link svg {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-.sp .interval-link:hover b {
-  text-decoration: underline;
-}
 @media (max-width: 920px) {
   .sp .replay-case,
   .sp .replay-result {
@@ -1560,15 +1530,6 @@
   .sp .replay-result .seg button {
     padding-inline: 10px;
     font-size: 14px;
-  }
-  .sp .interval-link {
-    flex-wrap: wrap;
-    padding: 18px;
-    gap: 14px;
-  }
-  .sp .interval-link > span:nth-child(2) {
-    order: 3;
-    flex-basis: 100%;
   }
 }
 .sp .offline-boards {

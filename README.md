@@ -12,7 +12,7 @@
 | `/self-improvement` | self-improvement Landing | 자가개선 플러그인 소개 랜딩 — 3원칙, 문서 층 모델, 6단계 루프, 사고에서 나온 규칙, FAQ |
 | `/parallel-worktree` | parallel-worktree Landing | 병렬 워크트리 스킬 소개 랜딩 — 컨텍스트 비용 곡선, 세션 vs 워크트리 비교, 스윔레인 사이클, 조용한 실패 6가지, FAQ |
 | `/e2e-rail` | e2e-rail Landing | 변경 기준 Playwright E2E 플러그인 소개 랜딩 — 선택 시뮬레이터, 지문·verify 종료 코드, 섀도 모드, 락·워커·샤드, 한계, FAQ |
-| `/showpiece` | showpiece Landing | [v0.2.0 실시간 조합과 동작 검증](https://seungho-apps.vercel.app/showpiece#replay), [오프라인 보드 5개](https://seungho-apps.vercel.app/showpiece#offline), [영화제 포스터](https://seungho-apps.vercel.app/showpiece-assets/demo/intermission.html)와 Conelark 체험 및 설치 안내를 제공합니다. |
+| `/showpiece` | showpiece Landing | [v0.2.0 실시간 조합과 동작 검증](https://seungho-apps.vercel.app/showpiece#replay), [오프라인 보드 5개](https://seungho-apps.vercel.app/showpiece#offline), Conelark 체험 및 설치 안내를 제공합니다. |
 | `/dev` | Developer Portfolio | 이승호 개발자 포트폴리오 — About · Stack · Work · Contact |
 | `/portfolio` | Bambi Portfolio | 반려견 밤비 포트폴리오 — 누르면 팔랑이는 귀, 모델 이력, 저절로 흐르는 사진 갤러리(멈춤·끌기) |
 | `/invitation` | 초대장 | 이벤트 초대카드 인터랙티브 경험 |
