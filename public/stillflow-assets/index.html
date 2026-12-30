@@ -9,7 +9,7 @@
 <script>if (new URLSearchParams(location.search).get('lang')==='ko'||location.hash==='#ko') document.documentElement.lang='ko'</script>
 <link rel="stylesheet" href="/stillflow-assets/site.css"><script defer src="/stillflow-assets/site.js"></script>
 </head>
-<body id="top" data-release="0.12.2">
+<body id="top" data-release="0.12.3">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
 <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.1 12.4c0-1.8 1-3.4 2.7-4.4a5.56 5.56 0 0 0-4.4-2.4c-1.8-.1-3.5 1-4.3 1s-2.2-1-3.7-.9C4 5.8 2 8.7 2 12.5c0 2.1.8 4.6 1.9 6.5 1 1.6 2.2 3.6 3.8 3.5 1.5 0 2-1 3.9-1 1.8 0 2.3 1 3.9 1 1.5 0 2.6-1.8 3.6-3.4.8-1.1 1.2-2.2 1.4-3-2.1-.7-3.4-2.3-3.4-3.7ZM15 4a5.9 5.9 0 0 0 1.4-4 5.9 5.9 0 0 0-3.9 2 5.2 5.2 0 0 0-1.4 3.8A4.9 4.9 0 0 0 15 4Z"/></symbol>
@@ -24,10 +24,10 @@
 <main>
 <section class="wrap hero">
 <div class="pitch">
-<div class="eyebrow"><i></i> Stillflow for Mac <span> / </span> 0.12.2 beta</div>
+<div class="eyebrow"><i></i> Stillflow for Mac <span> / </span> 0.12.3 beta</div>
 <h1><span lang="en">Which agent<br><em>needs you?</em></span><span lang="ko">지금 누가<br><em>답을 기다릴까요?</em></span></h1>
 <p><span lang="en">Watch your coding agents work side by side. A pink knot marks the one waiting for your answer.</span><span lang="ko">여러 에이전트의 작업을 한눈에 보세요.<br>내 답이 필요하면 흐름에 분홍 매듭이 생겨요.</span></p>
-<div class="actions"><a href="https://github.com/sh5623/stillflow/releases/download/v0.12.2/Stillflow-macOS.zip" class="download"><svg aria-hidden="true" class="icon"><use href="#apple"/></svg><span lang="en">Download for Mac</span><span lang="ko">Mac용 다운로드</span></a><button class="watch" type="button" data-watch><i><svg aria-hidden="true" class="icon"><use href="#play"/></svg></i><span lang="en">Watch demo</span><span lang="ko">영상 보기</span></button></div>
+<div class="actions"><a href="https://github.com/sh5623/stillflow/releases/download/v0.12.3/Stillflow-macOS.zip" class="download"><svg aria-hidden="true" class="icon"><use href="#apple"/></svg><span lang="en">Download for Mac</span><span lang="ko">Mac용 다운로드</span></a><button class="watch" type="button" data-watch><i><svg aria-hidden="true" class="icon"><use href="#play"/></svg></i><span lang="en">Watch demo</span><span lang="ko">영상 보기</span></button></div>
 <small class="requirements">Apple silicon · macOS 14+<span> · </span><a href="#install"><span lang="en">Not notarized</span><span lang="ko">Apple 공증 전</span></a></small>
 </div>
 <div class="drawing" aria-label="Stillflow">
@@ -48,7 +48,7 @@
 <div class="wrap">
 <div class="intro"><div><div class="eyebrow"><i></i><span lang="en">Interactive sample</span><span lang="ko">가상 작업으로 체험</span></div>
 <h2><span lang="en">Follow the pink knot.</span><span lang="ko">분홍 매듭을 따라가 보세요.</span></h2></div>
-<p><span lang="en">Switch between newest and oldest sessions first. Open the Codex question, then find the finished task in History.</span><span lang="ko">최신 세션순과 오래된 세션순을 바꿔 보세요. Codex 질문을 열고, 답변 뒤 완료된 작업을 이력에서 찾아보세요.</span></p></div>
+<p><span lang="en">Sort by the time marked Created. The clock beside each status tracks the current task. Open the Codex question to try it.</span><span lang="ko">최신 세션순과 오래된 세션순을 바꿔 보세요. Codex 질문을 열고, 답변 뒤 완료된 작업을 이력에서 찾아보세요.</span></p></div>
 <div class="window">
 <div class="titlebar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><span>Stillflow</span><button id="reset" type="button"><span lang="en">Start over</span><span lang="ko">처음부터</span></button></div>
 <div class="frame"><iframe loading="lazy" id="board" title="Stillflow sample" data-path="/stillflow-assets/board.html" src="about:blank"></iframe>
@@ -73,7 +73,7 @@
 </section>
 <section class="wrap notes">
 <details><summary><span lang="en">What does the clock measure?</span><span lang="ko">시계는 어떤 시간을 보여주나요?</span></summary>
-<p><span lang="en">The clock tracks the current task, including time spent waiting for an answer. Choose “Newest session first” or “Oldest session first” in the toolbar. A new task resets the timer while the session keeps its place. History is sorted by latest activity. When the task start is missing, “Session” or “Seen” tells you which timestamp is available.</span><span lang="ko">시계는 답변을 기다린 시간을 포함해 이번 작업을 시작한 뒤 지난 시간을 표시합니다. 기본값은 ‘최신 세션순’이며 ‘오래된 세션순’으로 바꿀 수 있습니다. 두 방향 모두 세션 생성 시각이 기준입니다. 새 작업이 시작되면 줄은 그대로이고 경과 시간만 다시 시작됩니다. 오른쪽 이력은 최근 활동순입니다. 작업 시작 시각이 없으면 ‘세션’이나 ‘감지’로 시간을 잰 기준을 알려줍니다.</span></p></details>
+<p><span lang="en">The creation time at the top of a row determines its position. The clock beside the status tracks the current task, including time spent waiting for an answer. Choose “Newest session first” or “Oldest session first” in the toolbar. A new task resets the timer while the session keeps its place. History is sorted by latest activity. When the task start is missing, “Session” or “Seen” tells you which timestamp is available.</span><span lang="ko">줄 위쪽의 세션 생성 시각이 정렬 기준입니다. 상태 옆 시계는 답변 대기를 포함해 이번 작업을 시작한 뒤 지난 시간을 표시합니다. 기본값은 ‘최신 세션순’이며 ‘오래된 세션순’으로 바꿀 수 있습니다. 두 방향 모두 세션 생성 시각이 기준입니다. 새 작업이 시작되면 줄은 그대로이고 경과 시간만 다시 시작됩니다. 오른쪽 이력은 최근 활동순입니다. 작업 시작 시각이 없으면 ‘세션’이나 ‘감지’로 시간을 잰 기준을 알려줍니다.</span></p></details>
 <details>
 <summary><span lang="en">Can Stillflow see every question?</span><span lang="ko">모든 질문을 볼 수 있나요?</span></summary>
 <p><span lang="en">Only input requests recorded locally by supported clients can appear. Cloud-only chats, ordinary questions in prose and permission prompts don’t tie a knot. A question mark in the menu bar means coverage is incomplete or a request needs checking.</span><span lang="ko">지원하는 도구가 로컬에 남긴 입력 요청만 감지합니다. 클라우드에만 있는 대화, 일반 문장이나 권한 승인 요청에는 매듭이 생기지 않아요. 메뉴 막대의 물음표는 확인하지 못한 요청이나 기록이 있다는 뜻입니다.</span></p></details>
@@ -83,9 +83,9 @@
 <p><span lang="en">History keeps a local summary per session with a task name, project, agent, session ID, timestamps and status. Stillflow does not save questions or answers to history. It never sends a reply or approves a command.</span><span lang="ko">작업명, 프로젝트, 에이전트, 세션 ID, 시각, 상태를 Mac에 보관합니다. 이력에 질문 본문과 답변을 저장하지 않으며, 답변을 대신 보내거나 명령을 승인하지 않습니다.</span> <a href="https://github.com/sh5623/stillflow/blob/main/PRIVACY.md"><span lang="en">Privacy</span><span lang="ko">개인정보 처리</span></a></p></details>
 <details id="install"><summary><span lang="en">Installing the Mac beta</span><span lang="ko">Mac 베타 설치하기</span></summary>
 <p><span lang="en">This beta requires Apple silicon and macOS 14 or later. It is signed locally and has not been notarized by Apple. macOS may block it. Review the source and checksums before opening. If you used earlier optional hooks or bot integrations, read the upgrade guide first.</span><span lang="ko">Apple silicon과 macOS 14 이상이 필요합니다. 로컬에서 서명했으며 Apple 공증 전이라 macOS가 실행을 차단할 수 있습니다. 열기 전에 소스와 체크섬을 확인하세요. 기존에 훅이나 봇 연동을 사용했다면 업그레이드 안내를 먼저 확인하세요.</span></p>
-<p><a href="https://github.com/sh5623/stillflow/releases/tag/v0.12.2"><span lang="en">Release & checksums</span><span lang="ko">릴리스와 체크섬</span></a> · <a data-guide href="https://github.com/sh5623/stillflow/blob/main/docs/guide.md"><span lang="en">Upgrade guide</span><span lang="ko">업그레이드 안내</span></a> · <a href="https://support.apple.com/en-us/102445"><span lang="en">Apple guidance</span><span lang="ko">Apple 안내</span></a></p></details>
+<p><a href="https://github.com/sh5623/stillflow/releases/tag/v0.12.3"><span lang="en">Release & checksums</span><span lang="ko">릴리스와 체크섬</span></a> · <a data-guide href="https://github.com/sh5623/stillflow/blob/main/docs/guide.md"><span lang="en">Upgrade guide</span><span lang="ko">업그레이드 안내</span></a> · <a href="https://support.apple.com/en-us/102445"><span lang="en">Apple guidance</span><span lang="ko">Apple 안내</span></a></p></details>
 </section>
 </main>
-<footer class="wrap"><a class="logo" href="#top"><img src="/stillflow-assets/media/logo.svg" width="169" height="46" alt="Stillflow"></a><a data-guide href="https://github.com/sh5623/stillflow/blob/main/docs/guide.md"><span lang="en">Guide</span><span lang="ko">가이드</span></a><a href="https://github.com/sh5623/stillflow">GitHub <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a><a href="https://github.com/sh5623/stillflow/releases/download/v0.12.2/Stillflow-macOS.zip" class="download"><svg aria-hidden="true" class="icon"><use href="#apple"/></svg><span lang="en">Download for Mac</span><span lang="ko">Mac용 다운로드</span></a></footer>
+<footer class="wrap"><a class="logo" href="#top"><img src="/stillflow-assets/media/logo.svg" width="169" height="46" alt="Stillflow"></a><a data-guide href="https://github.com/sh5623/stillflow/blob/main/docs/guide.md"><span lang="en">Guide</span><span lang="ko">가이드</span></a><a href="https://github.com/sh5623/stillflow">GitHub <svg aria-hidden="true" class="icon"><use href="#arrow"/></svg></a><a href="https://github.com/sh5623/stillflow/releases/download/v0.12.3/Stillflow-macOS.zip" class="download"><svg aria-hidden="true" class="icon"><use href="#apple"/></svg><span lang="en">Download for Mac</span><span lang="ko">Mac용 다운로드</span></a></footer>
 <dialog id="trailer" aria-label="Stillflow demo"><button class="dismiss" type="button" aria-label="Close"><svg aria-hidden="true" class="icon"><use href="#x"/></svg></button><video controls playsinline muted preload="none"></video></dialog>
 </body></html>
