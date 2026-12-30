@@ -39,7 +39,7 @@ const projects: Project[] = [
   {
     name: 'showpiece',
     fill: 'pink',
-    desc: 'Claude Code와 Codex를 위한 웹 디자인 스킬. HTML 파일 하나에서 시안 두세 개를 조작하고 서체와 색상을 조합합니다. 오프라인에서도 휴대폰 첫 화면의 가격이나 핵심 문구가 빠지지 않았는지 확인할 수 있습니다. 배차 관제부터 분수 학습까지 다섯 제품의 비교 보드를 체험해 보세요.',
+    desc: 'Claude Code와 Codex를 위한 웹 디자인 스킬. 시안의 글꼴과 색상을 실시간으로 바꾸고, 품절이나 취소 같은 동작이 구현 후에도 유지되는지 확인합니다. 지퍼를 여는 가방과 상영 간격이 포스터가 되는 영화제를 체험해 보세요.',
     tags: ['Claude Code', 'Codex', 'UI Design', 'Playwright', 'Node CLI'],
     href: '/showpiece',
   },

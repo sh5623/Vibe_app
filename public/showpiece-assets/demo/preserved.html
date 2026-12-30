@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>showpiece · Recorded behavior preserved</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#152c26;font:16px/1.5 system-ui}
+main{max-width:1120px;margin:auto;padding:clamp(18px,5vw,72px)}
+header{border-bottom:1px solid #bccfc8;padding-bottom:18px;font-weight:680}
+h1{letter-spacing:-.04em;line-height:1.1;font-size:clamp(28px,5vw,56px);margin:36px 0 12px}
+p,footer{color:#486157}table{border-collapse:collapse;width:100%;margin:32px 0;background:white}
+td,th{padding:16px;text-align:left;border-bottom:1px solid #dee6e2;overflow-wrap:anywhere}
+thead,footer{font-size:13px}td:nth-child(2){white-space:nowrap}b{display:inline-block;padding:4px 10px;border-radius:6px;font-size:14px}
+.matched{color:#085839;background:#ddf5e6}.different{color:#97291d;background:#ffe4df}.unverified{color:#714513;background:#ffedca}
+details{border-top:1px solid #bccfc8;padding:14px 0;overflow-wrap:anywhere}
+summary{font-weight:600;cursor:pointer}li{margin:6px 0}footer{margin-top:26px}
+@media(max-width:760px){thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:10px;border-bottom:1px solid #dee6e2}
+td,th{border:0;padding:5px}td:last-child{grid-column:1/-1}}
+</style>
+<main><header>showpiece · Behavior replay</header><h1>Recorded behavior preserved</h1>
+<p>4 of 4 scenario runs matched. Only the recorded steps were checked. Typography, color and layout require visual review.</p>
+<table><thead><tr><th>Scenario</th><th>Viewport</th><th>Result</th><th>Observation</th></tr></thead>
+<tbody><tr><th scope="row">Sold-out combination and recovery</th><td>1440 × 900</td>
+      <td><b class="matched">matched</b></td><td>16 steps completed</td></tr><tr><th scope="row">Two-liter Lake remains available by keyboard</th><td>1440 × 900</td>
+      <td><b class="matched">matched</b></td><td>4 steps completed</td></tr><tr><th scope="row">Sold-out combination and recovery</th><td>390 × 844</td>
+      <td><b class="matched">matched</b></td><td>16 steps completed</td></tr><tr><th scope="row">Two-liter Lake remains available by keyboard</th><td>390 × 844</td>
+      <td><b class="matched">matched</b></td><td>4 steps completed</td></tr></tbody></table>
+<h2>What the plan expects</h2><details><summary>Sold-out combination and recovery · 16 steps</summary>
+      <ol><li>[data-price] · text <strong>$64</strong></li><li>Click [data-size=&quot;5&quot;]</li><li>[data-price] · text <strong>$86</strong></li><li>Click [data-color=&quot;lake&quot;]</li><li>#choice · text <strong>5 L · Lake</strong></li><li>#stock · text <strong>Sold out</strong></li><li>[data-action=&quot;add&quot;] · disabled <strong>true</strong></li><li>#receipt · hidden <strong>true</strong></li><li>Click [data-color=&quot;clay&quot;]</li><li>#stock · text <strong>In stock</strong></li><li>[data-action=&quot;add&quot;] · disabled <strong>false</strong></li><li>Click [data-action=&quot;add&quot;]</li><li>#receipt · contains <strong>5 L · Clay added to bag</strong></li><li>Click [data-action=&quot;undo&quot;]</li><li>[data-action=&quot;add&quot;] · disabled <strong>false</strong></li><li>#receipt · hidden <strong>true</strong></li></ol></details><details><summary>Two-liter Lake remains available by keyboard · 4 steps</summary>
+      <ol><li>Press Enter on [data-color=&quot;lake&quot;]</li><li>#choice · text <strong>2 L · Lake</strong></li><li>[data-price] · text <strong>$64</strong></li><li>[data-action=&quot;add&quot;] · disabled <strong>false</strong></li></ol></details>
+<footer>Selection <code>f353d8d9ee6e</code> · Entry 4751a30ecb25 · 2026-12-30T03:41:00.154Z</footer>
+</main></html>

@@ -25,7 +25,7 @@ export function meta(_: Route.MetaArgs) {
     {
       name: 'description',
       content:
-        'Compare working designs before Claude Code or Codex builds them. Try ten concepts across five offline boards and check what visitors can see on a phone.',
+        'Try working designs, mix type and colors live, then check that the interactions you approved still work after Claude Code or Codex builds the screen.',
     },
   ]
 }
@@ -33,7 +33,8 @@ export function meta(_: Route.MetaArgs) {
 const GITHUB_URL = 'https://github.com/sh5623/showpiece'
 const ASSETS = '/showpiece-assets'
 const BOARD_URL = `${ASSETS}/demo/showpiece.html`
-const RELEASE_URL = `${GITHUB_URL}/releases/tag/v0.1.6`
+const MIX_URL = `${ASSETS}/boards/shop.html`
+const RELEASE_URL = `${GITHUB_URL}/releases/tag/v0.2.0`
 const DEMO = {
   a: `${ASSETS}/demo/a.html`,
   b: `${ASSETS}/demo/b.html`,
@@ -54,9 +55,9 @@ const CAPS: readonly (readonly [string, string, string])[] = [
   ['01', 'Ask', 'Up to five questions per round, each with a suggested answer.'],
   ['02', 'Scout', 'Study real sites or use the local material you have.'],
   ['03', 'Draw three', 'Check the first view on desktop and phone before choosing.'],
-  ['04', 'You pick', 'Pick one design or ask to see a mix before the build.'],
+  ['04', 'You pick', 'Mix type and color live. Confirm the direction before your agent builds it.'],
   ['05', 'Build', 'Your stack. Real states. One bold move.'],
-  ['06', 'Check', 'Measured in a real browser. Unrun checks never pass.'],
+  ['06', 'Check', 'Replay approved actions in the build. Review the design with fresh eyes.'],
 ]
 const LAST_STAGE = 6
 
@@ -259,7 +260,7 @@ const WHY: readonly { k: string; r: string; t: string; d: string }[] = [
     k: 'k-mint',
     r: '2deg',
     t: 'Checked',
-    d: 'Check for missing details, tiny SVG labels and cropped artwork before the build.',
+    d: 'Compare the same moment in every design. Replay the approved steps after implementation.',
   },
 ]
 
@@ -834,8 +835,74 @@ function GithubButton({ className, children }: { className: string; children: Re
 function BoardLink() {
   return (
     <a className="btn btn-ink btn-lg" href={BOARD_URL} target="_blank" rel="noreferrer">
-      Try the board <ArrowUpRight aria-hidden="true" />
+      Try Conelark <ArrowUpRight aria-hidden="true" />
     </a>
+  )
+}
+
+function ReplayExample() {
+  const [broken, setBroken] = useState(true)
+  const report = broken ? 'different' : 'preserved'
+  return (
+    <section className="replay-case" id="replay" aria-labelledby="replayTitle">
+      <div className="replay-copy">
+        <p className="kick">
+          <a href={RELEASE_URL} target="_blank" rel="noreferrer">
+            New in v0.2.0 ↗
+          </a>
+        </p>
+        <h2 id="replayTitle">
+          Still <span className="stk k-peach">sold out?</span>
+        </h2>
+        <p className="lede">
+          In design B, open the zipper, choose 5 L in Lake and try A’s fonts and colors. The bag
+          stays sold out. Will the same choice still block a purchase after the build?
+        </p>
+        <div className="ctas">
+          <a className="btn btn-ink" href={MIX_URL} target="_blank" rel="noreferrer">
+            Mix the designs <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+          <a className="btn btn-ghost" href={MIX_URL} download="shop.html">
+            Save board <Download size={18} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <a className="replay-image" href={MIX_URL} target="_blank" rel="noreferrer">
+        <img
+          src={`${ASSETS}/live-mix.png`}
+          width={1180}
+          height={824}
+          loading="lazy"
+          alt="Open the Switch sling board. B uses A’s type and colors while 5 L Lake remains sold out at $86."
+        />
+      </a>
+      <div className="replay-result">
+        <div>
+          <h3>Replay the same choice</h3>
+          <p>Compare two local test runs. Both builds display “Sold out.”</p>
+          <fieldset className="seg">
+            <legend className="vh">Choose a recorded test run</legend>
+            <button type="button" aria-pressed={!broken} onClick={() => setBroken(false)}>
+              Working build
+            </button>
+            <button type="button" aria-pressed={broken} onClick={() => setBroken(true)}>
+              Broken build
+            </button>
+          </fieldset>
+        </div>
+        <div className="replay-outcome" aria-live="polite" aria-atomic="true" data-result={report}>
+          <strong>{broken ? 'Step 7 · Button still enabled' : 'Step 7 · Purchase blocked'}</strong>
+          <p>
+            {broken
+              ? '2 of 4 runs matched. The bag could be added at both phone and desktop widths.'
+              : '4 of 4 runs matched. The unavailable option stayed disabled at both widths.'}
+          </p>
+          <a href={`${ASSETS}/demo/${report}.html`} target="_blank" rel="noreferrer">
+            Read the {broken ? 'regression' : 'matching'} report ↗
+          </a>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -845,8 +912,8 @@ const OFFLINE_BOARDS = [
     label: 'Shopping',
     name: 'Switch sling',
     language: 'English',
-    views: ['Studio', 'Packing list'],
-    task: 'Compare both prices. Try the sold-out 5 L in Lake, then switch to Clay.',
+    views: ['Studio', 'Inside pocket'],
+    task: 'Open the zipper in B, pack a camera, then try Lake. Switch to Clay to keep the larger size.',
   },
   {
     id: 'dispatch',
@@ -888,21 +955,22 @@ function OfflineBoards() {
   const url = `${ASSETS}/boards/${board.id}`
   // The static SPA shell has no hash target until the route mounts.
   useEffect(() => {
-    if (window.location.hash !== '#offline') return
-    const revealBoards = () => {
-      if (window.scrollY === 0 && window.location.hash === '#offline') {
-        document.getElementById('offline')?.scrollIntoView({ behavior: 'instant' })
+    const hash = window.location.hash
+    if (!['#offline', '#replay'].includes(hash)) return
+    const reveal = () => {
+      if (window.scrollY === 0 && window.location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
       }
     }
-    if (document.readyState === 'complete') revealBoards()
-    else window.addEventListener('load', revealBoards, { once: true })
-    return () => window.removeEventListener('load', revealBoards)
+    if (document.readyState === 'complete') reveal()
+    else window.addEventListener('load', reveal, { once: true })
+    return () => window.removeEventListener('load', reveal)
   }, [])
   return (
     <section className="offline-boards" id="offline" aria-labelledby="offlineH">
       <p className="kick">
-        <a href={RELEASE_URL} target="_blank" rel="noreferrer">
-          New in v0.1.6 ↗
+        <a href={`${GITHUB_URL}/releases/download/v0.2.0/showpiece-offline-boards.zip`}>
+          Download the offline set · v0.2.0 ↗
         </a>
       </p>
       <h2 id="offlineH">
@@ -910,7 +978,7 @@ function OfflineBoards() {
       </h2>
       <p className="lede">
         Each board pairs two working designs for the same task. Save one HTML file and try both
-        offline. No account, agent or web fonts needed.
+        offline. Mix the shopping designs live. The other four boards let you draft a request.
       </p>
       <fieldset className="seg">
         <legend className="vh">Choose a product to preview</legend>
@@ -973,11 +1041,28 @@ function OfflineBoards() {
       </div>
       <p className="board-how">
         <code>--offline</code> blocks web requests during preview. <code>--expect</code> helps spot
-        missing details like a price or recipient on the first screen.{' '}
+        missing details. Use <code>--expect-id</code> to check for the actual form or control.{' '}
         <a href={`${GITHUB_URL}/blob/main/evals/blind/README.md`} target="_blank" rel="noreferrer">
           See the blind review method ↗
         </a>
       </p>
+      <a
+        className="interval-link"
+        href={`${ASSETS}/demo/intermission.html`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <span className="stk k-sky" lang="ko">
+          막간
+        </span>
+        <span>
+          <b>Make a festival poster out of your schedule.</b>
+          <span lang="ko">
+            구름 우편국과 스텝을 담아 보세요. 두 영화 사이의 5분이 포스터가 됩니다.
+          </span>
+        </span>
+        <ArrowUpRight aria-hidden="true" />
+      </a>
     </section>
   )
 }
@@ -1025,8 +1110,8 @@ function Final() {
         </p>
       </div>
       <p className="lede board-tip">
-        Try all three side by side. Pick B, take A’s heading and body fonts, then copy the request
-        into your chat. Your agent shows you the mix before building it.
+        Pick B and try A’s typography. Compare the mix with the original, then save the HTML or copy
+        your choice into chat. Confirm it before the build.
       </p>
       <div className="ctas">
         <BoardLink />
@@ -1315,6 +1400,7 @@ export default function ShowpiecePage() {
           showpiece
         </a>
         <nav className="pill" aria-label="Page">
+          <a href="#replay">Live mix</a>
           <a href="#offline">Offline demos</a>
           <a href="#story">How it works</a>
           <a href="#samples">Samples</a>
@@ -1330,18 +1416,20 @@ export default function ShowpiecePage() {
       <main id="top">
         <section className="hero">
           <div className="mesh" aria-hidden="true" />
-          <p className="kick">A design skill for Claude Code and Codex</p>
+          <p className="kick">v0.2.0 · A design skill for Claude Code and Codex</p>
           <h1>
             Pick before
             <br />
             it’s <span className="stk k-violet">built.</span>
           </h1>
           <p className="lede">
-            Compare working designs in one HTML file, even offline. Pick a layout and mix in another
-            design’s fonts or colors before your agent builds it.
+            Try working designs side by side. Mix fonts and colors live, then replay the actions you
+            approved after the build.
           </p>
           <div className="ctas">
-            <BoardLink />
+            <a className="btn btn-ink btn-lg" href={MIX_URL} target="_blank" rel="noreferrer">
+              Try the live mix <ArrowUpRight aria-hidden="true" />
+            </a>
             <a className="btn btn-ghost btn-lg" href="#install">
               Install
             </a>
@@ -1391,6 +1479,7 @@ export default function ShowpiecePage() {
           </div>
         </section>
 
+        <ReplayExample />
         <OfflineBoards />
         <section
           ref={storyRef}
