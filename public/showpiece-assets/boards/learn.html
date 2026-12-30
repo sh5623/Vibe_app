@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en" data-view="desktop" data-mode="ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts: fold</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: oklch(0.972 0.004 85);
+    --panel: oklch(0.995 0.002 85);
+    --sunk: oklch(0.945 0.004 85);
+    --ink: oklch(0.2 0.01 265);
+    --muted: oklch(0.46 0.012 265);
+    --faint: oklch(0.52 0.01 265);
+    --line: oklch(0.895 0.006 85);
+    --edge: oklch(0 0 0 / 0.12);
+    --accent: oklch(0.5 0.2 268);
+    --ok: oklch(0.47 0.11 155);
+    --warn-bg: oklch(0.95 0.05 85);
+    --warn-ink: oklch(0.42 0.1 65);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: oklch(0.185 0.006 265);
+      --panel: oklch(0.225 0.007 265);
+      --sunk: oklch(0.165 0.006 265);
+      --ink: oklch(0.95 0.004 85);
+      --muted: oklch(0.76 0.01 265);
+      --faint: oklch(0.7 0.01 265);
+      --line: oklch(0.32 0.008 265);
+      --edge: oklch(1 0 0 / 0.16);
+      --accent: oklch(0.8 0.11 268);
+      --ok: oklch(0.8 0.12 155);
+      --warn-bg: oklch(0.33 0.06 70);
+      --warn-ink: oklch(0.9 0.09 85);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
+  .top, .tools, .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .top, .mast { justify-content: space-between; margin-bottom: 20px; }
+  .mast { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
+  .brand svg { color: var(--accent); }
+  .jump { font-size: 14px; font-weight: 550; text-decoration: none; }
+  .jump:hover { text-decoration: underline; }
+  .top > div { min-width: 0; }
+  h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; letter-spacing: -0.028em; font-weight: 680; overflow-wrap: anywhere; }
+  .lead { margin: 8px 0 0; max-width: 64ch; color: var(--muted); }
+  .meta { margin: 10px 0 0; font: 12.5px/1.4 var(--mono); color: var(--faint); }
+  .id { text-transform: uppercase; }
+  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); }
+  .seg button { padding: 9px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 13px/1 var(--sans); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.14); }
+  .seg small { margin-left: 3px; font: 11px var(--mono); color: var(--faint); }
+  html:not(.js) :is(.tools,.expand,.pick,.ready-only), [data-mode="draft"] .ready-only, [data-mode="ready"] .draft-only { display: none; }
+  .js.compact .sec[data-detail] { display: none; }
+  .details, .pick, .copy, .cancel { min-height: 38px; padding: 8px 14px; border-radius: 999px; font: 580 14px/1.25 var(--sans); cursor: pointer; }
+  .details, .cancel { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .details:hover, .cancel:hover { background: var(--sunk); }
+  .pick, .copy { color: var(--bg); border: 0; background: var(--ink); }
+  .pick:hover, .copy:hover { background: var(--accent); color: var(--panel); }
+  .pick { margin-left: auto; flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
+  .reply { --pad: clamp(18px,4vw,28px); width: min(92vw, 520px); max-width: none; max-height: calc(100dvh - 36px); padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow-wrap: anywhere; }
+  .reply[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .reply-main { padding: var(--pad) var(--pad) 10px; overflow: auto; overscroll-behavior: contain; }
+  .reply::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
+  .reply h2 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
+  .reply p { margin: 8px 0; font-size: 14px; color: var(--muted); }
+  .reply label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+  .reply .type-note { font-size: 13px; margin-bottom: 0; }
+  .reply .strip { height: 10px; margin-top: 8px; border-radius: 4px; }
+  .mix[hidden] { display: none; }
+  .reply select, .reply textarea { display: block; width: 100%; padding: 10px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 16px/1.5 var(--sans); }
+  .reply textarea { resize: vertical; }
+  .reply .tools { padding: 12px var(--pad); border-top: 1px solid var(--line); justify-content: flex-end; gap: 8px; }
+  .reply .status { flex-basis: 100%; margin: 0; color: var(--accent); }
+  .reply .status:empty { display: none; }
+  @media (max-height: 780px) {
+    .reply { --pad: 16px; }
+    .reply label { margin-top: 10px; }
+    .reply textarea { padding: 6px 10px; }
+    .reply #message { height: 90px; }
+  }
+  /* Every column fills the same 12 rows (head, preview, ten sections), so one section lines up across columns. */
+  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(12, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
+  .concept { grid-row: span 12; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  @media (max-width: 960px) {
+    .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
+    .concept { grid-row: auto; grid-template-rows: none; }
+  }
+  .c-head { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
+  .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; max-width: 25%; overflow-wrap: anywhere; }
+  .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .open:hover { color: var(--ink); }
+  .preview { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+  [data-view="mobile"] .cols .preview { aspect-ratio: 4 / 5; }
+  .preview iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
+  [data-view="mobile"] .preview iframe { border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px oklch(0 0 0 / 0.14); }
+  .expand { position: absolute; right: 8px; bottom: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
+  .sec { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .sec > p + p { margin-top: 8px; }
+  .lbl { margin: 0 0 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .one { margin: 0; font-size: 16.5px; line-height: 1.5; font-weight: 560; text-wrap: pretty; overflow-wrap: anywhere; }
+  .body { margin: 0; font-size: 14.5px; line-height: 1.68; text-wrap: pretty; overflow-wrap: anywhere; }
+  .empty { color: var(--faint); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pills:last-child { margin-bottom: 0; }
+  .pill, .ref { border: 1px solid var(--line); background: var(--sunk); font: 500 12px/1 var(--mono); }
+  .pill { padding: 6px 9px; border-radius: 999px; }
+  .pill.acc { border-color: color-mix(in oklch, var(--accent) 45%, transparent); background: color-mix(in oklch, var(--accent) 8%, transparent); color: var(--accent); }
+  .pill.pat { border-color: transparent; background: var(--warn-bg); color: var(--warn-ink); }
+  .pat-none { margin: 0; color: var(--ok); font-size: 14px; font-weight: 560; }
+  .pat-none::before { content: "✓ "; }
+  .strip { display: flex; height: 48px; overflow: hidden; border-radius: 8px; outline: 1px solid var(--edge); outline-offset: -1px; }
+  .strip span + span { box-shadow: inset 1px 0 0 var(--edge); }
+  .unknown { background: repeating-linear-gradient(45deg, var(--sunk) 0 6px, var(--line) 6px 12px); }
+  .swatches { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .swatches li { display: grid; grid-template-columns: 14px 62px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; }
+  .swatches i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .swatches code { font: 12px/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 14px; margin: 0; }
+  .kv dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+  .kv dd { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  .note { display: block; font-size: 13px; color: var(--muted); }
+  .none { color: var(--muted); }
+  .plain { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; }
+  /* Under the columns: who leads on each question, then the recommendation. Leads are shown, never added up. */
+  .compare { scroll-margin-top: 16px; max-width: calc(var(--n) * 640px); margin-top: 20px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .cmp-title { margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; }
+  .compare .lead { margin-top: 6px; font-size: 14px; }
+  .cmp { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+  .cmp th, .cmp td { padding: 11px 16px 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .cmp thead th { padding-top: 0; border-top: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .cmp tbody th { width: 22%; font-weight: 600; }
+  .cmp .who { width: 14%; font: 500 13px/1.75 var(--mono); }
+  .tie { margin-right: 6px; color: var(--muted); }
+  .rec { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .rec .lbl { color: var(--accent); }
+  .rec-pick { margin: 0 0 6px; font-size: 18px; font-weight: 660; }
+  .rec-pick .id { margin-right: 4px; color: var(--accent); }
+  .switch { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .tools { gap: 8px; }
+    .seg button { padding: 9px; }
+    .seg small { display: none; }
+    .page { padding-top: 14px; }
+    .concept { padding: 14px; }
+    .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .kv dd + dt { margin-top: 6px; }
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td, .cmp tbody th, .cmp .who { display: block; width: auto; }
+    .cmp td { padding-top: 0; border-top: 0; }
+  }
+  .same { color: var(--muted); }
+  .same-tag { display: inline-block; margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--sunk); color: var(--muted); font: 500 11px/1 var(--mono); white-space: nowrap; }
+  .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .refs li { display: grid; gap: 5px; font-size: 14px; line-height: 1.62; text-wrap: pretty; overflow-wrap: anywhere; }
+  .ref { justify-self: start; padding: 5px 8px; border-radius: 6px; }
+  dialog.zoom { width: min(96vw, 1680px); max-width: none; height: 94vh; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
+  dialog.zoom::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
+  .zbar { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .ztitle { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zbar .zclose { margin-left: auto; }
+  .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .zbar button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  .zbar .zpick { margin-left: auto; color: var(--bg); background: var(--ink); }
+  .zpick:not([hidden]) + .zclose { margin-left: 0; }
+  .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
+</style>
+</head>
+<body>
+<main class="page">
+<div class="mast">
+<span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 7 7 4v16l-6 3zM9 4l6-3v16l-6 3zM17 7l6-3v16l-6 3z"/></svg>showpiece</span>
+<a href="#comparison" class="jump">Comparison ↓</a>
+</div>
+<header class="top">
+<div>
+<h1>fold</h1>
+<p class="lead ready-only">Pick a base design, then mix in type or colors and copy your reply.</p>
+<p class="lead draft-only">Draft preview. Run the final check with <code>--ready</code> before sharing.</p>
+<noscript>Enable JavaScript to try a design or draft a reply.</noscript>
+</div>
+<div class="tools">
+<button type="button" class="details" aria-pressed="false">Show details</button>
+<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desktop" aria-pressed="true">Desktop<small>1440</small></button><button type="button" data-view="mobile" aria-pressed="false">Mobile<small>390</small></button></div>
+</div>
+</header>
+<section class="cols" aria-label="Concepts side by side" style="--n: 2">
+<article class="concept" aria-label="a: Paper strips"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Paper strips</h2><button class="pick" type="button" data-id="a" data-move="product-demo" aria-haspopup="dialog">Pick <span class="id">a</span></button></header><div class="preview"><iframe srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Fold School · Equivalent fractions&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px system-ui,sans-serif}header,button,.brand,.step,.actions{display:flex;align-items:center;justify-content:center}
+header{height:94px;justify-content:space-between;padding:0 5%}.brand{font-size:24px;font-weight:830;letter-spacing:-1.1px;gap:7px}.brand svg{width:28px}
+button{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;color:inherit;background:transparent;border:none;gap:10px;min-height:48px;transition:transform .12s}button svg{width:24px}button[data-action=reset]{font-size:16px;gap:8px}button[data-action=reset] svg{width:19px}
+button:hover:enabled{transform:translateY(-2px)}button:active:enabled{transform:translateY(2px)}button:focus-visible{outline:4px solid #3067ee;outline-offset:5px}button:disabled{opacity:.38;cursor:default}
+h1,p{margin:0}h1{line-height:1.06;letter-spacing:-.052em}
+.step button{width:56px;height:56px}
+[data-action=check]{height:58px;padding:0 30px}
+[role=status]{font-weight:600;line-height:1.45;min-height:3em;margin-top:24px}
+@media(max-width:720px){header{height:74px}.brand{font-size:21px}.brand svg{width:24px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body{--ink:#202b3d;--brand:#fa7052;background:radial-gradient(#dedbd1 .85px,transparent 1px) center/20px 20px,#faf8ef}
+main{text-align:center;width:min(860px,92%);margin:clamp(28px,7vh,82px) auto 0}
+h1{font-size:clamp(42px,5vw,68px);font-weight:830}h1 span{position:relative;white-space:nowrap}h1 svg{position:absolute;width:100%;height:14px;bottom:-6px;left:0;overflow:visible}
+p{margin:24px auto 0;color:#465264;font-size:19px}
+section{background:#fffefa;position:relative;border:2px solid;border-radius:26px;box-shadow:0 6px var(--ink);margin-top:56px;padding:46px 54px 36px}
+section&gt;svg{position:absolute;width:184px;right:10px;bottom:100%}
+.row{display:grid;grid-template-columns:152px 1fr;align-items:center;text-align:left}
+.row+.row{margin-top:40px}
+.label{font-size:16px;font-weight:650}strong{display:block;font-size:40px;letter-spacing:-2px;line-height:1.25;font-variant-numeric:tabular-nums}
+.bar{height:88px;display:flex;position:relative;border:2px solid;border-radius:12px;background:#f2f1eb;--fill:#54d0af}
+.bar:not([data-model]):after{content:&quot;&quot;;position:absolute;left:50%;top:100%;height:44px;border-left:2px dashed #707779;transform:translateX(-1px)}
+[data-model]{--fill:#ff8161}
+i{flex:1;box-shadow:inset 0 -6px #202b3d0b;transition:background-color .18s}
+i:first-child{border-radius:10px 0 0 10px}i:last-child{border-radius:0 10px 10px 0}
+i+i{border-left:2px solid}i.on{background:linear-gradient(135deg,#ffffff20 50%,transparent 50%),var(--fill);box-shadow:inset 0 -6px #202b3d1a,inset 0 4px #ffffff35}
+.actions{margin-top:39px;padding-top:30px;border-top:1px solid #deded8;justify-content:space-between}
+.step{gap:18px;font-weight:720}.actions button{border-radius:14px;border:2px solid var(--ink);box-shadow:0 3px var(--ink);background:white}
+.actions [data-action=check]{background:var(--ink);color:white;box-shadow:0 3px #0c111a}
+.matched [role=status]{color:#126854}
+@media(max-width:720px){
+main{margin-top:34px;width:90%}h1{font-size:10.35vw}p{font-size:17px;max-width:295px;line-height:1.5;margin-top:18px}
+section{margin-top:62px;padding:24px 21px 26px;border-radius:21px}section&gt;svg{width:125px;right:3px}
+.row{display:block}.label{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}strong{font-size:30px}
+.bar{height:62px}.bar:not([data-model]):after{height:74px}.row+.row{margin-top:23px}
+.actions{flex-direction:column;gap:24px;margin-top:25px;padding-top:21px}.step{width:100%;justify-content:space-between}.step button{width:54px;height:50px}
+[data-action=check]{width:100%;height:54px}
+}
+&lt;/style&gt;&lt;body&gt;&lt;header&gt;&lt;div class=&quot;brand&quot;&gt;&lt;svg viewBox=&quot;0 0 24 32&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path fill=&quot;var(--brand)&quot; d=&quot;M1 2h22L13 12h7L2 30z&quot;/&gt;&lt;path fill=&quot;currentColor&quot; d=&quot;M2 2l11 10H2zM2 12l9 9-9 9z&quot;/&gt;&lt;/svg&gt;Fold School&lt;/div&gt;&lt;button data-action=&quot;reset&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;main&gt;&lt;h1&gt;Match &lt;span&gt;one half&lt;svg viewBox=&quot;0 0 260 16&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M4 11Q112 -2 255 7&quot; stroke=&quot;#fa7052&quot; stroke-width=&quot;6&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/h1&gt;&lt;p&gt;Add or remove sixths until the colored parts line up.&lt;/p&gt;&lt;section&gt;&lt;svg viewBox=&quot;0 0 216 96&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;g stroke=&quot;#202b3d&quot; stroke-width=&quot;2.4&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path fill=&quot;none&quot; stroke-dasharray=&quot;5 7&quot; d=&quot;M2 76Q38 24 63 52C80 74 39 76 53 48Q66 25 109 48&quot;/&gt;&lt;path fill=&quot;#ffbc38&quot; d=&quot;M140 60l53-48-12 60&quot;/&gt;&lt;path fill=&quot;#ffdf64&quot; d=&quot;M94 71l24-24 29 11 66-19-50 55-34-8-11-21z&quot;/&gt;&lt;path fill=&quot;#f7a931&quot; d=&quot;M129 86l28-13 56-34-50 55z&quot;/&gt;&lt;path fill=&quot;#ffe478&quot; d=&quot;M159 80L127 4l54 51z&quot;/&gt;&lt;path fill=&quot;#ffc03e&quot; d=&quot;M127 4l54 51-11 11z&quot;/&gt;&lt;/g&gt;&lt;circle cx=&quot;121&quot; cy=&quot;57&quot; r=&quot;2.8&quot; fill=&quot;#202b3d&quot;/&gt;&lt;/svg&gt;&lt;div class=&quot;row&quot;&gt;&lt;div class=&quot;label&quot;&gt;Target&lt;strong&gt;1/2&lt;/strong&gt;&lt;/div&gt;&lt;div role=&quot;img&quot; class=&quot;bar&quot; aria-label=&quot;One of two equal pieces shaded&quot;&gt;&lt;i class=&quot;on&quot;&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;div class=&quot;label&quot;&gt;Your fraction&lt;strong data-fraction&gt;1/6&lt;/strong&gt;&lt;/div&gt;&lt;div role=&quot;img&quot; class=&quot;bar&quot; data-model&gt;&lt;i class=&quot;piece&quot;&gt;&lt;/i&gt;&lt;i class=&quot;piece&quot;&gt;&lt;/i&gt;&lt;i class=&quot;piece&quot;&gt;&lt;/i&gt;&lt;i class=&quot;piece&quot;&gt;&lt;/i&gt;&lt;i class=&quot;piece&quot;&gt;&lt;/i&gt;&lt;i class=&quot;piece&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;actions&quot;&gt;&lt;div class=&quot;step&quot;&gt;&lt;button data-action=&quot;minus&quot; aria-label=&quot;Remove one sixth&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M5 12h14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;span&gt;1/6 at a time&lt;/span&gt;&lt;button data-action=&quot;plus&quot; aria-label=&quot;Add one sixth&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M5 12h14 M12 5v14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;button data-action=&quot;check&quot;&gt;Check answer&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M4 12l5 5L20 6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;/section&gt;&lt;div role=&quot;status&quot;&gt;&lt;/div&gt;&lt;/main&gt;&lt;script&gt;
+const get=s=&gt;document.querySelector(s), action=name=&gt;get(&#39;[data-action=&#39;+name+&#39;]&#39;);
+const model=get(&#39;[data-model]&#39;), feedback=get(&#39;[role=status]&#39;);
+let count=1;
+function setCount(n){
+ count=Math.max(0,Math.min(6,n));
+ feedback.textContent=&#39;&#39;;
+ get(&#39;[data-fraction]&#39;).textContent=count+&#39;/6&#39;;
+ model.setAttribute(&#39;aria-label&#39;,count+&#39; of 6 equal pieces shaded&#39;);
+ model.querySelectorAll(&#39;.piece&#39;).forEach((part,i)=&gt;part.classList.toggle(&#39;on&#39;,i&lt;count));
+ action(&#39;minus&#39;).disabled=count===0;
+ action(&#39;plus&#39;).disabled=count===6;
+ document.body.classList.remove(&#39;matched&#39;);
+}
+action(&#39;minus&#39;).onclick=()=&gt;setCount(count-1);
+action(&#39;plus&#39;).onclick=()=&gt;setCount(count+1);
+action(&#39;reset&#39;).onclick=()=&gt;setCount(1);
+action(&#39;check&#39;).onclick=()=&gt;{
+ const d=Math.abs(3-count), amount=d===1?&#39;one sixth&#39;:d+&#39; sixths&#39;;
+ feedback.textContent=count&lt;3?&#39;Too little. Add &#39;+amount+&#39; to reach half.&#39;:count&gt;3?&#39;Too much. Remove &#39;+amount+&#39; to reach half.&#39;:&#39;You matched it! Three sixths reach the same line as one half.&#39;;
+ document.body.classList.toggle(&#39;matched&#39;,count===3);
+};
+setCount(1);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" sandbox="allow-scripts allow-forms" title="a: Paper strips" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge a: Paper strips">Enlarge</button></div><section class="sec"><p class="one">Line up the colored edges of two paper strips.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>A shared edge makes small differences easy to see.</dd><dt>Gives up</dt><dd>The two rows take more vertical space on phones.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M1 · state changes only</span></div><p class="body">The third piece meets the halfway guide.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(98% .012 95)"></span><span style="flex: 3; background: oklch(78% .12 171)"></span><span style="flex: 1; background: oklch(74% .16 36)"></span></div><ul class="swatches"><li><i style="background: oklch(98% .012 95)"></i><span>Base</span><code>oklch(98% .012 95)</code></li><li><i style="background: oklch(78% .12 171)"></i><span>Support</span><code>oklch(78% .12 171)</code></li><li><i style="background: oklch(74% .16 36)"></i><span>Accent</span><code>oklch(74% .16 36)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>system-ui</strong></dd><dt>body</dt><dd><strong>system-ui</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>centered rows</dd><dt>Type voice</dt><dd>heavy sans</dd><dt>Color anchor</dt><dd>warm ivory</dd><dt>Move type</dt><dd class="same">product-demo <span class="same-tag">same as <span class="id">b</span></span></dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Folded paper shading and a crease at halfway.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">The equal wholes in the brief allow a direct length comparison.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><div class="pills"><span class="pill pat">cream-terracotta</span></div></section></article>
+<article class="concept" aria-label="b: Orange slices"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Orange slices</h2><button class="pick" type="button" data-id="b" data-move="product-demo" aria-haspopup="dialog">Pick <span class="id">b</span></button></header><div class="preview"><iframe srcdoc="&lt;!DOCTYPE html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Fold School · Equivalent fractions&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:17px system-ui,sans-serif}header,button,.brand,.step,.actions{display:flex;align-items:center;justify-content:center}
+header{height:94px;justify-content:space-between;padding:0 5%}.brand{font-size:24px;font-weight:830;letter-spacing:-1.1px;gap:7px}.brand svg{width:28px}
+button{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;color:inherit;background:transparent;border:none;gap:10px;min-height:48px;transition:transform .12s}button svg{width:24px}button[data-action=reset]{font-size:16px;gap:8px}button[data-action=reset] svg{width:19px}
+button:hover:enabled{transform:translateY(-2px)}button:active:enabled{transform:translateY(2px)}button:focus-visible{outline:4px solid #3067ee;outline-offset:5px}button:disabled{opacity:.38;cursor:default}
+h1,p{margin:0}h1{line-height:1.06;letter-spacing:-.052em}
+.step button{width:56px;height:56px}
+[data-action=check]{height:58px;padding:0 30px}
+[role=status]{font-weight:600;line-height:1.45;min-height:3em;margin-top:24px}
+@media(max-width:720px){header{height:74px}.brand{font-size:21px}.brand svg{width:24px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body{--ink:#301953;--brand:#8050e7;background:#eee8ff;font-family:Arial,sans-serif}
+.brand{font-weight:800}
+main{display:grid;width:min(1190px,91%);margin:auto;min-height:calc(100svh - 142px);align-content:center;grid-template-columns:35% 62%;column-gap:3%}
+.intro,.play{max-width:344px}
+h1{font:normal clamp(68px,6.95vw,100px)/.93 Georgia,serif;letter-spacing:-.065em}
+em{color:#6734cc}
+p{font-size:21px;line-height:1.48;margin:26px 0 35px}
+.fruit{grid-column:2;grid-row:1/3;display:flex;align-items:center;justify-content:space-between;padding-bottom:52px}
+figure{width:48%;margin:0;text-align:center}
+figure svg{display:block;width:100%}
+figcaption{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:21px;font-size:20px}
+strong,.step span{font-size:36px;letter-spacing:-.04em}
+.step{justify-content:space-between}
+.step button{background:#fff;border-radius:50%;color:#5324ae}
+.step span{font-size:19px;letter-spacing:0;font-weight:bold}
+[data-action=check]{background:#6332c7;color:white;width:100%;border-radius:50px;margin-top:22px}
+.piece{opacity:0;transition:opacity .15s}.piece.on{opacity:1}
+.matched figure svg{animation:hop .36s ease-out}.matched [role=status]{color:#4e219b}
+@keyframes hop{45%{transform:translateY(-12px)}}
+@media(max-width:900px){
+ main{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:94%;min-height:calc(100svh - 95px)}
+ .intro,.play{max-width:370px;width:90%}h1{font-size:clamp(42px,13.5vw,59px)}
+ p{font-size:18px;margin:18px auto 22px;max-width:300px}
+ .fruit{width:100%;max-width:540px;padding:0;margin-bottom:38px}
+ figcaption{flex-direction:column;gap:5px;font-size:17px;margin-top:12px}
+ strong{font-size:30px}
+}
+&lt;/style&gt;&lt;body&gt;&lt;header&gt;&lt;div class=&quot;brand&quot;&gt;&lt;svg viewBox=&quot;0 0 24 32&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path fill=&quot;var(--brand)&quot; d=&quot;M1 2h22L13 12h7L2 30z&quot;/&gt;&lt;path fill=&quot;currentColor&quot; d=&quot;M2 2l11 10H2zM2 12l9 9-9 9z&quot;/&gt;&lt;/svg&gt;Fold School&lt;/div&gt;&lt;button data-action=&quot;reset&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;Reset&lt;/button&gt;&lt;/header&gt;&lt;main&gt;&lt;div class=&quot;intro&quot;&gt;&lt;h1&gt;Make a &lt;em&gt;half.&lt;/em&gt;&lt;/h1&gt;&lt;p&gt;How many sixths cover half an orange? Add or remove one slice at a time.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;fruit&quot;&gt;&lt;figure&gt;&lt;svg viewBox=&quot;0 0 300 326&quot; role=&quot;img&quot; aria-label=&quot;Half an orange shaded&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;ellipse cx=&quot;152&quot; cy=&quot;185&quot; rx=&quot;133&quot; ry=&quot;131&quot; fill=&quot;#412061&quot; opacity=&quot;.1&quot;/&gt;
+ &lt;path fill=&quot;#336548&quot; d=&quot;M149 63Q163 4 230 14Q202 71 149 63&quot;/&gt;&lt;path d=&quot;M145 66Q170 34 216 19&quot; fill=&quot;none&quot; stroke=&quot;#93b958&quot; stroke-width=&quot;3&quot;/&gt;
+ &lt;path fill=&quot;#609345&quot; d=&quot;M147 62Q139 18 93 21Q105 61 147 62&quot;/&gt;
+ &lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;134&quot; fill=&quot;#ff9429&quot;/&gt;&lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;127&quot; fill=&quot;#ffcd66&quot;/&gt;&lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;123&quot; fill=&quot;#fff9df&quot;/&gt;
+ &lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;115&quot; fill=&quot;#f4ebce&quot;/&gt;&lt;circle cx=&quot;150.00&quot; cy=&quot;306.00&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;158.16&quot; cy=&quot;305.74&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;166.29&quot; cy=&quot;304.97&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;174.36&quot; cy=&quot;303.70&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;182.33&quot; cy=&quot;301.92&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;190.17&quot; cy=&quot;299.64&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;197.86&quot; cy=&quot;296.87&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;205.35&quot; cy=&quot;293.63&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;212.63&quot; cy=&quot;289.92&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;219.66&quot; cy=&quot;285.76&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;226.41&quot; cy=&quot;281.17&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;232.87&quot; cy=&quot;276.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;238.99&quot; cy=&quot;270.77&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;244.77&quot; cy=&quot;264.99&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;250.17&quot; cy=&quot;258.87&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;255.17&quot; cy=&quot;252.41&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;259.76&quot; cy=&quot;245.66&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;263.92&quot; cy=&quot;238.63&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;267.63&quot; cy=&quot;231.35&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;270.87&quot; cy=&quot;223.86&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;273.64&quot; cy=&quot;216.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;275.92&quot; cy=&quot;208.33&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;277.70&quot; cy=&quot;200.36&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;278.97&quot; cy=&quot;192.29&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;279.74&quot; cy=&quot;184.16&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;280.00&quot; cy=&quot;176.00&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;279.74&quot; cy=&quot;167.84&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;278.97&quot; cy=&quot;159.71&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;277.70&quot; cy=&quot;151.64&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;275.92&quot; cy=&quot;143.67&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;273.64&quot; cy=&quot;135.83&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;270.87&quot; cy=&quot;128.14&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;267.63&quot; cy=&quot;120.65&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;263.92&quot; cy=&quot;113.37&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;259.76&quot; cy=&quot;106.34&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;255.17&quot; cy=&quot;99.59&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;250.17&quot; cy=&quot;93.13&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;244.77&quot; cy=&quot;87.01&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;238.99&quot; cy=&quot;81.23&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;232.87&quot; cy=&quot;75.83&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;226.41&quot; cy=&quot;70.83&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;219.66&quot; cy=&quot;66.24&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;212.63&quot; cy=&quot;62.08&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;205.35&quot; cy=&quot;58.37&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;197.86&quot; cy=&quot;55.13&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;190.17&quot; cy=&quot;52.36&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;182.33&quot; cy=&quot;50.08&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;174.36&quot; cy=&quot;48.30&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;166.29&quot; cy=&quot;47.03&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;158.16&quot; cy=&quot;46.26&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;150.00&quot; cy=&quot;46.00&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;141.84&quot; cy=&quot;46.26&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;133.71&quot; cy=&quot;47.03&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;125.64&quot; cy=&quot;48.30&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;117.67&quot; cy=&quot;50.08&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;109.83&quot; cy=&quot;52.36&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;102.14&quot; cy=&quot;55.13&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;94.65&quot; cy=&quot;58.37&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;87.37&quot; cy=&quot;62.08&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;80.34&quot; cy=&quot;66.24&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;73.59&quot; cy=&quot;70.83&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;67.13&quot; cy=&quot;75.83&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;61.01&quot; cy=&quot;81.23&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;55.23&quot; cy=&quot;87.01&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;49.83&quot; cy=&quot;93.13&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;44.83&quot; cy=&quot;99.59&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;40.24&quot; cy=&quot;106.34&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;36.08&quot; cy=&quot;113.37&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;32.37&quot; cy=&quot;120.65&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;29.13&quot; cy=&quot;128.14&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;26.36&quot; cy=&quot;135.83&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;24.08&quot; cy=&quot;143.67&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;22.30&quot; cy=&quot;151.64&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;21.03&quot; cy=&quot;159.71&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;20.26&quot; cy=&quot;167.84&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;20.00&quot; cy=&quot;176.00&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;20.26&quot; cy=&quot;184.16&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;21.03&quot; cy=&quot;192.29&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;22.30&quot; cy=&quot;200.36&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;24.08&quot; cy=&quot;208.33&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;26.36&quot; cy=&quot;216.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;29.13&quot; cy=&quot;223.86&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;32.37&quot; cy=&quot;231.35&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;36.08&quot; cy=&quot;238.63&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;40.24&quot; cy=&quot;245.66&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;44.83&quot; cy=&quot;252.41&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;49.83&quot; cy=&quot;258.87&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;55.23&quot; cy=&quot;264.99&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;61.01&quot; cy=&quot;270.77&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;67.13&quot; cy=&quot;276.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;73.59&quot; cy=&quot;281.17&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;80.34&quot; cy=&quot;285.76&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;87.37&quot; cy=&quot;289.92&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;94.65&quot; cy=&quot;293.63&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;102.14&quot; cy=&quot;296.87&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;109.83&quot; cy=&quot;299.64&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;117.67&quot; cy=&quot;301.92&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;125.64&quot; cy=&quot;303.70&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;133.71&quot; cy=&quot;304.97&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;141.84&quot; cy=&quot;305.74&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;g transform=&quot;translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 -115a115 115 0 0 0 0 230Z&quot;/&gt;&lt;g transform=&quot;rotate(0)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(-29)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(-58)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(-87)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(-116)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;/g&gt;&lt;g transform=&quot;rotate(-145)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;path transform=&quot;rotate(0 150 176)&quot; stroke=&quot;#fff9df&quot; stroke-width=&quot;7&quot; d=&quot;M150 58V294&quot;/&gt;&lt;path transform=&quot;rotate(0 150 176)&quot; stroke=&quot;#946837&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;4 4&quot; d=&quot;M150 54V298&quot;/&gt;&lt;/svg&gt;&lt;figcaption&gt;Target&lt;strong&gt;1/2&lt;/strong&gt;&lt;/figcaption&gt;&lt;/figure&gt;&lt;figure&gt;&lt;svg viewBox=&quot;0 0 300 326&quot; role=&quot;img&quot; data-model xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;ellipse cx=&quot;152&quot; cy=&quot;185&quot; rx=&quot;133&quot; ry=&quot;131&quot; fill=&quot;#412061&quot; opacity=&quot;.1&quot;/&gt;
+ &lt;path fill=&quot;#336548&quot; d=&quot;M149 63Q163 4 230 14Q202 71 149 63&quot;/&gt;&lt;path d=&quot;M145 66Q170 34 216 19&quot; fill=&quot;none&quot; stroke=&quot;#93b958&quot; stroke-width=&quot;3&quot;/&gt;
+ &lt;path fill=&quot;#609345&quot; d=&quot;M147 62Q139 18 93 21Q105 61 147 62&quot;/&gt;
+ &lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;134&quot; fill=&quot;#ff9429&quot;/&gt;&lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;127&quot; fill=&quot;#ffcd66&quot;/&gt;&lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;123&quot; fill=&quot;#fff9df&quot;/&gt;
+ &lt;circle cx=&quot;150&quot; cy=&quot;176&quot; r=&quot;115&quot; fill=&quot;#f4ebce&quot;/&gt;&lt;circle cx=&quot;150.00&quot; cy=&quot;306.00&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;158.16&quot; cy=&quot;305.74&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;166.29&quot; cy=&quot;304.97&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;174.36&quot; cy=&quot;303.70&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;182.33&quot; cy=&quot;301.92&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;190.17&quot; cy=&quot;299.64&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;197.86&quot; cy=&quot;296.87&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;205.35&quot; cy=&quot;293.63&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;212.63&quot; cy=&quot;289.92&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;219.66&quot; cy=&quot;285.76&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;226.41&quot; cy=&quot;281.17&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;232.87&quot; cy=&quot;276.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;238.99&quot; cy=&quot;270.77&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;244.77&quot; cy=&quot;264.99&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;250.17&quot; cy=&quot;258.87&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;255.17&quot; cy=&quot;252.41&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;259.76&quot; cy=&quot;245.66&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;263.92&quot; cy=&quot;238.63&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;267.63&quot; cy=&quot;231.35&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;270.87&quot; cy=&quot;223.86&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;273.64&quot; cy=&quot;216.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;275.92&quot; cy=&quot;208.33&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;277.70&quot; cy=&quot;200.36&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;278.97&quot; cy=&quot;192.29&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;279.74&quot; cy=&quot;184.16&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;280.00&quot; cy=&quot;176.00&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;279.74&quot; cy=&quot;167.84&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;278.97&quot; cy=&quot;159.71&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;277.70&quot; cy=&quot;151.64&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;275.92&quot; cy=&quot;143.67&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;273.64&quot; cy=&quot;135.83&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;270.87&quot; cy=&quot;128.14&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;267.63&quot; cy=&quot;120.65&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;263.92&quot; cy=&quot;113.37&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;259.76&quot; cy=&quot;106.34&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;255.17&quot; cy=&quot;99.59&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;250.17&quot; cy=&quot;93.13&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;244.77&quot; cy=&quot;87.01&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;238.99&quot; cy=&quot;81.23&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;232.87&quot; cy=&quot;75.83&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;226.41&quot; cy=&quot;70.83&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;219.66&quot; cy=&quot;66.24&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;212.63&quot; cy=&quot;62.08&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;205.35&quot; cy=&quot;58.37&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;197.86&quot; cy=&quot;55.13&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;190.17&quot; cy=&quot;52.36&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;182.33&quot; cy=&quot;50.08&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;174.36&quot; cy=&quot;48.30&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;166.29&quot; cy=&quot;47.03&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;158.16&quot; cy=&quot;46.26&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;150.00&quot; cy=&quot;46.00&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;141.84&quot; cy=&quot;46.26&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;133.71&quot; cy=&quot;47.03&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;125.64&quot; cy=&quot;48.30&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;117.67&quot; cy=&quot;50.08&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;109.83&quot; cy=&quot;52.36&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;102.14&quot; cy=&quot;55.13&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;94.65&quot; cy=&quot;58.37&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;87.37&quot; cy=&quot;62.08&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;80.34&quot; cy=&quot;66.24&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;73.59&quot; cy=&quot;70.83&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;67.13&quot; cy=&quot;75.83&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;61.01&quot; cy=&quot;81.23&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;55.23&quot; cy=&quot;87.01&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;49.83&quot; cy=&quot;93.13&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;44.83&quot; cy=&quot;99.59&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;40.24&quot; cy=&quot;106.34&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;36.08&quot; cy=&quot;113.37&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;32.37&quot; cy=&quot;120.65&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;29.13&quot; cy=&quot;128.14&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;26.36&quot; cy=&quot;135.83&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;24.08&quot; cy=&quot;143.67&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;22.30&quot; cy=&quot;151.64&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;21.03&quot; cy=&quot;159.71&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;20.26&quot; cy=&quot;167.84&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;20.00&quot; cy=&quot;176.00&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;20.26&quot; cy=&quot;184.16&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;21.03&quot; cy=&quot;192.29&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;22.30&quot; cy=&quot;200.36&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;24.08&quot; cy=&quot;208.33&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;26.36&quot; cy=&quot;216.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;29.13&quot; cy=&quot;223.86&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;32.37&quot; cy=&quot;231.35&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;36.08&quot; cy=&quot;238.63&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;40.24&quot; cy=&quot;245.66&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;44.83&quot; cy=&quot;252.41&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;49.83&quot; cy=&quot;258.87&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;55.23&quot; cy=&quot;264.99&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;61.01&quot; cy=&quot;270.77&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;67.13&quot; cy=&quot;276.17&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;73.59&quot; cy=&quot;281.17&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;80.34&quot; cy=&quot;285.76&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;87.37&quot; cy=&quot;289.92&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;94.65&quot; cy=&quot;293.63&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;102.14&quot; cy=&quot;296.87&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;109.83&quot; cy=&quot;299.64&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;117.67&quot; cy=&quot;301.92&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;125.64&quot; cy=&quot;303.70&quot; r=&quot;1.28&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;133.71&quot; cy=&quot;304.97&quot; r=&quot;1.56&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;circle cx=&quot;141.84&quot; cy=&quot;305.74&quot; r=&quot;1.0&quot; fill=&quot;#ffbb45&quot;/&gt;&lt;g class=&quot;piece&quot; transform=&quot;rotate(0 150 176) translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 0V-115A115 115 0 0 0 -99.593 -57.5Z&quot;/&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;g transform=&quot;rotate(-27)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;g class=&quot;piece&quot; transform=&quot;rotate(-60 150 176) translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 0V-115A115 115 0 0 0 -99.593 -57.5Z&quot;/&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;g transform=&quot;rotate(-27)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;g class=&quot;piece&quot; transform=&quot;rotate(-120 150 176) translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 0V-115A115 115 0 0 0 -99.593 -57.5Z&quot;/&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;g transform=&quot;rotate(-27)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;g class=&quot;piece&quot; transform=&quot;rotate(-180 150 176) translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 0V-115A115 115 0 0 0 -99.593 -57.5Z&quot;/&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;g transform=&quot;rotate(-27)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;g class=&quot;piece&quot; transform=&quot;rotate(-240 150 176) translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 0V-115A115 115 0 0 0 -99.593 -57.5Z&quot;/&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;g transform=&quot;rotate(-27)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;g class=&quot;piece&quot; transform=&quot;rotate(-300 150 176) translate(150 176)&quot;&gt;&lt;path fill=&quot;#ff901c&quot; d=&quot;M0 0V-115A115 115 0 0 0 -99.593 -57.5Z&quot;/&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;path fill=&quot;#fff4bd&quot; d=&quot;M-9 -67q-13 -10 -9 5t9 -5&quot;/&gt;&lt;g transform=&quot;rotate(-27)&quot;&gt;&lt;g fill=&quot;#ffc64b&quot;&gt;&lt;path d=&quot;M-8 -99Q-5 -104 0 -101L-3 -33Z&quot;/&gt;&lt;path d=&quot;M-18 -81l-4 -24 9 -4 5 65Z&quot;/&gt;&lt;path d=&quot;M-31 -85l3 -14 10 43Z&quot;/&gt;&lt;/g&gt;&lt;/g&gt;&lt;/g&gt;&lt;path transform=&quot;rotate(0 150 176)&quot; stroke=&quot;#fff9df&quot; stroke-width=&quot;7&quot; d=&quot;M150 58V294&quot;/&gt;&lt;path transform=&quot;rotate(0 150 176)&quot; stroke=&quot;#946837&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;4 4&quot; d=&quot;M150 54V298&quot;/&gt;&lt;path transform=&quot;rotate(60 150 176)&quot; stroke=&quot;#fff9df&quot; stroke-width=&quot;7&quot; d=&quot;M150 58V294&quot;/&gt;&lt;path transform=&quot;rotate(60 150 176)&quot; stroke=&quot;#946837&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;4 4&quot; d=&quot;M150 54V298&quot;/&gt;&lt;path transform=&quot;rotate(120 150 176)&quot; stroke=&quot;#fff9df&quot; stroke-width=&quot;7&quot; d=&quot;M150 58V294&quot;/&gt;&lt;path transform=&quot;rotate(120 150 176)&quot; stroke=&quot;#946837&quot; stroke-width=&quot;1.6&quot; stroke-dasharray=&quot;4 4&quot; d=&quot;M150 54V298&quot;/&gt;&lt;/svg&gt;&lt;figcaption&gt;Yours&lt;strong data-fraction&gt;1/6&lt;/strong&gt;&lt;/figcaption&gt;&lt;/figure&gt;&lt;/div&gt;&lt;div class=&quot;play&quot;&gt;&lt;div class=&quot;step&quot;&gt;&lt;button data-action=&quot;minus&quot; aria-label=&quot;Remove one sixth&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M5 12h14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;span&gt;Adjust slices&lt;/span&gt;&lt;button data-action=&quot;plus&quot; aria-label=&quot;Add one sixth&quot;&gt;&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M5 12h14 M12 5v14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;&lt;button data-action=&quot;check&quot;&gt;Check answer&lt;svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;&lt;path d=&quot;M4 12l5 5L20 6&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; stroke-width=&quot;2.4&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;div role=&quot;status&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/main&gt;&lt;script&gt;
+const get=s=&gt;document.querySelector(s), action=name=&gt;get(&#39;[data-action=&#39;+name+&#39;]&#39;);
+const model=get(&#39;[data-model]&#39;), feedback=get(&#39;[role=status]&#39;);
+let count=1;
+function setCount(n){
+ count=Math.max(0,Math.min(6,n));
+ feedback.textContent=&#39;&#39;;
+ get(&#39;[data-fraction]&#39;).textContent=count+&#39;/6&#39;;
+ model.setAttribute(&#39;aria-label&#39;,count+&#39; of 6 equal pieces shaded&#39;);
+ model.querySelectorAll(&#39;.piece&#39;).forEach((part,i)=&gt;part.classList.toggle(&#39;on&#39;,i&lt;count));
+ action(&#39;minus&#39;).disabled=count===0;
+ action(&#39;plus&#39;).disabled=count===6;
+ document.body.classList.remove(&#39;matched&#39;);
+}
+action(&#39;minus&#39;).onclick=()=&gt;setCount(count-1);
+action(&#39;plus&#39;).onclick=()=&gt;setCount(count+1);
+action(&#39;reset&#39;).onclick=()=&gt;setCount(1);
+action(&#39;check&#39;).onclick=()=&gt;{
+ const d=Math.abs(3-count), amount=d===1?&#39;one sixth&#39;:d+&#39; sixths&#39;;
+ feedback.textContent=count&lt;3?&#39;Too little. Add &#39;+amount+&#39; to reach half.&#39;:count&gt;3?&#39;Too much. Remove &#39;+amount+&#39; to reach half.&#39;:&#39;Exactly! Three of the six slices cover half the orange.&#39;;
+ document.body.classList.toggle(&#39;matched&#39;,count===3);
+};
+setCount(1);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" sandbox="allow-scripts allow-forms" title="b: Orange slices" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge b: Orange slices">Enlarge</button></div><section class="sec"><p class="one">Fill a circle one wedge at a time.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>Both shapes stay side by side on a phone.</dd><dt>Gives up</dt><dd>Comparing angles requires looking back and forth between circles.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M2 · one staged moment</span></div><p class="body">Both oranges hop together when their shaded halves match on check.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(94% .03 300)"></span><span style="flex: 3; background: oklch(48% .21 291)"></span><span style="flex: 1; background: oklch(76% .17 58)"></span></div><ul class="swatches"><li><i style="background: oklch(94% .03 300)"></i><span>Base</span><code>oklch(94% .03 300)</code></li><li><i style="background: oklch(48% .21 291)"></i><span>Support</span><code>oklch(48% .21 291)</code></li><li><i style="background: oklch(76% .17 58)"></i><span>Accent</span><code>oklch(76% .17 58)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Georgia</strong></dd><dt>body</dt><dd><strong>Arial</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split canvas</dd><dt>Type voice</dt><dd>italic serif</dd><dt>Color anchor</dt><dd>lavender</dd><dt>Move type</dt><dd class="same">product-demo <span class="same-tag">same as <span class="id">a</span></span></dd><dt>Density</dt><dd>airy</dd><dt>Motion</dt><dd>M2</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Cut lines on two oranges expose different partitions.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">The fixed half in the brief becomes a semicircle.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+</section>
+<p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 5/6</p>
+<section class="compare" id="comparison" aria-label="Comparison" style="--n: 2"><div class="rec"><h2 class="lbl">Recommendation</h2><p class="rec-pick"><span class="id">a</span> Paper strips</p><p class="body">The midpoint lets a beginner see exactly where three sixths meet one half before checking.</p><ul class="switch"><li>Pick <span class="id">b</span> instead when The learner benefits from thinking about dividing food into equal shares.</li></ul></div><h2 class="cmp-title">Comparison</h2><p class="lead">The recommendation follows the priority in the brief. Each row answers a different question.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>The third sixth ends at the same dashed line as the half.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="id">a</span></td><td>The controls sit under the changing strip at both widths. On desktop the oranges sit across from their controls.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">a</span></td><td>The folded bird echoes the creases in the strips and the Fold School name.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="tie">Equal</span><span class="id">a</span>, <span class="id">b</span></td><td>Both models run with inline artwork and system fonts. Neither needs additional assets.</td></tr></tbody></table></section>
+</main>
+<dialog class="reply" aria-labelledby="reply-title">
+<div class="reply-main">
+<h2 id="reply-title"></h2>
+<p class="base-note"></p>
+<p class="cost"></p>
+<div class="mix">
+<label for="type">Typography from</label><select id="type" aria-describedby="type-note"></select>
+<p class="type-note" id="type-note"></p>
+<label for="palette">Colors from</label><select id="palette"></select>
+<div class="palette-note"></div>
+</div>
+<label for="notes">Changes or comments (optional)</label>
+<textarea id="notes" rows="2" placeholder="What would you keep or change?"></textarea>
+<label for="message">Reply preview</label>
+<textarea id="message" rows="4" readonly></textarea>
+<p>Paste the reply into your chat to share your choice. Nothing is sent automatically.</p>
+</div>
+<div class="tools"><p class="status" role="status"></p><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
+</dialog>
+<dialog class="zoom" aria-labelledby="zoom-title">
+<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button class="zpick" type="button" aria-haspopup="dialog" hidden></button><button type="button" class="zclose">Close</button></div>
+<div class="preview"></div>
+</dialog>
+<script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js', 'compact');
+  const details = document.querySelector('.details');
+  details.addEventListener('click', () => {
+    const compact = root.classList.toggle('compact');
+    details.setAttribute('aria-pressed', String(!compact));
+    details.textContent = compact ? 'Show details' : 'Hide details';
+  });
+  // Each concept is drawn at a real window size, then scaled to fit its box: [width, height, top margin].
+  const sizes = { desktop: [1440, 900, 0], mobile: [390, 844, 14] };
+  const fit = (box) => {
+    const frame = box.querySelector('iframe');
+    if (!frame) return;
+    const [w, h, pad] = sizes[root.dataset.view] ?? sizes.desktop;
+    const scale = Math.min(box.clientWidth / w, (box.clientHeight - 2 * pad) / h);
+    if (!(scale > 0)) return;
+    frame.style.width = w + 'px';
+    frame.style.height = h + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+    frame.style.left = Math.max(0, (box.clientWidth - w * scale) / 2) + 'px';
+    frame.style.top = pad + 'px';
+  };
+  const watch = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.preview').forEach((box) => watch.observe(box));
+  const switches = document.querySelectorAll('.seg button');
+  switches.forEach((button) => button.addEventListener('click', () => {
+    root.dataset.view = button.dataset.view;
+    switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    document.querySelectorAll('.preview').forEach(fit);
+  }));
+  const zoom = document.querySelector('dialog.zoom');
+  const zoomBox = zoom.querySelector('.preview');
+  const zoomPick = zoom.querySelector('.zpick');
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.expand');
+    if (!button) return;
+    const frame = button.parentElement.querySelector('iframe').cloneNode(false);
+    frame.loading = 'eager';
+    zoom.querySelector('.ztitle').textContent = frame.title;
+    const link = zoom.querySelector('.zopen');
+    link.hidden = frame.hasAttribute('srcdoc');
+    if (!link.hidden) link.href = frame.src;
+    const pick = button.closest('article').querySelector('.pick');
+    zoomPick.hidden = !pick;
+    if (pick) {
+      zoomPick.textContent = 'Pick ' + pick.dataset.id.toUpperCase();
+      zoomPick.onclick = () => {
+        zoom.close();
+        pick.click();
+      };
+    }
+    zoomBox.replaceChildren(frame);
+    zoom.showModal();
+    fit(zoomBox);
+  });
+  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
+  zoom.addEventListener('close', () => zoomBox.replaceChildren());
+
+  // A pick drafts a message locally. The agent learns the decision only from the user's chat.
+  const reply = document.querySelector('.reply');
+  const type = reply.querySelector('#type');
+  const palette = reply.querySelector('#palette');
+  const notes = reply.querySelector('#notes');
+  const message = reply.querySelector('#message');
+  const status = reply.querySelector('.status');
+  const picks = [...document.querySelectorAll('.pick')];
+  if (picks.length === 1) document.querySelector('.lead.ready-only').textContent = 'Try this design and send your agent a confirmation or a change request.';
+  const cards = picks.map((button) => button.closest('article'));
+  const labels = picks.map((button, i) => {
+    const id = button.dataset.id;
+    return (/^[a-z]$/.test(id) ? id.toUpperCase() : id) + ' (' + cards[i].querySelector('h2').textContent + ')';
+  });
+  reply.querySelector('.mix').hidden = picks.length < 2;
+  for (const field of [type, palette]) {
+    labels.forEach((label, i) => field.add(new Option(label, i)));
+    field.addEventListener('change', draft);
+  }
+  let base;
+  const drafts = new Map();
+  function draft() {
+    const fonts = [...cards[type.selectedIndex].querySelectorAll('dd strong')];
+    reply.querySelector('.type-note').textContent = fonts.map((el) => el.textContent).join(' / ');
+    reply.querySelector('.palette-note').replaceChildren(cards[palette.selectedIndex].querySelector('.strip').cloneNode(true));
+    const changes = [];
+    const lettering = picks[base].dataset.move === 'type-led' && type.selectedIndex !== base;
+    reply.querySelector('.base-note').textContent = 'Keep the layout and signature move from ' + labels[base] + '.'
+      + (lettering ? ' The lettering in the signature move keeps its original font.' : '');
+    if (type.selectedIndex !== base) changes.push('heading and body fonts from ' + labels[type.selectedIndex]);
+    if (palette.selectedIndex !== base) changes.push('colors from ' + labels[palette.selectedIndex]);
+    const choice = changes.length
+      ? 'Keep the layout and signature move from ' + labels[base] + '. Use ' + changes.join(' and ') + '.'
+        + (lettering ? ' Keep the original font in the signature move.' : '')
+        + ' Show me the mix for confirmation before building.'
+      : 'I pick ' + labels[base] + '.';
+    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '');
+    drafts.set(base, { type: type.selectedIndex, palette: palette.selectedIndex, notes: notes.value });
+    status.textContent = '';
+  }
+  notes.addEventListener('input', draft);
+  picks.forEach((button, i) => button.addEventListener('click', () => {
+    base = i;
+    const saved = drafts.get(i);
+    type.selectedIndex = saved?.type ?? i;
+    palette.selectedIndex = saved?.palette ?? i;
+    notes.value = saved?.notes ?? '';
+    reply.querySelector('h2').textContent = labels[i];
+    const cost = cards[i].querySelector('.sec:not([data-detail]) dd:last-child');
+    reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+    draft();
+    reply.showModal();
+  }));
+  reply.querySelector('.cancel').addEventListener('click', () => reply.close());
+  reply.querySelector('.copy').addEventListener('click', async () => {
+    const text = message.value;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text === message.value) status.textContent = 'Copied. Paste this reply into your chat.';
+    } catch {
+      message.focus();
+      message.select();
+      status.textContent = 'Copy the selected reply with your keyboard or device menu.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

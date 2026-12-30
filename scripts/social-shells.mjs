@@ -29,7 +29,7 @@ const PAGES = [
     route: 'showpiece',
     title: 'showpiece | Claude Code · Codex Skill',
     description:
-      'Compare interactive web designs in one HTML file. Pick a layout, borrow fonts or colors from another concept, and see the mix before Claude Code or Codex builds it.',
+      'Compare working designs before Claude Code or Codex builds them. Try ten concepts across five offline boards and check what visitors can see on a phone.',
     image: '/showpiece-assets/og.png',
     imageWidth: 1280,
     imageHeight: 640,

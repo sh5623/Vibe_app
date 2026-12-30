@@ -25,7 +25,7 @@ export function meta(_: Route.MetaArgs) {
     {
       name: 'description',
       content:
-        'Compare interactive web designs in one HTML file. Pick a layout, borrow fonts or colors from another concept, and see the mix before Claude Code or Codex builds it.',
+        'Compare working designs before Claude Code or Codex builds them. Try ten concepts across five offline boards and check what visitors can see on a phone.',
     },
   ]
 }
@@ -33,6 +33,7 @@ export function meta(_: Route.MetaArgs) {
 const GITHUB_URL = 'https://github.com/sh5623/showpiece'
 const ASSETS = '/showpiece-assets'
 const BOARD_URL = `${ASSETS}/demo/showpiece.html`
+const RELEASE_URL = `${GITHUB_URL}/releases/tag/v0.1.6`
 const DEMO = {
   a: `${ASSETS}/demo/a.html`,
   b: `${ASSETS}/demo/b.html`,
@@ -51,8 +52,8 @@ const FINAL: Record<ConceptId, { name: string; verdict: string }> = {
 const CAPS: readonly (readonly [string, string, string])[] = [
   ['00', 'One prompt', 'Where most agents start coding.'],
   ['01', 'Ask', 'Up to five questions per round, each with a suggested answer.'],
-  ['02', 'Scout', 'Study real sites at desktop and phone widths.'],
-  ['03', 'Draw three', 'Directions that differ on at least four of six axes.'],
+  ['02', 'Scout', 'Study real sites or use the local material you have.'],
+  ['03', 'Draw three', 'Check the first view on desktop and phone before choosing.'],
   ['04', 'You pick', 'Pick one design or ask to see a mix before the build.'],
   ['05', 'Build', 'Your stack. Real states. One bold move.'],
   ['06', 'Check', 'Measured in a real browser. Unrun checks never pass.'],
@@ -245,20 +246,20 @@ const WHY: readonly { k: string; r: string; t: string; d: string }[] = [
   {
     k: 'k-lime',
     r: '1.5deg',
-    t: 'Real sites',
-    d: 'Six to eight references, captured and measured.',
+    t: 'References',
+    d: 'Study live sites when available. Offline, start with local examples or the brief.',
   },
   {
     k: 'k-pink',
     r: '-1deg',
     t: 'You pick',
-    d: 'Try the designs in one HTML file. Pick a favorite or mix fonts and colors.',
+    d: 'See prices and trade-offs before you choose. Mix fonts and colors across designs.',
   },
   {
     k: 'k-mint',
     r: '2deg',
     t: 'Checked',
-    d: 'A real browser at 390, 768 and 1440. Unrun checks never pass.',
+    d: 'Check for missing details, tiny SVG labels and cropped artwork before the build.',
   },
 ]
 
@@ -838,6 +839,149 @@ function BoardLink() {
   )
 }
 
+const OFFLINE_BOARDS = [
+  {
+    id: 'shop',
+    label: 'Shopping',
+    name: 'Switch sling',
+    language: 'English',
+    views: ['Studio', 'Packing list'],
+    task: 'Compare both prices. Try the sold-out 5 L in Lake, then switch to Clay.',
+  },
+  {
+    id: 'dispatch',
+    label: 'Dispatch',
+    name: '마중',
+    language: '한국어',
+    views: ['배송 현황표', '마감 시계'],
+    task: '지연된 배송만 표시하고 M-44를 한별에게 재배정한 뒤 필터를 유지한 채 취소해 보세요.',
+  },
+  {
+    id: 'festival',
+    label: 'Film festival',
+    name: '막간',
+    language: '한국어',
+    views: ['작품 목록', '상영 시간표'],
+    task: '구름 우편국을 담고 강이 잠든 뒤를 선택해 보세요. 두 작품의 상영 시간이 겹칩니다.',
+  },
+  {
+    id: 'transit',
+    label: 'Transit',
+    name: 'Rimway',
+    language: 'English',
+    views: ['Harbor chart', 'Arrival board'],
+    task: 'Turn on Bikes only. Trace the fastest available ferry and compare the stops.',
+  },
+  {
+    id: 'learn',
+    label: 'Learning',
+    name: 'Fold School',
+    language: 'English',
+    views: ['Paper strips', 'Orange slices'],
+    task: 'Start at one sixth. Add two more and see why three sixths cover half the picture.',
+  },
+] as const
+
+function OfflineBoards() {
+  const [selected, setSelected] = useState(0)
+  const board = OFFLINE_BOARDS[selected] ?? OFFLINE_BOARDS[0]
+  const url = `${ASSETS}/boards/${board.id}`
+  // The static SPA shell has no hash target until the route mounts.
+  useEffect(() => {
+    if (window.location.hash !== '#offline') return
+    const revealBoards = () => {
+      if (window.scrollY === 0 && window.location.hash === '#offline') {
+        document.getElementById('offline')?.scrollIntoView({ behavior: 'instant' })
+      }
+    }
+    if (document.readyState === 'complete') revealBoards()
+    else window.addEventListener('load', revealBoards, { once: true })
+    return () => window.removeEventListener('load', revealBoards)
+  }, [])
+  return (
+    <section className="offline-boards" id="offline" aria-labelledby="offlineH">
+      <p className="kick">
+        <a href={RELEASE_URL} target="_blank" rel="noreferrer">
+          New in v0.1.6 ↗
+        </a>
+      </p>
+      <h2 id="offlineH">
+        Five briefs. <span className="stk k-mint">Ten designs.</span>
+      </h2>
+      <p className="lede">
+        Each board pairs two working designs for the same task. Save one HTML file and try both
+        offline. No account, agent or web fonts needed.
+      </p>
+      <fieldset className="seg">
+        <legend className="vh">Choose a product to preview</legend>
+        {OFFLINE_BOARDS.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={selected === i}
+            onClick={() => setSelected(i)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </fieldset>
+      <div aria-live="polite" aria-atomic="true" className="brief-line">
+        <h3>
+          {board.name} <small>{board.language}</small>
+        </h3>
+        <p lang={board.language === '한국어' ? 'ko' : 'en'}>{board.task}</p>
+      </div>
+      <a
+        className="board-pair"
+        key={board.id}
+        href={`${url}.html`}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Open both ${board.name} concepts in a new tab`}
+      >
+        {board.views.map((view, i) => (
+          <figure key={view}>
+            <img
+              src={`${url}-${i === 0 ? 'a' : 'b'}.jpg`}
+              width={900}
+              height={563}
+              alt=""
+              loading="lazy"
+            />
+            <figcaption>
+              <b className={i === 0 ? 'k-sky' : 'k-pink'}>{i === 0 ? 'A' : 'B'}</b> {view}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </figcaption>
+          </figure>
+        ))}
+      </a>
+      <div className="ctas">
+        <a className="btn btn-ink" href={`${url}.html`} target="_blank" rel="noreferrer">
+          Open board <ArrowUpRight aria-hidden="true" />
+        </a>
+        <a className="btn btn-ghost" href={`${url}.html`} download={`${board.id}.html`}>
+          Save HTML <Download aria-hidden="true" />
+        </a>
+        <a
+          className="board-text-link"
+          href={`${GITHUB_URL}/blob/main/evals/blind/${board.id}.txt`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Read the prompt ↗
+        </a>
+      </div>
+      <p className="board-how">
+        <code>--offline</code> blocks web requests during preview. <code>--expect</code> helps spot
+        missing details like a price or recipient on the first screen.{' '}
+        <a href={`${GITHUB_URL}/blob/main/evals/blind/README.md`} target="_blank" rel="noreferrer">
+          See the blind review method ↗
+        </a>
+      </p>
+    </section>
+  )
+}
+
 function Final() {
   const [id, setId] = useState<ConceptId>('b')
   const info = FINAL[id]
@@ -1171,6 +1315,7 @@ export default function ShowpiecePage() {
           showpiece
         </a>
         <nav className="pill" aria-label="Page">
+          <a href="#offline">Offline demos</a>
           <a href="#story">How it works</a>
           <a href="#samples">Samples</a>
           <a href="#install">Install</a>
@@ -1192,8 +1337,8 @@ export default function ShowpiecePage() {
             it’s <span className="stk k-violet">built.</span>
           </h1>
           <p className="lede">
-            Compare working designs in one HTML file. Pick a layout, borrow another design’s fonts
-            or colors, and see the mix before your agent builds it.
+            Compare working designs in one HTML file, even offline. Pick a layout and mix in another
+            design’s fonts or colors before your agent builds it.
           </p>
           <div className="ctas">
             <BoardLink />
@@ -1246,6 +1391,7 @@ export default function ShowpiecePage() {
           </div>
         </section>
 
+        <OfflineBoards />
         <section
           ref={storyRef}
           className={reduce ? 'story is-static' : 'story'}
