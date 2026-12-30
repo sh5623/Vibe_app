@@ -1,0 +1,146 @@
+/* Keep the board intact and replace the desktop heartbeat with a demo indicator. */
+body {
+  --sample-ink: #172820;
+  --sample-muted: #516259;
+  --sample-action: #12603e;
+  --sample-bg: #fcfdf9;
+  --sample-button: #163f2b;
+  --sample-on: #f9fff5;
+  --sample-line: #182e2436;
+  background: var(--sample-bg);
+}
+body:has(.sf.night) {
+  --sample-ink: #eef6ed;
+  --sample-muted: #b4c4b9;
+  --sample-action: #b7e1c4;
+  --sample-bg: #111b17;
+  --sample-button: #c2ed89;
+  --sample-on: #122b1d;
+  --sample-line: #e5f0e538;
+}
+.board-foot .live {
+  display: none;
+}
+.board-foot {
+  padding-right: 165px;
+}
+.sample-controls,
+#sample-action {
+  font:
+    550 14px/1.55 SFManrope,
+    SFPretendard,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--sample-muted);
+  word-break: keep-all;
+}
+.sample-controls {
+  position: fixed;
+  bottom: 0;
+  right: max(clamp(21px, 3.2vw, 72px), (100vw - 1800px) / 2 + 72px);
+  height: clamp(48px, 7.4vh, 64px);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+body:has(.board-foot) .sample-controls {
+  display: flex;
+}
+.sample-controls button,
+#sample-action button {
+  cursor: pointer;
+  color: var(--sample-action);
+  font-weight: 720;
+}
+.sample-controls button {
+  padding-block: 10px;
+}
+.sample-controls button:hover {
+  text-decoration: underline;
+}
+.sample-controls button:focus-visible,
+#sample-action button:focus-visible {
+  outline: 2px solid var(--sample-action);
+  outline-offset: 3px;
+}
+#sample-action {
+  color: var(--sample-ink);
+  width: min(404px, calc(100vw - 32px));
+  padding: 26px;
+  border-radius: 21px;
+  border: 1px solid var(--sample-line);
+  background: var(--sample-bg);
+  box-shadow: 0 16px 48px #08181124;
+}
+#sample-action::backdrop {
+  background: #08181166;
+}
+#sample-label {
+  color: var(--sample-action);
+  font-weight: 720;
+}
+#sample-title {
+  font-size: 21px;
+  margin: 8px 0;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+#sample-note {
+  color: var(--sample-muted);
+}
+#sample-action > div {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+#sample-action button {
+  padding: 10px 15px;
+  border-radius: 12px;
+}
+#sample-action #sample-next {
+  color: var(--sample-on);
+  background: var(--sample-button);
+}
+#sample-action #sample-next:hover {
+  filter: brightness(1.12);
+}
+@media (max-width: 620px) {
+  .board-foot .watch span {
+    font-size: 0;
+    gap: 0;
+  }
+  .board-foot {
+    padding-right: 138px;
+  }
+  .sample-controls {
+    font-size: 11px;
+    gap: 8px;
+  }
+  .toolbar .brand {
+    width: 32px;
+    background-image: url(/stillflow-assets/app/Grove-Symbol-CP-bqs33.svg);
+  }
+  .night .toolbar .brand {
+    filter: brightness(0) invert(1);
+  }
+}
+@media (max-width: 385px) {
+  .toolbar {
+    gap: 5px;
+  }
+  .toolbar .needs {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  #sample-action {
+    padding: 18px;
+  }
+  #sample-action button {
+    padding-inline: 10px;
+  }
+}

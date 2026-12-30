@@ -2,11 +2,11 @@ import { useLocation } from 'react-router'
 
 export function meta() {
   return [
-    { title: 'Stillflow for Mac — Many agents. Your turn.' },
+    { title: 'Stillflow for Mac — Which agent needs you?' },
     {
       name: 'description',
       content:
-        'Find the coding session waiting for you in Claude Code, Codex or Orca. Return to the original window, then check the result on your Mac.',
+        'Track Claude, Codex, Gemini and Grok on your Mac. A pink knot marks a question. Open the original session and search your local task history.',
     },
   ]
 }

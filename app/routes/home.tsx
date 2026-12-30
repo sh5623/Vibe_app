@@ -25,7 +25,7 @@ export default function Home() {
       <HomeCard
         title={
           <>
-            Stillflow<span>여러 AI의 일을 한눈에 보는 Mac 앱</span>
+            Stillflow<span>답을 기다리는 AI 작업을 찾아주는 Mac 앱</span>
           </>
         }
         buttonText="보러가기"
