@@ -1899,3 +1899,49 @@ html:lang(ko) .tagline p {
   #copy { min-height: 44px; padding: 8px 14px; font-size: 15px; }
   .download { padding-bottom: 0; }
 }
+
+/* The saved time, writer and ordering rule are independent choices. */
+.current mark {
+  background: #ffda35;
+  color: #171713;
+  border-radius: 0.18em;
+  padding: 0.04em 0.2em;
+  white-space: nowrap;
+  font-weight: 650;
+}
+@media (min-width: 751px) {
+  .demo .adjust {
+    display: grid;
+    grid-template-columns: 0.86fr 1fr 1.14fr;
+    gap: clamp(8px, 1.5vw, 24px);
+  }
+  .adjust .choice {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .adjust .choice button {
+    padding-inline: clamp(10px, 1.45vw, 24px);
+  }
+  .adjust .choice:nth-child(2) {
+    align-items: center;
+  }
+  .adjust .choice:last-child {
+    align-items: flex-end;
+  }
+}
+@media (min-width: 751px) and (max-width: 960px) {
+  .adjust .choice button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 750px) {
+  .adjust .choice {
+    justify-content: space-between;
+  }
+  .adjust .choice button {
+    min-width: 67px;
+    padding-inline: 9px;
+  }
+}

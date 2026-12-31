@@ -20,7 +20,7 @@
       <noscript
         ><p>
           Enable JavaScript for the demo, or
-          <a href="https://github.com/sh5623/tactpin/releases/tag/v0.7.0">download Tactpin</a>.
+          <a href="https://github.com/sh5623/tactpin/releases/tag/v0.8.0">download Tactpin</a>.
         </p></noscript
       >
       <header class="nav wrap">
@@ -122,7 +122,7 @@
           <div class="basecopy wrap" id="origin">
             <h1 id="headline" data-copy="headlineB">Many agents. <br /><i>One way to work.</i></h1>
             <div class="tagline">
-              <p data-copy="subB">Share a rule across apps and terminals.</p>
+              <p data-copy="subB">Keep your agents up to date with one local note.</p>
               <a class="relay" href="#example" data-label="intro"
                 ><span>Claude</span><i aria-hidden="true">→</i
                 ><strong data-copy="miniRule">Next steps first</strong><i aria-hidden="true">→</i
@@ -169,10 +169,8 @@
       </div>
       <section class="demo wrap" id="example">
         <div class="demohead">
-          <h2><span data-copy="demoTitle">Say it once.</span> <em data-copy="demoEnd">Switch agents.</em></h2>
-          <p data-copy="demoCopy" class="introtext">
-            On Monday, you tell Claude to put next steps first. On Friday, you switch tools. See what changes.
-          </p>
+          <h2><span data-copy="demoTitle">Edit once.</span> <em data-copy="demoEnd">Switch agents.</em></h2>
+          <p data-copy="demoCopy" class="introtext">Change the picnic time in a shared note. See how Friday’s writer uses the new time and your rule about next steps.</p>
         </div>
         <div class="storyboard">
           <div class="leftNote">
@@ -197,7 +195,7 @@
             <div class="previous">
               <div>
                 <b data-copy="talk">Discussion</b>
-                <p data-copy="firstMeeting">We’re planning a team picnic.</p>
+                <p data-copy="firstMeeting">The team picnic is Saturday at 10 AM.</p>
               </div>
               <div>
                 <b data-copy="next">Next steps</b>
@@ -258,6 +256,13 @@
           </div>
         </div>
         <div class="adjust">
+          <div class="choice" role="group" aria-labelledby="picnicTime">
+            <b id="picnicTime" data-copy="place">Picnic time</b>
+            <div>
+              <button data-copy="early" id="early" aria-pressed="true">10 AM</button
+              ><button data-copy="late" id="late" aria-pressed="false">2 PM</button>
+            </div>
+          </div>
           <div class="choice">
             <b data-copy="which">Friday’s writer</b>
             <div>
@@ -274,7 +279,7 @@
           </div>
         </div>
         <div class="demoinfo">
-          <span data-copy="week">Compare the order of Friday’s notes.</span
+          <span data-copy="week">Only the picnic time is live. The rest of the note stays private.</span
           ><small data-copy="sim">Interactive example · No model calls</small>
         </div>
       </section>
@@ -283,9 +288,7 @@
           <div>
             <div class="over"><span data-copy="ways">Ways to connect</span></div>
             <h2 data-copy="startTitle">Take it to<br />your agent.</h2>
-            <p data-copy="startSub" class="introtext">
-              Start with one app or terminal. Choose what the next agent can use.
-            </p>
+            <p data-copy="startSub" class="introtext">Start with one tool. In v0.8.0 you can share a single part of a note and keep it current across agents.</p>
             <button class="get" data-open data-sp-primary>
               <span data-copy="launch">Try it with your agent</span
               ><svg
@@ -316,7 +319,7 @@
               <div class="tools">
                 <a
                   data-copy="help"
-                  href="https://github.com/sh5623/tactpin/blob/v0.7.0/INSTALL.md"
+                  href="https://github.com/sh5623/tactpin/blob/v0.8.0/INSTALL.md"
                   target="_blank"
                   rel="noopener"
                   >Setup guide</a
@@ -328,19 +331,14 @@
                 <span data-copy="two">Agents and bots in Orca</span
                 ><span aria-hidden="true" class="plus"></span>
               </summary>
-              <p data-copy="s2">
-                Open your Tactpin folder in Orca. Connect a local agent or add a skill to an existing bot. Each
-                connection gets its own work scope.
-              </p>
+              <p data-copy="s2">Use one launcher across registered profiles. Tactpin checks the active profile and checkout. A hook conflict in one project leaves other projects running.</p>
+              <div class="tools"><a data-copy="routes" href="https://github.com/sh5623/tactpin/blob/v0.8.0/docs/routing8.md" target="_blank" rel="noopener">Profile setup</a></div>
             </details>
             <details>
               <summary>
                 <span data-copy="three">Connect through MCP</span><span aria-hidden="true" class="plus"></span>
               </summary>
-              <p data-copy="s3">
-                Use a client that can launch a local stdio MCP server. Claude Desktop, Gemini CLI and Grok Build
-                have different setup steps. App support depends on the client and its permissions.
-              </p>
+              <p data-copy="s3">Use a local stdio MCP client. A project hook limits access to the current checkout’s work. For a client outside the project, register a separate connection for just that work.</p>
               <div class="tools">
                 <a
                   href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop"
@@ -359,13 +357,21 @@
               </div>
             </details>
             <details>
+              <summary><span data-copy="upgrade">Already using 0.6 or 0.7?</span><span aria-hidden="true" class="plus"></span></summary>
+              <p data-copy="upcopy">Back up the whole folder, including .tactpin. Preview an upgrade to a separate folder. Confirming on the original device changes its active registration. Review the copy and reconnect your tools.</p>
+              <div class="tools"><a id="upgradeLink" data-copy="upguide" href="https://github.com/sh5623/tactpin/blob/v0.8.0/INSTALL.md#upgrade-from-06-or-07" target="_blank" rel="noopener">Upgrade guide</a></div>
+            </details>
+            <details>
+              <summary><span data-copy="concurrent">Can two agents save notes at once?</span><span aria-hidden="true" class="plus"></span></summary>
+              <p data-copy="memos">Each observation gets its own file. If a save is interrupted, your agent can retry with the same request ID to avoid creating a second copy.</p>
+              <div class="tools"><a data-copy="capture" href="https://github.com/sh5623/tactpin/blob/v0.8.0/docs/inbox.md" target="_blank" rel="noopener">Memo guide</a></div>
+            </details>
+            <details>
               <summary>
                 <span data-copy="faq">What gets shared?</span><span aria-hidden="true" class="plus"></span>
               </summary>
-              <p data-copy="fa">
-                Only the instructions and excerpts you approve for that work. Tactpin keeps chat histories
-                separate. Your agent host handles model calls and messages.
-              </p>
+              <p data-copy="fa">Choose the rules, excerpts and live blocks each job can read. Edits inside a live block reach the next request. Already open chats need to read the note again.</p>
+              <div class="tools"><a data-copy="blocks" href="https://github.com/sh5623/tactpin/blob/v0.8.0/docs/live.md" target="_blank" rel="noopener">Live notes</a></div>
             </details>
             <details>
               <summary>
@@ -380,10 +386,8 @@
               <summary>
                 <span data-copy="check">What can it check?</span><span aria-hidden="true" class="plus"></span>
               </summary>
-              <p data-copy="ca">
-                Tactpin can check specific conditions like the order of two headings. You still need to check
-                whether the facts are right.
-              </p>
+              <p data-copy="ca">A task guide puts prerequisites first and links to evidence. Tactpin can check heading order or required phrases. Check the facts separately.</p>
+              <div class="tools"><a data-copy="guides" href="https://github.com/sh5623/tactpin/blob/v0.8.0/docs/brief.md" target="_blank" rel="noopener">Task guides</a></div>
             </details>
           </div>
         </div>
@@ -511,13 +515,8 @@
         ><button id="dismiss" data-label="close">×</button>
       </div>
       <h2 data-copy="boxTitle" id="boxtitle">Give this to your agent.</h2>
-      <p data-copy="desc">
-        Paste the request into an agent that can work with local files. Review the setup before installing.
-      </p>
-      <div id="request" tabindex="0" data-copy="qr">
-        Set up Tactpin v0.7.0 from https://github.com/sh5623/tactpin using INSTALL.md. Start with meeting notes.
-        Connect only this agent, leave existing files alone and show me the plan before installing.
-      </div>
+      <p data-copy="desc">Give this to an agent that can use local files. Check the plan before installing or upgrading.</p>
+      <div id="request" tabindex="0" data-copy="qr">Get Tactpin v0.8.0 from https://github.com/sh5623/tactpin and follow INSTALL.md. Check for an existing setup first. Start with meeting notes. Show me the plan before changing files or connecting this agent.</div>
       <button class="get" id="copy">
         <span data-copy="copy">Copy request</span
         ><svg
@@ -538,7 +537,7 @@
       <div class="download">
         <a href="https://github.com/sh5623/tactpin" target="_blank" rel="noopener">GitHub ↗</a
         ><a
-          href="https://github.com/sh5623/tactpin/releases/download/v0.7.0/tactpin-skill-v0.7.0.zip"
+          href="https://github.com/sh5623/tactpin/releases/download/v0.8.0/tactpin-skill-v0.8.0.zip"
           target="_blank"
           rel="noopener"
           ><span data-copy="skill">Download the skill</span
@@ -555,7 +554,7 @@
           >
             <path d="M5 19 19 5M6 5h13v13" /></svg></a
         ><a
-          href="https://github.com/sh5623/tactpin/releases/download/v0.7.0/tactpin-plugin-0.7.0.zip"
+          href="https://github.com/sh5623/tactpin/releases/download/v0.8.0/tactpin-plugin-0.8.0.zip"
           target="_blank"
           rel="noopener"
           ><span data-copy="download">Download the plugin</span
