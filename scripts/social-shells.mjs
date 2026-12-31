@@ -14,6 +14,17 @@ const OUT = path.join(ROOT, 'build', 'client')
 // title·description 은 해당 라우트 모듈의 meta() 와 같은 문구로 둔다(app/routes/<route>.tsx).
 const PAGES = [
   {
+    route: 'tactpin',
+    title: 'Tactpin — Many agents. One way to work.',
+    description:
+      'Choose which instructions your agents share. Use Tactpin in compatible apps and terminals with a work folder you own.',
+    document: 'tactpin-assets/index.html',
+    image: '/tactpin-assets/og.png',
+    imageWidth: 1440,
+    imageHeight: 900,
+    imageAlt: 'Seven agent and tool symbols gather around the blue Tactpin courier.',
+  },
+  {
     route: 'stillflow',
     title: 'Stillflow for Mac — Which agent needs you?',
     description:

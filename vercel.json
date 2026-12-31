@@ -6,6 +6,7 @@
   "regions": ["icn1"],
   "redirects": [{ "source": "/ello", "destination": "/stillflow", "permanent": true }],
   "rewrites": [
+    { "source": "/tactpin", "destination": "/tactpin/index.html" },
     { "source": "/stillflow", "destination": "/stillflow/index.html" },
     { "source": "/showpiece", "destination": "/showpiece/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

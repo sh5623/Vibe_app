@@ -34,6 +34,15 @@ export default function Home() {
       <HomeCard
         title={
           <>
+            Tactpin<span>여러 AI 에이전트가 함께 쓰는 업무 지식 폴더</span>
+          </>
+        }
+        buttonText="보러가기"
+        onClick={() => window.location.assign('/tactpin')}
+      />
+      <HomeCard
+        title={
+          <>
             fe-rail<span>Claude Code Plugin</span>
           </>
         }

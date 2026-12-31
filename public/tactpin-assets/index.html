@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#12131c" />
+    <link rel="canonical" href="https://seungho-apps.vercel.app/tactpin" />
+    <title>Tactpin — Many agents. One way to work.</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%20role%3D%22img%22%20aria-label%3D%22Tactpin%20courier%22%3E%0A%20%20%3Cpath%20fill%3D%22%23182DC2%22%20d%3D%22M86%2035%2075.4%2040.6c-2.8%203.2-2.7%207.5-3%2012.6C71%2071.3%2060.5%2081%2043.2%2081%2026%2081%2015.1%2070.5%2013.5%2054.2l5.5.9L3.5%2034.8C.7%2031%2011.4%2018.4%2019.3%2016c2.1-.7%203.6.2%204.2%202.2%202.5%208.6%206.8%2019.1%2010%2025.1%207.8-1.5%2012.2-2.3%2017-8.4C59%2023%2071%2021.7%2078.6%2033.8Z%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23FFFDF5%22%20d%3D%22M23%2067C36.5%2064%2050.5%2057%2060.5%2048.5%2054%2062%2041%2069.4%2023%2067Z%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2267.8%22%20cy%3D%2236.9%22%20r%3D%223.2%22%20fill%3D%22%23FFFDF5%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23FFD326%22%20d%3D%22m77%2037.5%2015%203-2.5%2011.7-15-3Z%22%2F%3E%0A%3C%2Fsvg%3E"
+    />
+    <link rel="stylesheet" href="/tactpin-assets/style.css" />
+    <script src="/tactpin-assets/orbit.js" defer></script>
+    <script src="/tactpin-assets/app.js" defer></script>
+  </head>
+  <body>
+    <div id="top"></div>
+    <main>
+      <noscript
+        ><p>
+          Enable JavaScript for the demo, or
+          <a href="https://github.com/sh5623/tactpin/releases/tag/v0.6.1">download Tactpin</a>.
+        </p></noscript
+      >
+      <header class="nav wrap">
+        <a class="brand" href="#top" data-label="home" aria-label="Tactpin"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 424 110"
+            width="424"
+            height="110"
+            role="img"
+            aria-label="Tactpin"
+          >
+            <g transform="translate(5 5)">
+              <path
+                fill="#182DC2"
+                d="M86 35 75.4 40.6c-2.8 3.2-2.7 7.5-3 12.6C71 71.3 60.5 81 43.2 81 26 81 15.1 70.5 13.5 54.2l5.5.9L3.5 34.8C.7 31 11.4 18.4 19.3 16c2.1-.7 3.6.2 4.2 2.2 2.5 8.6 6.8 19.1 10 25.1 7.8-1.5 12.2-2.3 17-8.4C59 23 71 21.7 78.6 33.8Z"
+              />
+              <path fill="#FFFDF5" d="M23 67C36.5 64 50.5 57 60.5 48.5 54 62 41 69.4 23 67Z" />
+              <circle cx="67.8" cy="36.9" r="3.2" fill="#FFFDF5" />
+              <path fill="#FFD326" d="m77 37.5 15 3-2.5 11.7-15-3Z" />
+            </g>
+            <g fill="currentColor" fill-rule="evenodd" transform="translate(103 14)">
+              <path
+                transform="translate(0 0)"
+                d="M4 1Q28 1.8 52 1C56 1 56 6 56 16C56 23 51 23 48 17Q41 6 38 11C36 14 37 29 37 44C37 53 38 57 43 60C48 64 46 68 42 68Q27 67 13 68C8 68 7 63 12 60C17 56 18 53 18 44V15C18 6 13 9 8 18C5 23 0 23 0 16C0 6 0 1 4 1Z"
+              />
+              <path
+                transform="translate(5 0)"
+                d="M47 32C47 18 86 13 86 35V55C86 60 93 58 91 63C88 69 75 74 70 62C59 76 43 70 43 57C43 45 58 43 65 39C73 36 69 23 64 28C61 30 64 39 54 39C50 39 47 36 47 32ZM69 44C56 49 59 60 64 59C68 59 70 54 69 44Z"
+              />
+              <path
+                transform="translate(6 0)"
+                d="M134 33C134 44 118 44 118 34C118 22 111 25 110 37C108 58 123 58 129 51C136 44 137 56 130 63C117 77 93 70 93 47C93 16 134 13 134 33Z"
+              />
+              <path
+                transform="translate(7 0)"
+                d="M138 22C145 19 148 15 151 10C154 6 158 6 158 11V18Q158 21 161 21H164C169 21 167 30 163 30H158V52C158 61 165 53 167 57C170 63 154 75 145 68C141 65 141 61 141 56V32Q141 28 138 27Q134 25 138 22Z"
+              />
+              <path
+                transform="translate(10 0)"
+                d="M169 25L181 20C186 18 187 22 187 27C197 13 217 20 217 43C217 65 202 74 189 67C189 74 190 77 194 79C198 82 197 87 192 87H170C165 87 164 82 168 79C171 77 171 71 171 65V39C171 32 170 32 168 31C165 29 166 26 169 25ZM188 43C188 53 189 62 193 62C201 62 201 32 193 31C189 31 188 36 188 43Z"
+              />
+              <circle transform="translate(13 0)" cx="227" cy="9" r="9.6" />
+              <path
+                transform="translate(13 0)"
+                d="M218 26L231 21Q237 19 237 25V54C237 60 241 60 241 64C241 66 240 68 236 68H219C214 68 212 64 217 60C220 57 220 51 220 45V39C220 33 219 32 217 31Q213 28 218 26Z"
+              />
+              <path
+                transform="translate(15 0)"
+                d="M244 26L256 21Q262 18 262 27C272 15 291 18 291 38V55C291 60 297 61 297 65C297 68 294 68 290 68H274C269 68 268 64 271 61C274 58 274 56 274 51V41C274 26 264 29 264 40V55C264 61 268 61 268 65C268 68 266 68 262 68H246C241 68 240 64 244 60C247 57 247 53 247 45V40C247 34 246 33 243 31Q239 28 244 26Z"
+              />
+            </g></svg
+        ></a>
+        <div class="right">
+          <a class="jump" href="#transfer" data-copy="how">How it works</a
+          ><a class="git" href="https://github.com/sh5623/tactpin" rel="noopener" target="_blank"
+            >GitHub
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+            >
+              <path d="M5 19 19 5M6 5h13v13" /></svg
+          ></a>
+          <div class="lang" role="group" data-label="lang">
+            <button id="en" aria-pressed="true" lang="en">EN</button
+            ><button id="ko" aria-pressed="false" lang="ko">한국어</button>
+          </div>
+          <button id="install" class="get" data-open data-sp-primary>
+            <span data-copy="get">Get Tactpin</span
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+            >
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div class="hero" id="hero">
+        <div id="transfer" aria-hidden="true"></div>
+        <div id="pinned" class="pinned">
+          <canvas id="art" aria-hidden="true"></canvas>
+          <div id="badges" role="img" aria-label="Claude, Codex, Gemini, Grok, Agent, MCP, Orca"></div>
+
+          <div class="basecopy wrap" id="origin">
+            <h1 id="headline" data-copy="headlineB">Many agents. <br /><i>One way to work.</i></h1>
+            <div class="tagline">
+              <p data-copy="subB">Share a rule across apps and terminals.</p>
+              <a class="relay" href="#example" data-label="intro"
+                ><span>Claude</span><i aria-hidden="true">→</i
+                ><strong data-copy="miniRule">Next steps first</strong><i aria-hidden="true">→</i
+                ><span>Codex</span></a
+              >
+            </div>
+          </div>
+          <div class="handoff" id="handoff">
+            <h2>
+              <span data-copy="slideA">Different tools.</span><br /><span data-copy="slideB"
+                >One shared rule.</span
+              >
+            </h2>
+          </div>
+          <div class="aftermsg" id="msg">
+            <div class="bubble">
+              <div class="pillSmall">
+                <i class="status"></i><span data-copy="shared">Approved for meeting notes</span>
+              </div>
+              <p data-copy="rule">Put next steps first.</p>
+            </div>
+            <p data-copy="keep">Your conversations stay separate.</p>
+          </div>
+          <div class="stagefoot wrap">
+            <a href="#example" id="demoLink" class="down"
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.95"
+              >
+                <path d="M4 12h16m-7-7 7 7-7 7" /></svg
+              ><span data-copy="example">See an example</span></a
+            ><button id="pause" aria-pressed="false" aria-label="Pause motion">
+              <span></span><span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <section class="demo wrap" id="example">
+        <div class="demohead">
+          <h2><span data-copy="demoTitle">Say it once.</span> <em data-copy="demoEnd">Switch agents.</em></h2>
+          <p data-copy="demoCopy" class="introtext">
+            On Monday, you tell Claude to put next steps first. On Friday, you switch tools. See what changes.
+          </p>
+        </div>
+        <div class="storyboard">
+          <div class="leftNote">
+            <div class="day">
+              <span
+                ><i class="burst" aria-hidden="true"
+                  ><svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                  >
+                    <path
+                      d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"
+                    /></svg
+                ></i>
+                Claude Code</span
+              ><span data-copy="monday">Monday</span>
+            </div>
+            <div class="previous">
+              <div>
+                <b data-copy="talk">Discussion</b>
+                <p data-copy="firstMeeting">We’re planning a team picnic.</p>
+              </div>
+              <div>
+                <b data-copy="next">Next steps</b>
+                <p data-copy="firstAction">Mia will find a park.</p>
+              </div>
+            </div>
+            <div class="instruction">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 96 96"
+                role="img"
+                aria-label="Tactpin courier"
+              >
+                <path
+                  fill="#182DC2"
+                  d="M86 35 75.4 40.6c-2.8 3.2-2.7 7.5-3 12.6C71 71.3 60.5 81 43.2 81 26 81 15.1 70.5 13.5 54.2l5.5.9L3.5 34.8C.7 31 11.4 18.4 19.3 16c2.1-.7 3.6.2 4.2 2.2 2.5 8.6 6.8 19.1 10 25.1 7.8-1.5 12.2-2.3 17-8.4C59 23 71 21.7 78.6 33.8Z"
+                />
+                <path fill="#FFFDF5" d="M23 67C36.5 64 50.5 57 60.5 48.5 54 62 41 69.4 23 67Z" />
+                <circle cx="67.8" cy="36.9" r="3.2" fill="#FFFDF5" />
+                <path fill="#FFD326" d="m77 37.5 15 3-2.5 11.7-15-3Z" />
+              </svg>
+              <div>
+                <small data-copy="feedback">You told Claude Code</small
+                ><strong>“<span data-copy="rule" id="instruction">Put next steps first.</span>”</strong>
+              </div>
+            </div>
+          </div>
+          <div class="newNote">
+            <div class="day">
+              <span
+                ><i class="receiver" aria-hidden="true"
+                  ><svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                  >
+                    <path
+                      d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"
+                    /></svg
+                  ><i class="boticon"></i></i
+                ><span id="agent">Codex CLI</span></span
+              ><span data-copy="friday">Friday</span>
+            </div>
+            <div class="current" aria-live="polite">
+              <div class="aRow" id="row1">
+                <b id="nowTitle"></b>
+                <p id="firstFact"></p>
+              </div>
+              <div class="aRow" id="row2">
+                <b id="secondTitle"></b>
+                <p id="secondFact"></p>
+              </div>
+            </div>
+            <div class="outcome" role="status"><i id="tick">✓</i><span id="check"></span></div>
+          </div>
+        </div>
+        <div class="adjust">
+          <div class="choice">
+            <b data-copy="which">Friday’s writer</b>
+            <div>
+              <button id="codex" aria-pressed="true">Codex CLI</button
+              ><button data-copy="bot" id="bot" aria-pressed="false">Team bot</button>
+            </div>
+          </div>
+          <div class="choice">
+            <b data-copy="proof">Compare the notes</b>
+            <div>
+              <button data-copy="before" id="before" aria-pressed="false">Without the rule</button
+              ><button data-copy="after" id="after" aria-pressed="true">Use my rule</button>
+            </div>
+          </div>
+        </div>
+        <div class="demoinfo">
+          <span data-copy="week">Compare the order of Friday’s notes.</span
+          ><small data-copy="sim">Interactive example · No model calls</small>
+        </div>
+      </section>
+      <section class="ground" id="connect">
+        <div class="wrap inside">
+          <div>
+            <div class="over"><span data-copy="ways">Ways to connect</span></div>
+            <h2 data-copy="startTitle">Take it to<br />your agent.</h2>
+            <p data-copy="startSub" class="introtext">
+              Start with one app or terminal. Choose what the next agent can use.
+            </p>
+            <button class="get" data-open data-sp-primary>
+              <span data-copy="launch">Try it with your agent</span
+              ><svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.95"
+              >
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <div class="list">
+            <details open>
+              <summary>
+                <span data-copy="one">Apps, skills and plugins</span
+                ><span aria-hidden="true" class="plus"></span>
+              </summary>
+              <p data-copy="s1">
+                Add the complete Tactpin skill in an app that runs local skills, or use the plugin with Claude
+                Code or Codex CLI. Choose a folder and review the setup before applying it.
+              </p>
+              <div class="tools">
+                <a
+                  data-copy="help"
+                  href="https://github.com/sh5623/tactpin/blob/v0.6.1/INSTALL.md"
+                  target="_blank"
+                  rel="noopener"
+                  >Setup guide</a
+                >
+              </div>
+            </details>
+            <details>
+              <summary>
+                <span data-copy="two">Agents and bots in Orca</span
+                ><span aria-hidden="true" class="plus"></span>
+              </summary>
+              <p data-copy="s2">
+                Open your Tactpin folder in Orca. Connect a local agent or add a skill to an existing bot. Each
+                connection gets its own work scope.
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-copy="three">Connect through MCP</span><span aria-hidden="true" class="plus"></span>
+              </summary>
+              <p data-copy="s3">
+                Use a client that can launch a local stdio MCP server. Claude Desktop, Gemini CLI and Grok Build
+                have different setup steps. App support depends on the client and its permissions.
+              </p>
+              <div class="tools">
+                <a
+                  href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop"
+                  target="_blank"
+                  rel="noopener"
+                  >Claude Desktop</a
+                >
+                ·
+                <a href="https://geminicli.com/docs/tools/mcp-server/" target="_blank" rel="noopener"
+                  >Gemini CLI</a
+                >
+                ·
+                <a href="https://docs.grok.com/build/agents-window/mcp" target="_blank" rel="noopener"
+                  >Grok Build</a
+                >
+              </div>
+            </details>
+            <details>
+              <summary>
+                <span data-copy="faq">What gets shared?</span><span aria-hidden="true" class="plus"></span>
+              </summary>
+              <p data-copy="fa">
+                Only the instructions and excerpts you approve for that work. Tactpin keeps chat histories
+                separate. Your agent host handles model calls and messages.
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-copy="where">Where are my notes?</span><span aria-hidden="true" class="plus"></span>
+              </summary>
+              <p data-copy="wa">
+                Open ~/Tactpin/Start.md in your editor or open the folder in Obsidian or Orca. Include the
+                hidden .tactpin ledger in your backup.
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-copy="check">What can it check?</span><span aria-hidden="true" class="plus"></span>
+              </summary>
+              <p data-copy="ca">
+                Tactpin can check specific conditions like the order of two headings. You still need to check
+                whether the facts are right.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <footer id="closing">
+        <div class="echo" role="img" aria-label="Tactpin">
+          <div>
+            <svg viewBox="-3 -3 320 90" aria-label="Tactpin" role="img">
+              <g fill="currentColor" fill-rule="evenodd">
+                <path
+                  transform="translate(0 0)"
+                  d="M4 1Q28 1.8 52 1C56 1 56 6 56 16C56 23 51 23 48 17Q41 6 38 11C36 14 37 29 37 44C37 53 38 57 43 60C48 64 46 68 42 68Q27 67 13 68C8 68 7 63 12 60C17 56 18 53 18 44V15C18 6 13 9 8 18C5 23 0 23 0 16C0 6 0 1 4 1Z"
+                />
+                <path
+                  transform="translate(5 0)"
+                  d="M47 32C47 18 86 13 86 35V55C86 60 93 58 91 63C88 69 75 74 70 62C59 76 43 70 43 57C43 45 58 43 65 39C73 36 69 23 64 28C61 30 64 39 54 39C50 39 47 36 47 32ZM69 44C56 49 59 60 64 59C68 59 70 54 69 44Z"
+                />
+                <path
+                  transform="translate(6 0)"
+                  d="M134 33C134 44 118 44 118 34C118 22 111 25 110 37C108 58 123 58 129 51C136 44 137 56 130 63C117 77 93 70 93 47C93 16 134 13 134 33Z"
+                />
+                <path
+                  transform="translate(7 0)"
+                  d="M138 22C145 19 148 15 151 10C154 6 158 6 158 11V18Q158 21 161 21H164C169 21 167 30 163 30H158V52C158 61 165 53 167 57C170 63 154 75 145 68C141 65 141 61 141 56V32Q141 28 138 27Q134 25 138 22Z"
+                />
+                <path
+                  transform="translate(10 0)"
+                  d="M169 25L181 20C186 18 187 22 187 27C197 13 217 20 217 43C217 65 202 74 189 67C189 74 190 77 194 79C198 82 197 87 192 87H170C165 87 164 82 168 79C171 77 171 71 171 65V39C171 32 170 32 168 31C165 29 166 26 169 25ZM188 43C188 53 189 62 193 62C201 62 201 32 193 31C189 31 188 36 188 43Z"
+                />
+                <circle transform="translate(13 0)" cx="227" cy="9" r="9.6" />
+                <path
+                  transform="translate(13 0)"
+                  d="M218 26L231 21Q237 19 237 25V54C237 60 241 60 241 64C241 66 240 68 236 68H219C214 68 212 64 217 60C220 57 220 51 220 45V39C220 33 219 32 217 31Q213 28 218 26Z"
+                />
+                <path
+                  transform="translate(15 0)"
+                  d="M244 26L256 21Q262 18 262 27C272 15 291 18 291 38V55C291 60 297 61 297 65C297 68 294 68 290 68H274C269 68 268 64 271 61C274 58 274 56 274 51V41C274 26 264 29 264 40V55C264 61 268 61 268 65C268 68 266 68 262 68H246C241 68 240 64 244 60C247 57 247 53 247 45V40C247 34 246 33 243 31Q239 28 244 26Z"
+                />
+              </g>
+            </svg>
+          </div>
+          <div>
+            <svg viewBox="-3 -3 320 90" aria-label="Tactpin" role="img">
+              <g fill="currentColor" fill-rule="evenodd">
+                <path
+                  transform="translate(0 0)"
+                  d="M4 1Q28 1.8 52 1C56 1 56 6 56 16C56 23 51 23 48 17Q41 6 38 11C36 14 37 29 37 44C37 53 38 57 43 60C48 64 46 68 42 68Q27 67 13 68C8 68 7 63 12 60C17 56 18 53 18 44V15C18 6 13 9 8 18C5 23 0 23 0 16C0 6 0 1 4 1Z"
+                />
+                <path
+                  transform="translate(5 0)"
+                  d="M47 32C47 18 86 13 86 35V55C86 60 93 58 91 63C88 69 75 74 70 62C59 76 43 70 43 57C43 45 58 43 65 39C73 36 69 23 64 28C61 30 64 39 54 39C50 39 47 36 47 32ZM69 44C56 49 59 60 64 59C68 59 70 54 69 44Z"
+                />
+                <path
+                  transform="translate(6 0)"
+                  d="M134 33C134 44 118 44 118 34C118 22 111 25 110 37C108 58 123 58 129 51C136 44 137 56 130 63C117 77 93 70 93 47C93 16 134 13 134 33Z"
+                />
+                <path
+                  transform="translate(7 0)"
+                  d="M138 22C145 19 148 15 151 10C154 6 158 6 158 11V18Q158 21 161 21H164C169 21 167 30 163 30H158V52C158 61 165 53 167 57C170 63 154 75 145 68C141 65 141 61 141 56V32Q141 28 138 27Q134 25 138 22Z"
+                />
+                <path
+                  transform="translate(10 0)"
+                  d="M169 25L181 20C186 18 187 22 187 27C197 13 217 20 217 43C217 65 202 74 189 67C189 74 190 77 194 79C198 82 197 87 192 87H170C165 87 164 82 168 79C171 77 171 71 171 65V39C171 32 170 32 168 31C165 29 166 26 169 25ZM188 43C188 53 189 62 193 62C201 62 201 32 193 31C189 31 188 36 188 43Z"
+                />
+                <circle transform="translate(13 0)" cx="227" cy="9" r="9.6" />
+                <path
+                  transform="translate(13 0)"
+                  d="M218 26L231 21Q237 19 237 25V54C237 60 241 60 241 64C241 66 240 68 236 68H219C214 68 212 64 217 60C220 57 220 51 220 45V39C220 33 219 32 217 31Q213 28 218 26Z"
+                />
+                <path
+                  transform="translate(15 0)"
+                  d="M244 26L256 21Q262 18 262 27C272 15 291 18 291 38V55C291 60 297 61 297 65C297 68 294 68 290 68H274C269 68 268 64 271 61C274 58 274 56 274 51V41C274 26 264 29 264 40V55C264 61 268 61 268 65C268 68 266 68 262 68H246C241 68 240 64 244 60C247 57 247 53 247 45V40C247 34 246 33 243 31Q239 28 244 26Z"
+                />
+              </g>
+            </svg>
+          </div>
+          <div>
+            <svg viewBox="-3 -3 320 90" aria-label="Tactpin" role="img">
+              <g fill="currentColor" fill-rule="evenodd">
+                <path
+                  transform="translate(0 0)"
+                  d="M4 1Q28 1.8 52 1C56 1 56 6 56 16C56 23 51 23 48 17Q41 6 38 11C36 14 37 29 37 44C37 53 38 57 43 60C48 64 46 68 42 68Q27 67 13 68C8 68 7 63 12 60C17 56 18 53 18 44V15C18 6 13 9 8 18C5 23 0 23 0 16C0 6 0 1 4 1Z"
+                />
+                <path
+                  transform="translate(5 0)"
+                  d="M47 32C47 18 86 13 86 35V55C86 60 93 58 91 63C88 69 75 74 70 62C59 76 43 70 43 57C43 45 58 43 65 39C73 36 69 23 64 28C61 30 64 39 54 39C50 39 47 36 47 32ZM69 44C56 49 59 60 64 59C68 59 70 54 69 44Z"
+                />
+                <path
+                  transform="translate(6 0)"
+                  d="M134 33C134 44 118 44 118 34C118 22 111 25 110 37C108 58 123 58 129 51C136 44 137 56 130 63C117 77 93 70 93 47C93 16 134 13 134 33Z"
+                />
+                <path
+                  transform="translate(7 0)"
+                  d="M138 22C145 19 148 15 151 10C154 6 158 6 158 11V18Q158 21 161 21H164C169 21 167 30 163 30H158V52C158 61 165 53 167 57C170 63 154 75 145 68C141 65 141 61 141 56V32Q141 28 138 27Q134 25 138 22Z"
+                />
+                <path
+                  transform="translate(10 0)"
+                  d="M169 25L181 20C186 18 187 22 187 27C197 13 217 20 217 43C217 65 202 74 189 67C189 74 190 77 194 79C198 82 197 87 192 87H170C165 87 164 82 168 79C171 77 171 71 171 65V39C171 32 170 32 168 31C165 29 166 26 169 25ZM188 43C188 53 189 62 193 62C201 62 201 32 193 31C189 31 188 36 188 43Z"
+                />
+                <circle transform="translate(13 0)" cx="227" cy="9" r="9.6" />
+                <path
+                  transform="translate(13 0)"
+                  d="M218 26L231 21Q237 19 237 25V54C237 60 241 60 241 64C241 66 240 68 236 68H219C214 68 212 64 217 60C220 57 220 51 220 45V39C220 33 219 32 217 31Q213 28 218 26Z"
+                />
+                <path
+                  transform="translate(15 0)"
+                  d="M244 26L256 21Q262 18 262 27C272 15 291 18 291 38V55C291 60 297 61 297 65C297 68 294 68 290 68H274C269 68 268 64 271 61C274 58 274 56 274 51V41C274 26 264 29 264 40V55C264 61 268 61 268 65C268 68 266 68 262 68H246C241 68 240 64 244 60C247 57 247 53 247 45V40C247 34 246 33 243 31Q239 28 244 26Z"
+                />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <dialog id="modal" aria-labelledby="boxtitle">
+      <div class="closebar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Tactpin courier">
+          <path
+            fill="#182DC2"
+            d="M86 35 75.4 40.6c-2.8 3.2-2.7 7.5-3 12.6C71 71.3 60.5 81 43.2 81 26 81 15.1 70.5 13.5 54.2l5.5.9L3.5 34.8C.7 31 11.4 18.4 19.3 16c2.1-.7 3.6.2 4.2 2.2 2.5 8.6 6.8 19.1 10 25.1 7.8-1.5 12.2-2.3 17-8.4C59 23 71 21.7 78.6 33.8Z"
+          />
+          <path fill="#FFFDF5" d="M23 67C36.5 64 50.5 57 60.5 48.5 54 62 41 69.4 23 67Z" />
+          <circle cx="67.8" cy="36.9" r="3.2" fill="#FFFDF5" />
+          <path fill="#FFD326" d="m77 37.5 15 3-2.5 11.7-15-3Z" /></svg
+        ><button id="dismiss" data-label="close">×</button>
+      </div>
+      <h2 data-copy="boxTitle" id="boxtitle">Give this to your agent.</h2>
+      <p data-copy="desc">
+        Paste the request into an agent that can work with local files. Review the setup before installing.
+      </p>
+      <div id="request" tabindex="0" data-copy="qr">
+        Set up Tactpin v0.6.1 from https://github.com/sh5623/tactpin using INSTALL.md. Start with meeting notes.
+        Connect only this agent, leave existing files alone and show me the plan before installing.
+      </div>
+      <button class="get" id="copy">
+        <span data-copy="copy">Copy request</span
+        ><svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.95"
+        >
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
+      <p id="copied" role="status"></p>
+      <div class="download">
+        <a href="https://github.com/sh5623/tactpin" target="_blank" rel="noopener">GitHub ↗</a
+        ><a
+          href="https://github.com/sh5623/tactpin/releases/download/v0.6.1/tactpin-skill-v0.6.1.zip"
+          target="_blank"
+          rel="noopener"
+          ><span data-copy="skill">Download the skill</span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+          >
+            <path d="M5 19 19 5M6 5h13v13" /></svg></a
+        ><a
+          href="https://github.com/sh5623/tactpin/releases/download/v0.6.1/tactpin-plugin-0.6.1.zip"
+          target="_blank"
+          rel="noopener"
+          ><span data-copy="download">Download the plugin</span
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+          >
+            <path d="M5 19 19 5M6 5h13v13" /></svg
+        ></a>
+      </div>
+      <small data-copy="mac">Local engine · Node.js 20+ · macOS or Linux</small>
+    </dialog>
+  </body>
+</html>

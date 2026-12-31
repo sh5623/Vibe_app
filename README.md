@@ -7,6 +7,7 @@
 | 경로 | 이름 | 설명 |
 |------|------|------|
 | `/` | Home | 모든 페이지로 이동하는 카드형 허브 |
+| `/tactpin` | Tactpin | 여러 에이전트가 하나의 업무 폴더를 공유하는 [영어](https://seungho-apps.vercel.app/tactpin)·[한국어](https://seungho-apps.vercel.app/tactpin?lang=ko) 소개와 회의록 예시 |
 | `/stillflow` | Stillflow | Claude · Codex · Gemini · Grok의 흐름과 질문을 확인하는 Mac 앱. 한영 보드 체험, 영상과 GitHub 다운로드. 이전 `/ello` 주소는 새 페이지로 이동 |
 | `/fe-rail` | fe-rail Landing | Claude Code 플러그인 소개 랜딩 — 한/EN 토글, 두 번(«풀 자동» · «예») 눌러 PR까지 가는 터미널 데모(다른 선택지는 실제처럼 멈추거나 다시 묻기), 구간별 에이전트 · 훅 · 회귀 테스트 확인 · 설치 · 최근 변경 · FAQ |
 | `/self-improvement` | self-improvement Landing | 자가개선 플러그인 소개 랜딩 — 3원칙, 문서 층 모델, 6단계 루프, 사고에서 나온 규칙, FAQ |
@@ -67,6 +68,7 @@ pnpm test:e2e     # playwright test
 app/
 ├── root.tsx                 # HTML 쉘 + 전역 Provider
 ├── routes/
+│   ├── tactpin.tsx          # /tactpin
 │   ├── stillflow.tsx        # /stillflow
 │   ├── stillflow-redirect.tsx # /ello → /stillflow
 │   ├── home.tsx             # /
@@ -103,6 +105,7 @@ app/
 │   └── globals.css          # @import "tailwindcss"
 └── assets/                  # 정적 이미지
 public/
+├── tactpin-assets/          # /tactpin 전용 문서·스크롤 애니메이션·공유 이미지
 ├── stillflow-assets/        # /stillflow 전용 문서, 예시 보드, 한영 영상과 공유 이미지
 └── showpiece-assets/        # /showpiece의 체험용 보드(boards), 제품 5종의 비교 보드·화면·요청문(showcase), 동작 검증 예시(demo)와 공유 이미지
 scripts/

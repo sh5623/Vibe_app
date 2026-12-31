@@ -52,6 +52,7 @@
       "!docs/morning-signal/todo-mockups",
       "!.showpiece",
       "!public/showpiece-assets",
+      "!public/tactpin-assets",
       "!public/stillflow-assets"
     ]
   },

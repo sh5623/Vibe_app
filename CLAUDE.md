@@ -40,6 +40,7 @@ Vibe App — 개인 포트폴리오 + 인터랙티브 경험. RR7 프레임워�
 | 라우트 | 설명 |
 |--------|------|
 | `/` | 홈 |
+| `/tactpin` | 여러 에이전트가 하나의 업무 폴더를 공유하는 [영어](https://seungho-apps.vercel.app/tactpin)·[한국어](https://seungho-apps.vercel.app/tactpin?lang=ko) 소개와 회의록 예시 |
 | `/stillflow` | Stillflow Mac 앱 소개, 이전 `/ello` 주소 리디렉션 |
 | `/fe-rail` | fe-rail 플러그인 소개 |
 | `/self-improvement` | self-improvement 플러그인 소개 |
@@ -71,6 +72,7 @@ Vibe App — 개인 포트폴리오 + 인터랙티브 경험. RR7 프레임워�
 app/                         # RR7 appDirectory (source root)
 ├── root.tsx                 # HTML 쉘 + 전역 Provider
 ├── routes/
+│   ├── tactpin.tsx          # /tactpin
 │   ├── stillflow.tsx        # /stillflow
 │   ├── stillflow-redirect.tsx # /ello → /stillflow
 │   ├── home.tsx             # /
@@ -108,6 +110,7 @@ app/                         # RR7 appDirectory (source root)
 │   └── globals.css          # @import "tailwindcss"
 └── assets/                  # 정적 이미지
 e2e/                         # Playwright
+public/tactpin-assets/       # /tactpin 전용 문서·스크롤 애니메이션·공유 이미지
 public/stillflow-assets/     # /stillflow 문서·보드·한영 영상과 공유 이미지. 프로덕션은 social-shells.mjs가 HTML 문서에 직접 메타데이터를 넣는다.
 public/showpiece-assets/     # /showpiece 정적 자산 — 데모 시안 a·b·c(showpiece 레포 사본)·샘플·그림·공유 미리보기(og.png)
 scripts/                     # social-shells.mjs — 빌드 뒤 공유 미리보기(OG)용 셸 사본 build/client/<route>/index.html 생성
